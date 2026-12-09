@@ -164,6 +164,232 @@ export const derivatives: Lesson = {
       },
     },
   ],
+  practice: [
+    {
+      concept: "Average speed over an interval",
+      worked: {
+        ask: "A car has travelled f(t) = t&sup2; metres after t seconds. What is its average speed between t = 1 and t = 3?",
+        figure: {
+          kind: "graph",
+          f: (t) => t * t,
+          domain: [-0.2, 3.5],
+          yRange: [-1, 10],
+          secant: [1, 3],
+          xLabel: "seconds",
+          yLabel: "metres travelled",
+        },
+        solution: [
+          "Average speed is distance gained divided by time taken, so read the curve at both ends before anything else.",
+          "At t = 1 the car has gone 1&sup2; = 1 metre. At t = 3 it has gone 3&sup2; = 9 metres.",
+          "Gained: 9 - 1 = 8 metres. Took: 3 - 1 = 2 seconds.",
+          "8 / 2 = 4. That number is the slope of the secant drawn through the two readings.",
+        ],
+        answer: "4 metres per second",
+      },
+      practice: [
+        {
+          ask: "Same car, f(t) = t&sup2;. What is the average speed between t = 2 and t = 5?",
+          hint: "Read the curve at both ends, then divide the gain by the time.",
+          solution: [
+            "f(5) = 25 and f(2) = 4, so the gain is 21 metres.",
+            "The time taken is 5 - 2 = 3 seconds.",
+            "21 / 3 = 7.",
+          ],
+          answer: "7 metres per second",
+        },
+        {
+          ask: "Same car. Average speed between t = 1 and t = 1.5?",
+          hint: "A shorter stretch, the same two moves.",
+          solution: [
+            "f(1.5) = 2.25 and f(1) = 1, so the gain is 1.25 metres.",
+            "The time taken is 0.5 seconds.",
+            "1.25 / 0.5 = 2.5. Shorter stretch, and the answer has already fallen from 4 towards 2.",
+          ],
+          answer: "2.5",
+        },
+        {
+          ask: "A different car, g(t) = t&sup3;. Average speed between t = 0 and t = 2?",
+          hint: "Nothing about the method changes when the curve changes.",
+          solution: ["g(2) = 8 and g(0) = 0, so the gain is 8 metres.", "8 / 2 = 4."],
+          answer: "4",
+        },
+        {
+          ask: "Back to f(t) = t&sup2;. The average speed from t = 2 to some later time b is 6. Find <strong>b</strong>.",
+          hint: "Write the average as (b&sup2; - 4) / (b - 2), then factor the top before you divide.",
+          solution: [
+            "The average is (b&sup2; - 4) / (b - 2).",
+            "The top factors as (b - 2)(b + 2), so the whole thing is b + 2 for any b other than 2.",
+            "b + 2 = 6 gives b = 4.",
+            "Check: (16 - 4) / (4 - 2) = 12 / 2 = 6.",
+          ],
+          answer: "b = 4",
+        },
+      ],
+    },
+    {
+      concept: "Shrinking the gap: the derivative as a limit",
+      worked: {
+        ask: "For f(x) = x&sup2;, work out the average slope from x = 3 to x = 3 + h, then shrink h to nothing.",
+        solution: [
+          "The average slope is rise over run: (f(3 + h) - f(3)) / h.",
+          "Expand the top: (3 + h)&sup2; = 9 + 6h + h&sup2;, and f(3) = 9, so the top is 6h + h&sup2;.",
+          "Divide by h: 6 + h. The h cancels, which is why the gap never has to be set to zero.",
+          "Shrink h and the expression closes on 6, with nothing left over.",
+        ],
+        answer: "f'(3) = 6",
+      },
+      practice: [
+        {
+          ask: "Same function f(x) = x&sup2;, but at x = 5. Find f'(5) from the limit.",
+          hint: "Expand (5 + h)&sup2; first, then look for the h that cancels.",
+          solution: [
+            "(5 + h)&sup2; - 25 = 25 + 10h + h&sup2; - 25 = 10h + h&sup2;.",
+            "Divide by h: 10 + h.",
+            "Shrink h to nothing and 10 is left.",
+          ],
+          answer: "10",
+        },
+        {
+          ask: "Now f(x) = 3x&sup2; at x = 1. Find f'(1) from the limit.",
+          hint: "The 3 multiplies everything, so carry it through the expansion.",
+          solution: [
+            "3(1 + h)&sup2; - 3 = 3 + 6h + 3h&sup2; - 3 = 6h + 3h&sup2;.",
+            "Divide by h: 6 + 3h.",
+            "Shrink h and 6 is left. Scaling the curve by 3 scaled the slope by 3 as well.",
+          ],
+          answer: "6",
+        },
+        {
+          ask: "f(x) = x&sup3; at x = 2. Find f'(2) from the limit.",
+          hint: "(2 + h)&sup3; = 8 + 12h + 6h&sup2; + h&sup3;. Every term but the first carries an h.",
+          solution: [
+            "(2 + h)&sup3; - 8 = 12h + 6h&sup2; + h&sup3;.",
+            "Divide by h: 12 + 6h + h&sup2;.",
+            "Every term still holding an h goes as h shrinks, leaving 12.",
+          ],
+          answer: "12",
+        },
+        {
+          ask: "f(x) = 5x + 2. Is a limit needed to find the slope at x = 7? Say why.",
+          hint: "Do the average-slope calculation and see whether any h survives it.",
+          solution: [
+            "(5(7 + h) + 2) - (5 &times; 7 + 2) = 5h.",
+            "Divide by h: 5. No h is left even before you shrink anything.",
+            "A straight line has the same slope over every interval, so the average is already the answer. The limit does no work here.",
+          ],
+          answer: "5, and no limit is needed",
+        },
+      ],
+    },
+    {
+      concept: "The derivative as its own function",
+      worked: {
+        ask: "For f(x) = x&sup2; the derivative function is f'(x) = 2x. Where is the curve flat, and where is its slope 10?",
+        solution: [
+          "Flat means the slope is zero, so solve 2x = 0.",
+          "That gives x = 0, the bottom of the bowl.",
+          "Slope 10 means 2x = 10, so x = 5.",
+          "One formula answers at every point, which is what makes f' a function rather than a single number.",
+        ],
+        answer: "flat at x = 0, slope 10 at x = 5",
+      },
+      practice: [
+        {
+          ask: "For f(x) = x&sup2;, at which x is the slope -6?",
+          hint: "Set the derivative formula equal to -6.",
+          solution: [
+            "2x = -6, so x = -3.",
+            "Left of the origin the curve falls, so a negative slope belongs there.",
+          ],
+          answer: "x = -3",
+        },
+        {
+          ask: "For f(x) = x&sup2;, what is the slope at x = 7, and what does its size say?",
+          hint: "Substitute, then read the number as a steepness.",
+          solution: [
+            "f'(7) = 2 &times; 7 = 14.",
+            "Positive, so the curve is climbing.",
+            "Size 14 means a nudge of 0.01 in x raises f by about 0.14.",
+          ],
+          answer: "14",
+        },
+        {
+          ask: "Let g(x) = x&sup2; + 4. Is g'(x) different from f'(x) = 2x? Say why.",
+          hint: "Run the average-slope calculation on g and watch what happens to the 4.",
+          solution: [
+            "((x + h)&sup2; + 4) - (x&sup2; + 4) = 2xh + h&sup2;. The two 4s cancel before you divide.",
+            "Divide by h: 2x + h, which closes on 2x.",
+            "Adding a constant lifts the whole curve without tilting it, so the slope is untouched.",
+          ],
+          answer: "No. g'(x) = 2x, the same",
+        },
+        {
+          ask: "The average slope of f(x) = x&sup2; from x = 1 to x = 3 is 4. At which point in between does the tangent slope equal that average?",
+          hint: "Set the derivative formula equal to the average you were given.",
+          solution: [
+            "Solve 2x = 4, so x = 2.",
+            "That is exactly halfway between 1 and 3.",
+            "For a parabola the average is always matched at the midpoint, because its derivative is a straight line.",
+          ],
+          answer: "x = 2",
+        },
+      ],
+    },
+    {
+      concept: "Reading the sign and the size",
+      worked: {
+        ask: "A loss is L(w) = w&sup2; and the weight currently sits at w = -1. Which way should the weight move, and how much does the loss care?",
+        figure: {
+          kind: "graph",
+          f: (w) => w * w,
+          domain: [-3.5, 3.5],
+          yRange: [-1, 13],
+          tangentAt: -1,
+          xLabel: "weight",
+          yLabel: "loss",
+        },
+        solution: [
+          "The derivative is L'(w) = 2w, so at w = -1 it is -2.",
+          "The sign comes first. Negative means raising the weight lowers the loss, so move w up.",
+          "The size comes second. 2 is loss gained per unit of weight, so a nudge of 0.1 upward buys about 0.2 of loss.",
+        ],
+        answer: "raise w. The slope is -2",
+      },
+      practice: [
+        {
+          ask: "A loss is L(w) = (w - 1)&sup2; and the weight sits at w = 4. Which way should it move?",
+          hint: "Find the slope from the limit: expand (w + h - 1)&sup2; and subtract (w - 1)&sup2;.",
+          solution: [
+            "(w + h - 1)&sup2; - (w - 1)&sup2; = 2(w - 1)h + h&sup2;.",
+            "Divide by h and shrink: L'(w) = 2(w - 1).",
+            "At w = 4 that is 2 &times; 3 = 6.",
+            "Positive, so raising w raises the loss. Move w down.",
+          ],
+          answer: "lower w. The slope is 6",
+        },
+        {
+          ask: "Two weights in the same model. The loss slope is -0.5 at the first and 8 at the second. Which weight does the loss care about more, and by how much?",
+          hint: "Sign says direction, size says how much. This question is only about size.",
+          solution: [
+            "Drop the signs for this question: they say which way, not how much.",
+            "The sizes are 0.5 and 8.",
+            "8 / 0.5 = 16, so the same nudge to the second weight changes the loss sixteen times as much.",
+          ],
+          answer: "the second, by a factor of 16",
+        },
+        {
+          ask: "The loss slope at the current weight is exactly 0. What should the weight do?",
+          hint: "A zero slope means level ground. What can a step buy you?",
+          solution: [
+            "A slope of zero means a small move either way barely changes the loss.",
+            "There is no downhill direction to read off, so the rule says stand still.",
+            "The slope cannot say whether this is the floor of a valley or the top of a hill. That takes the second derivative.",
+          ],
+          answer: "nothing. A zero slope gives no direction to move in",
+        },
+      ],
+    },
+  ],
 };
 
 export const chainRule: Lesson = {
