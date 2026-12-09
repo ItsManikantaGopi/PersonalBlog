@@ -10,8 +10,28 @@
  * because the site is monochrome and inverts between light and dark themes.
  * A gradient with a baked-in colour would survive one theme and ruin the other.
  *
- * This file is the contract the per-scene renderers share. It does not change
- * while they are being written.
+ * This file is the contract the per-scene renderers share.
+ *
+ * A known limitation, found independently by four people reworking the four
+ * figure types and measured afterwards: the drop shadows below do almost
+ * nothing on this site. `FX.lift`, `FX.float` and `Contact` all flood pure
+ * black, the page background is `oklch(0 0 0)` and the figure card is
+ * `oklch(0.16 0 0)`, so there is very little left to darken. Disabling every
+ * filter on a representative figure changes 0.105% of its pixels. They earn
+ * their keep only at an object's rim, and would earn it properly on a light
+ * background.
+ *
+ * The depth you actually see here comes from the gradients, the geometry and
+ * the lit edges, not from shadow — which is the right answer for a dark page,
+ * where volume reads from light rather than from shade. Two related quirks
+ * follow from the same cause and only matter if a light theme ever ships:
+ * `Node3D`'s specular highlight is `currentColor`, so under inversion it
+ * becomes a dimple rather than a highlight, and `nl-top` makes the top face
+ * the darkest surface rather than the lightest.
+ *
+ * Left as it is deliberately. Every renderer has been tuned against these
+ * exact values, and rewriting them for a tenth of a percent of pixels would
+ * churn all five for no visible gain. Revisit together with a light theme.
  */
 
 /** Screen offset of one unit of extrusion. Up and to the right: the light sits
