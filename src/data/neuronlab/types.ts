@@ -6,6 +6,32 @@
  * moving back and forth is always consistent.
  */
 
+/**
+ * What a part of a figure MEANS, as opposed to what it looks like.
+ *
+ * A renderer is handed geometry and has no way to know which element the step
+ * is discussing, or whether a tall bar is good news. Three separate attempts
+ * to colour the figures by meaning each ran into the same wall and fell back
+ * to matching words printed on the figure, which works until a lesson says
+ * something like "would have been better" and the colour contradicts it.
+ *
+ * So the lesson states it. A step says which part it is about, and the
+ * renderer colours accordingly in whichever view the reader has open.
+ *
+ * Deliberately a small vocabulary. A figure that needs more than two roles at
+ * once is usually a figure trying to make more than one point.
+ *
+ *  - `subject`  the thing this step is about
+ *  - `compare`  what it is being measured against
+ *  - `bad`      a loss, an error, a cost, a branch not taken
+ *  - `good`     a gain, a correct result, the branch kept
+ *  - `muted`    context the reader should see past
+ *
+ * `bad` and `good` are only honest where the step's own words already say
+ * which is which. Colour must never be the only thing carrying the meaning.
+ */
+export type Role = "subject" | "compare" | "bad" | "good" | "muted";
+
 /** A 2D vector in maths coordinates (y points up). */
 export type Vec = [number, number];
 
@@ -20,6 +46,7 @@ export type PlaneVector = {
   kind?: VectorKind;
   /** Whether the step's matrix applies to this vector. Defaults to true. */
   transform?: boolean;
+  role?: Role;
 };
 
 /** Everything a plane figure can show. Each step sets only what it needs. */
@@ -61,7 +88,9 @@ export type GraphScene = {
   area?: [number, number];
   /** Rectangles approximating that area, for the Riemann-sum picture. */
   rects?: { from: number; to: number; count: number };
-  points?: { x: number; label?: string }[];
+  points?: { x: number; label?: string; role?: Role }[];
+  /** What the curve itself means, where a step is contrasting two of them. */
+  role?: Role;
   xLabel?: string;
   yLabel?: string;
 };
@@ -69,7 +98,7 @@ export type GraphScene = {
 /** Bars: distributions, histograms, token counts, benchmark results. */
 export type BarsScene = {
   kind: "bars";
-  bars: { label: string; value: number; muted?: boolean }[];
+  bars: { label: string; value: number; muted?: boolean; role?: Role }[];
   yMax?: number;
   yLabel?: string;
   /** Draw a horizontal reference line at this value. */
@@ -88,6 +117,26 @@ export type NetworkScene = {
   focus?: [number, number];
   /** Fade all edges — useful when the prose is about the neurons. */
   dimEdges?: boolean;
+  /**
+   * The weights between layers: `weights[l][to][from]`, where layer `l` runs
+   * from `layers[l]` to `layers[l + 1]`.
+   *
+   * Without these a weight is a line and nothing more, so a negative weight
+   * and a positive one look identical and there is nothing to show when the
+   * reader points at an edge. `the-neuron` names the weights [1.4, 0.5, -0.8,
+   * 2.0] in its prose while the figure draws four identical struts; a lesson
+   * that supplies them gets the arithmetic shown rather than asserted.
+   *
+   * Optional, and a figure without them keeps drawing uniform edges. A layer
+   * is far too wide to enumerate in most lessons.
+   */
+  weights?: number[][][];
+  /**
+   * Which way the signal is moving. Error flowing back is a different thing
+   * from an activation flowing forward, and the scene is otherwise identical
+   * for both, so a backprop figure cannot be told from a forward one.
+   */
+  direction?: "forward" | "backward";
 };
 
 /** Boxes and arrows: pipelines, serving paths, training loops. */
@@ -101,8 +150,9 @@ export type FlowScene = {
     y: number;
     w?: number;
     dashed?: boolean;
+    role?: Role;
   }[];
-  edges: { from: string; to: string; label?: string; dashed?: boolean }[];
+  edges: { from: string; to: string; label?: string; dashed?: boolean; role?: Role }[];
   /** Drawing area in node coordinates. Defaults to 12 x 6. */
   extent?: [number, number];
 };
