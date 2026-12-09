@@ -44,6 +44,8 @@ function useEasedMatrix(target: Mat): Mat {
   return current;
 }
 
+const MONO = "var(--font-mono)";
+
 const STROKE: Record<VectorKind, { width: number; opacity: number; dash?: string }> = {
   primary: { width: 2.25, opacity: 1 },
   secondary: { width: 2, opacity: 0.78 },
@@ -165,6 +167,27 @@ export function Plane({ state }: { state: PlaneScene }) {
         />
       ))}
 
+      {state.points?.map((p, i) => {
+        const [cx, cy] = at(p.at);
+        return (
+          <g key={`pt${i}`}>
+            <circle cx={cx} cy={cy} r="4.5" fill="currentColor" opacity="0.9" />
+            {p.label && (
+              <text
+                x={cx + 10}
+                y={cy - 9}
+                fontFamily={MONO}
+                fontSize="13"
+                fill="currentColor"
+                opacity="0.75"
+              >
+                {p.label}
+              </text>
+            )}
+          </g>
+        );
+      })}
+
       {state.projection && <Projection {...state.projection} at={at} />}
 
       {state.vectors?.map((vec, i) => (
@@ -198,7 +221,7 @@ function Arrow({ vec, at }: { vec: PlaneVector; at: (v: Vec, t?: boolean) => [nu
           x={x + (x >= ox ? 12 : -12)}
           y={y + (y <= oy ? -10 : 18)}
           textAnchor={x >= ox ? "start" : "end"}
-          fontFamily="var(--font-mono)"
+          fontFamily={MONO}
           fontSize="15"
           fill="currentColor"
         >
