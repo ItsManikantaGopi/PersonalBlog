@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { H, PAD, W } from "@/components/neuronlab/frame";
 import { C, PLATE, fade } from "@/components/neuronlab/palette";
 import { ASPECT, Stage, solid, usePalette, type Label } from "@/components/neuronlab/three/stage";
-import type { FlowScene } from "@/data/neuronlab/types";
+import type { FlowScene, Role } from "@/data/neuronlab/types";
 
 /**
  * A pipeline as a physical object: the cards are slabs standing on a board,
@@ -288,6 +288,8 @@ type Slab = {
   label: string;
   sub?: string | undefined;
   dashed: boolean;
+  /** What the lesson says this is, when it says. */
+  role?: Role | undefined;
   at: [number, number, number];
   /** The same point in world coordinates. Labels live outside the turned
    *  group, so they cannot inherit its rotation. */
@@ -302,6 +304,8 @@ type Wire3 = {
   from: string;
   to: string;
   dashed: boolean;
+  /** What the lesson says this is, when it says. */
+  role?: Role | undefined;
   label?: string | undefined;
   labelAt: [number, number, number];
   tube?: THREE.TubeGeometry | undefined;
@@ -464,6 +468,7 @@ function build(scene: FlowScene): Built {
       label: n.label,
       sub: n.sub,
       dashed: n.dashed === true,
+      role: n.role,
       at: [wx(b.cx), SLAB / 2, wz(b.cy)],
       labelAt: world(b.cx, SLAB + 0.05, b.cy),
       size: [b.w * k, b.h * k],
@@ -498,6 +503,7 @@ function build(scene: FlowScene): Built {
       from: e.from,
       to: e.to,
       dashed: e.dashed === true,
+      role: e.role,
       label: e.label,
       labelAt: world(r.label.x, WIRE_Y + 0.5, r.label.y),
       tube: e.dashed === true ? undefined : new THREE.TubeGeometry(curve, 26, WIRE_R, 8, false),
@@ -785,7 +791,10 @@ export function Flow3D({ scene }: { scene: FlowScene }) {
             front order the 2D figure draws in. */}
           {b.wires.map((w) => {
             const dim = edgeDim(w.key);
-            const hue = w.dashed ? C.muted : C.subject;
+            // A stated role wins. Without this the 2D flow figure reads a
+            // leaked split in red and green and the 3D one reads it in two
+            // shades of grey, so the same step teaches in one view only.
+            const hue = w.role ? C[w.role] : w.dashed ? C.muted : C.subject;
             const colour = dim ? fade(hue, 0.6) : hue;
             return (
               <group key={w.key}>
@@ -834,12 +843,12 @@ export function Flow3D({ scene }: { scene: FlowScene }) {
             It keeps its footprint and loses its substance. */}
           {b.slabs.map((s) => {
             const dim = nodeDim(s.id);
-            const base = s.dashed ? fade(C.neutral, 0.86) : face;
+            const base = s.role ? C[s.role] : s.dashed ? fade(C.neutral, 0.86) : face;
             return (
               <mesh key={s.id} position={s.at} onPointerOver={over(s.id)} onPointerOut={out(s.id)}>
                 <boxGeometry args={[s.size[0], SLAB, s.size[1]]} />
                 {solid(dim ? fade(base, 0.45) : base, {
-                  opacity: s.dashed ? 0.6 : dim ? 0.75 : 1,
+                  opacity: s.dashed && !s.role ? 0.6 : dim ? 0.75 : 1,
                 })}
               </mesh>
             );
