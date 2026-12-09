@@ -2,9 +2,9 @@
  * The `network` figure: layered neurons, drawn as objects rather than circles.
  *
  * The scene is read as a row of standing panels, one per layer, with a sphere
- * mounted on each panel and struts running between them. Everything is shaded
+ * mounted on each panel and struts running between them. The solids are shaded
  * from `currentColor` through opacity and from the one light direction in
- * depth.tsx, so the figure inverts cleanly with the rest of the page.
+ * depth.tsx; colour is added on top of that shading, never instead of it.
  *
  * Three things keep a dense layer pair from turning to mud:
  *
@@ -17,11 +17,41 @@
  *  - Nothing in the bulk of the edges carries a shadow. Only the focused fan
  *    is drawn as a lit rod, so `focus` stays obvious at a glance.
  *
- * Draw order is strictly back to front: panels, then edges, then the focused
- * fan, then the spheres. No z-index tricks, no stacking contexts.
+ * Two colours carry the roles, and only ever two at once:
+ *
+ *  - `C.subject` is the neuron the step is about and the fan of edges arriving
+ *    at it. Without a `focus` it is whatever is firing.
+ *  - `C.compare` is what feeds that neuron: the explicitly active neurons in
+ *    another layer, and more faintly the whole layer the fan reaches back to.
+ *
+ * Everything else stays neutral, and `focus` pushes the uninvolved layers to
+ * `C.muted` so that "one neuron is one row" is seen rather than inferred.
+ *
+ * What the scene type cannot say, and so is not drawn: a weight's value or
+ * sign, a neuron's activation, and whether a step runs forward or backward.
+ * `NetworkScene` carries none of them, so there is nothing here to key
+ * `C.bad` and `C.good` off, and the readout below reports what the figure
+ * does know rather than a number nobody supplied.
+ *
+ * Every role is an eased level rather than a flag, so a step is watched rather
+ * than cut to: in a lesson that walks a signal forward, one layer's neurons
+ * fall as the next layer's rise, and that crossover is the content.
+ *
+ * Pointing at a neuron is a transient `focus`, running through the same
+ * levels: its struts light in both directions, the rest of the figure recedes,
+ * and a plated readout names it. The reader can isolate one row of a weight
+ * matrix from a wall of struts by pointing at it, which is the whole reason a
+ * fully connected layer is worth drawing at all.
+ *
+ * Draw order is strictly back to front: panels, then edges, then the lit fan,
+ * then the spheres, then labels, then the (invisible) hit areas, then the
+ * readout. No z-index tricks.
  */
+import { useCallback, useRef, useState } from "react";
 import { Box3D, Node3D, SceneDefs } from "@/components/neuronlab/depth";
+import { useEased, useEasedValue } from "@/components/neuronlab/ease";
 import { H, MONO, PAD, svgProps, W } from "@/components/neuronlab/frame";
+import { C, fade, PLATE } from "@/components/neuronlab/palette";
 import type { NetworkScene } from "@/data/neuronlab/types";
 
 /** Node radius. One size for every layer: a bigger ball would have to mean something. */
@@ -36,8 +66,40 @@ const PANEL_PAD = 12;
  */
 const SPAN_MAX = H - PAD * 2 - 20;
 
+const LABEL_SIZE = 12;
+const READ_SIZE = 11.5;
+/** Advance width of one monospace character, as a fraction of the font size. */
+const CH = 0.6;
+
+/** Core brightness of a neuron that is merely the focus, against one that fires. */
+const FOCUS_LEVEL = 0.55;
+/** How much of the feeding layer is tinted when it is not explicitly active. */
+const SOURCE_LEVEL = 0.45;
+
+/**
+ * Pointing has to answer under the hand, so it runs far shorter than a step.
+ * The step transition stays at the shared default: that one is being watched,
+ * this one is being used.
+ */
+const PROBE_MS = 170;
+
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+
+/** What the reader is pointing at, or has walked to with the arrow keys. */
+type Probe =
+  | { kind: "node"; li: number; ni: number }
+  | { kind: "edge"; li: number; ai: number; bi: number }
+  | null;
+
+/** What the readout plate says, and where it points. */
+type Note = { at: [number, number]; lines: string[]; tint: string };
+
 type Edge = {
   key: string;
+  /** Index of the layer the strut leaves; it arrives at `li + 1`. */
+  li: number;
+  ai: number;
+  bi: number;
   x1: number;
   y1: number;
   x2: number;
@@ -46,6 +108,8 @@ type Edge = {
   near: number;
   /** Per-pair brightness: later pairs sit a little closer to the viewer. */
   light: number;
+  /** Whether this strut lands on the focused neuron. */
+  fan: boolean;
 };
 
 /** Pull an edge back to the two sphere rims so it never passes under a ball. */
@@ -57,6 +121,11 @@ function strut(x1: number, y1: number, x2: number, y2: number) {
 }
 
 export function Network({ scene }: { scene: NetworkScene }) {
+  const [probe, setProbe] = useState<Probe>(null);
+  /** The last thing described, so leaving fades the plate out rather than
+   *  cutting it at the moment the probe clears. */
+  const leaving = useRef<Note | null>(null);
+
   const cols = scene.layers.length;
   const gap = (W - PAD * 2) / Math.max(1, cols - 1);
 
@@ -75,9 +144,44 @@ export function Network({ scene }: { scene: NetworkScene }) {
   const isActive = (li: number, ni: number) =>
     scene.active?.some(([a, b]) => a === li && b === ni) ?? false;
 
-  // Edges, split into the bulk and the focused fan so the fan draws on top.
-  const bulk: Edge[] = [];
-  const fan: Edge[] = [];
+  /**
+   * One entry per neuron, layer by layer, so the eased arrays index the same
+   * way the render loop does. `subject` is a level rather than a flag: a
+   * neuron that is only the focus sits below one that is actually firing, and
+   * the step where it starts firing is then a brightening rather than a cut.
+   */
+  const subjectTarget: number[] = [];
+  const compareTarget: number[] = [];
+  const dimTarget: number[] = [];
+  /** The same three roles again, as the probe would set them. */
+  const probeSelfTarget: number[] = [];
+  const probeNearTarget: number[] = [];
+  scene.layers.forEach((count, li) => {
+    for (let ni = 0; ni < count; ni++) {
+      const on = isActive(li, ni);
+      const lit = Boolean(focus && focus[0] === li && focus[1] === ni);
+      const feeds = Boolean(focus) && li === focus![0] - 1;
+      subjectTarget.push(lit ? (on ? 1 : FOCUS_LEVEL) : !focus && on ? 1 : 0);
+      compareTarget.push(lit ? 0 : on && focus ? 1 : feeds ? SOURCE_LEVEL : 0);
+      dimTarget.push(Boolean(focus) && !on && !lit && !feeds ? 1 : 0);
+
+      let self = 0;
+      let near = 0;
+      if (probe?.kind === "node") {
+        if (probe.li === li && probe.ni === ni) self = 1;
+        // Every neuron in an adjacent layer is on the other end of one of the
+        // probed neuron's struts, so the whole layer is what it reads or feeds.
+        else if (Math.abs(probe.li - li) === 1) near = SOURCE_LEVEL;
+      } else if (probe?.kind === "edge") {
+        if ((probe.li === li && probe.ai === ni) || (probe.li + 1 === li && probe.bi === ni))
+          near = 1;
+      }
+      probeSelfTarget.push(self);
+      probeNearTarget.push(near);
+    }
+  });
+
+  const edges: Edge[] = [];
   for (let li = 0; li < cols - 1; li++) {
     const from = xy[li]!;
     const to = xy[li + 1]!;
@@ -90,24 +194,159 @@ export function Network({ scene }: { scene: NetworkScene }) {
       for (let bi = 0; bi < to.length; bi++) {
         const [x1, y1] = from[ai]!;
         const [x2, y2] = to[bi]!;
-        const edge: Edge = {
+        edges.push({
           key: `${li}-${ai}-${bi}`,
+          li,
+          ai,
+          bi,
           ...strut(x1, y1, x2, y2),
           near: 1 - Math.abs(y2 - y1) / steepest,
           light,
-        };
-        if (focus && focus[0] === li + 1 && focus[1] === bi) fan.push(edge);
-        else bulk.push(edge);
+          fan: Boolean(focus) && focus![0] === li + 1 && focus![1] === bi,
+        });
       }
     }
   }
-  // Steep struts first: they are the ones that read as passing behind.
-  bulk.sort((a, b) => a.near - b.near);
+  // Steep struts first: they are the ones that read as passing behind. The
+  // order depends only on `layers`, so an edge keeps its index between steps
+  // and the eased arrays below refer to the same strut throughout.
+  edges.sort((a, b) => a.near - b.near);
 
-  const faded = Boolean(focus) || Boolean(scene.dimEdges);
+  const probeEdgeTarget = edges.map((e) => {
+    if (probe?.kind === "node")
+      return (e.li === probe.li && e.ai === probe.ni) ||
+        (e.li + 1 === probe.li && e.bi === probe.ni)
+        ? 1
+        : 0;
+    if (probe?.kind === "edge")
+      return e.li === probe.li && e.ai === probe.ai && e.bi === probe.bi ? 1 : 0;
+    return 0;
+  });
+
+  const subjectAmt = useEased(subjectTarget);
+  const compareAmt = useEased(compareTarget);
+  const dimAmt = useEased(dimTarget);
+  const fanAmt = useEased(edges.map((e) => (e.fan ? 1 : 0)));
+  const fadeAmt = useEasedValue(focus || scene.dimEdges ? 1 : 0);
+  const selfAmt = useEased(probeSelfTarget, PROBE_MS);
+  const nearAmt = useEased(probeNearTarget, PROBE_MS);
+  const probeEdgeAmt = useEased(probeEdgeTarget, PROBE_MS);
+  // How far the probe's reading has taken over from the step's own.
+  const probeAmt = useEasedValue(probe ? 1 : 0, PROBE_MS);
+
+  // Flat neuron index, matching the order the targets were pushed in.
+  const offsets: number[] = [];
+  let seen = 0;
+  for (const count of scene.layers) {
+    offsets.push(seen);
+    seen += count;
+  }
+
+  /** The three roles of one neuron, after the probe has had its say. */
+  const roles = (li: number, ni: number) => {
+    const i = offsets[li]! + ni;
+    const self = selfAmt[i] ?? 0;
+    const near = nearAmt[i] ?? 0;
+    return {
+      s: lerp(subjectAmt[i] ?? 0, self, probeAmt),
+      c: lerp(compareAmt[i] ?? 0, near, probeAmt),
+      d: lerp(dimAmt[i] ?? 0, 1 - Math.min(1, (self + near) / SOURCE_LEVEL), probeAmt),
+    };
+  };
+
+  /** The strongest claim any neuron in a layer makes on a role, for its label. */
+  const layerRole = (li: number) => {
+    let s = 0;
+    let c = 0;
+    for (let ni = 0; ni < scene.layers[li]!; ni++) {
+      const r = roles(li, ni);
+      s = Math.max(s, r.s);
+      c = Math.max(c, r.c);
+    }
+    return { s, c };
+  };
+
+  const layerName = (li: number) => scene.layerLabels?.[li] || `layer ${li + 1}`;
+
+  /** Two lines of plain fact about whatever is being pointed at. */
+  const readout = (): Note | null => {
+    if (!probe) return null;
+    if (probe.kind === "node") {
+      const count = scene.layers[probe.li] ?? 0;
+      const inDeg = probe.li > 0 ? scene.layers[probe.li - 1]! : 0;
+      const outDeg = probe.li < cols - 1 ? scene.layers[probe.li + 1]! : 0;
+      const parts = [inDeg ? `${inDeg} in` : "no input", outDeg ? `${outDeg} out` : "no output"];
+      if (isActive(probe.li, probe.ni)) parts.push("firing");
+      return {
+        at: xy[probe.li]![probe.ni]!,
+        lines: [`${layerName(probe.li)} · neuron ${probe.ni + 1} of ${count}`, parts.join(" · ")],
+        tint: C.subject,
+      };
+    }
+    const a = xy[probe.li]![probe.ai]!;
+    const b = xy[probe.li + 1]![probe.bi]!;
+    const pair = scene.layers[probe.li]! * scene.layers[probe.li + 1]!;
+    return {
+      at: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2],
+      lines: [
+        `${layerName(probe.li)} ${probe.ai + 1} → ${layerName(probe.li + 1)} ${probe.bi + 1}`,
+        `one of this layer's ${pair} weights`,
+      ],
+      tint: C.subject,
+    };
+  };
+
+  /**
+   * Arrow keys walk the probe between neurons. The lesson listens for the same
+   * two horizontal keys on `window` to change step, so a handled key is
+   * stopped here: while the figure holds the keyboard, the arrows are its own.
+   */
+  const onKeyDown = useCallback(
+    (e: React.KeyboardEvent<SVGSVGElement>) => {
+      if (e.key === "Escape") {
+        setProbe(null);
+        return;
+      }
+      const step: Record<string, [number, number]> = {
+        ArrowLeft: [-1, 0],
+        ArrowRight: [1, 0],
+        ArrowUp: [0, -1],
+        ArrowDown: [0, 1],
+      };
+      const d = step[e.key];
+      if (!d) return;
+      e.preventDefault();
+      e.stopPropagation();
+      setProbe((p) => {
+        if (!p || p.kind !== "node") return { kind: "node", li: 0, ni: 0 };
+        const li = Math.min(cols - 1, Math.max(0, p.li + d[0]));
+        const ni = Math.min(scene.layers[li]! - 1, Math.max(0, p.ni + d[1]));
+        return { kind: "node", li, ni };
+      });
+    },
+    [cols, scene.layers],
+  );
+
+  const note = readout();
+  if (note) leaving.current = note;
+  const shown = note ?? leaving.current;
+  const described = note
+    ? `${scene.layers.length}-layer network; ${note.lines.join(", ")}`
+    : `A ${scene.layers.join(" to ")} network. Arrow keys inspect a neuron.`;
 
   return (
-    <svg {...svgProps}>
+    <svg
+      {...svgProps}
+      aria-label={described}
+      tabIndex={0}
+      onKeyDown={onKeyDown}
+      onPointerLeave={() => setProbe(null)}
+      onBlur={() => setProbe(null)}
+      // Arriving with nothing under the pointer still plants a probe, so the
+      // arrow keys have something to walk from. A click never overwrites what
+      // it clicked: the pointer set that probe before focus ever arrived.
+      onFocus={() => setProbe((p) => p ?? { kind: "node", li: 0, ni: 0 })}
+    >
       <SceneDefs />
 
       {/* The panel each layer stands on. Furthest back, so everything else
@@ -131,51 +370,62 @@ export function Network({ scene }: { scene: NetworkScene }) {
         })}
       </g>
 
-      {bulk.map((e) => (
-        <line
-          key={e.key}
-          x1={e.x1}
-          y1={e.y1}
-          x2={e.x2}
-          y2={e.y2}
-          stroke="currentColor"
-          strokeWidth={0.62 + 0.5 * e.near}
-          strokeLinecap="round"
-          opacity={
-            (faded ? 0.12 * (0.62 + 0.38 * e.near) : 0.34 * (0.45 + 0.55 * e.near)) * e.light
-          }
-        />
-      ))}
+      {edges.map((e, i) => {
+        const f = Math.max((fanAmt[i] ?? 0) * (1 - probeAmt), probeEdgeAmt[i] ?? 0);
+        const fade = Math.max(fadeAmt, probeAmt);
+        // The plain strut hands over to the lit rod as the fan eases in, so
+        // the two never stack into a double-width line mid-transition.
+        const opacity =
+          lerp(0.34 * (0.45 + 0.55 * e.near), 0.12 * (0.62 + 0.38 * e.near), fade) *
+          e.light *
+          (1 - f);
+        return (
+          <line
+            key={e.key}
+            x1={e.x1}
+            y1={e.y1}
+            x2={e.x2}
+            y2={e.y2}
+            stroke="currentColor"
+            strokeWidth={0.62 + 0.5 * e.near}
+            strokeLinecap="round"
+            opacity={opacity}
+          />
+        );
+      })}
 
-      {/* The focused fan: a lit rod per edge — a soft body, a bright core and a
-          hairline highlight on the side facing the light. */}
-      {fan.map((e) => {
+      {/* The lit fan: a rod per edge — a soft body and a bright core in the
+          subject colour, with a neutral hairline on the side facing the light,
+          which is the one part that should read as reflection. */}
+      {edges.map((e, i) => {
+        const f = Math.max((fanAmt[i] ?? 0) * (1 - probeAmt), probeEdgeAmt[i] ?? 0);
+        if (f < 0.004) return null;
         const len = Math.hypot(e.x2 - e.x1, e.y2 - e.y1) || 1;
         // Perpendicular to the strut, turned toward the light (up and left).
         const px = (e.y2 - e.y1) / len;
         const py = -(e.x2 - e.x1) / len;
         const sign = px * -0.6 + py * -0.8 >= 0 ? 0.8 : -0.8;
         return (
-          <g key={`f${e.key}`}>
+          <g key={`f${e.key}`} opacity={f}>
             <line
               x1={e.x1}
               y1={e.y1}
               x2={e.x2}
               y2={e.y2}
-              stroke="currentColor"
+              stroke={C.subject}
               strokeWidth="3.6"
               strokeLinecap="round"
-              opacity="0.2"
+              opacity="0.28"
             />
             <line
               x1={e.x1}
               y1={e.y1}
               x2={e.x2}
               y2={e.y2}
-              stroke="currentColor"
+              stroke={C.subject}
               strokeWidth="1.9"
               strokeLinecap="round"
-              opacity="0.92"
+              opacity="0.95"
             />
             <line
               x1={e.x1 + px * sign}
@@ -185,49 +435,175 @@ export function Network({ scene }: { scene: NetworkScene }) {
               stroke="currentColor"
               strokeWidth="0.7"
               strokeLinecap="round"
-              opacity="0.45"
+              opacity="0.4"
             />
           </g>
         );
       })}
 
-      {/* Spheres last, left to right and top to bottom, so each one lands on
-          top of the shadow its neighbour above-left casts toward it. */}
+      {/* Spheres, left to right and top to bottom, so each one lands on top of
+          the shadow its neighbour above-left casts toward it. */}
       {xy.map((col, li) =>
         col.map(([x, y], ni) => {
-          const on = isActive(li, ni);
-          const lit = Boolean(focus && focus[0] === li && focus[1] === ni);
-          // With a focus, everything outside the story dims: the fan's source
-          // layer, its target neuron and anything explicitly active stay lit.
-          const dim = Boolean(focus) && !on && !lit && li !== focus![0] - 1;
+          const { s, c, d } = roles(li, ni);
+          const hot = Math.max(s, c);
           return (
-            <g key={`${li}-${ni}`}>
+            <g
+              key={`${li}-${ni}`}
+              opacity={1 - 0.6 * d}
+              // Node3D's rim and highlight follow this; its sphere gradient
+              // cannot, because `currentColor` in a gradient stop resolves
+              // against the gradient, not against whoever references it. The
+              // ramp lands exactly on `C.muted` at full dim, and runs rather
+              // than switching so nothing flips hue halfway through a probe.
+              style={{ color: fade(C.neutral, 0.51 * d) }}
+            >
               {/* A lit neuron is brighter all the way through, not just at its
-                  rim: the sphere shading composites over a solid core. Firing
-                  (`active`) is brighter than merely being the focus. */}
-              {(on || lit) && (
-                <circle cx={x} cy={y} r={R} fill="currentColor" opacity={on ? 0.62 : 0.34} />
+                  rim: the sphere shading composites over a solid core. */}
+              {s > 0.004 && <circle cx={x} cy={y} r={R} fill={C.subject} opacity={0.62 * s} />}
+              {c > 0.004 && <circle cx={x} cy={y} r={R} fill={C.compare} opacity={0.5 * c} />}
+              <Node3D cx={x} cy={y} r={R} active={hot > 0.5} />
+              {hot > 0.004 && (
+                <circle
+                  cx={x}
+                  cy={y}
+                  r={R}
+                  fill="none"
+                  stroke={s >= c ? C.subject : C.compare}
+                  strokeWidth="1.7"
+                  opacity={0.9 * hot}
+                />
               )}
-              <Node3D cx={x} cy={y} r={R} active={on || lit} dim={dim} />
             </g>
           );
         }),
       )}
 
-      {scene.layerLabels?.map((l, i) => (
+      {/* Labels plated: at eight neurons a layer reaches to within a few units
+          of the caption line, and a label that lands on a panel is the one way
+          this figure goes unreadable. The plate is the card's own colour, so it
+          knocks the geometry out rather than veiling it. */}
+      {scene.layerLabels?.map((l, i) => {
+        if (!l) return null;
+        // A layer takes the role of whichever of its neurons claims it most
+        // strongly, so one lit neuron is enough to name the layer it is in.
+        // `c` yields to `s` so the two copies never sum past full.
+        const role = layerRole(i);
+        const s = Math.min(1, role.s / FOCUS_LEVEL);
+        const c = Math.min(1, role.c / SOURCE_LEVEL) * (1 - s);
+        const w = l.length * LABEL_SIZE * CH + 14;
+        const h = LABEL_SIZE + 10;
+        const cx = Math.min(Math.max(xy[i]?.[0]?.[0] ?? PAD + gap * i, 6 + w / 2), W - 6 - w / 2);
+        const y = H - 16;
+        const copy = (fill: string, opacity: number) => (
+          <text
+            x={cx}
+            y={y}
+            textAnchor="middle"
+            fontFamily={MONO}
+            fontSize={LABEL_SIZE}
+            fill={fill}
+            opacity={opacity}
+          >
+            {l}
+          </text>
+        );
+        return (
+          <g key={`l${i}`} style={{ pointerEvents: "none" }}>
+            <rect x={cx - w / 2} y={y - h + 4} width={w} height={h} rx="2" fill={PLATE} />
+            {copy("currentColor", 0.78 * (1 - Math.max(s, c)))}
+            {s > 0.004 && copy(C.subject, s)}
+            {c > 0.004 && copy(C.compare, 0.9 * c)}
+          </g>
+        );
+      })}
+
+      {/* Hit areas, invisible and on top. Struts first so that a sphere always
+          wins where the two overlap. Leaving is handled once on the <svg>, so
+          sliding from one target to the next never blinks through "nothing". */}
+      <g fill="none" stroke="transparent" strokeWidth="9" style={{ cursor: "pointer" }}>
+        {edges.map((e) => (
+          <line
+            key={`h${e.key}`}
+            x1={e.x1}
+            y1={e.y1}
+            x2={e.x2}
+            y2={e.y2}
+            onPointerEnter={() => setProbe({ kind: "edge", li: e.li, ai: e.ai, bi: e.bi })}
+          />
+        ))}
+      </g>
+      <g fill="transparent" style={{ cursor: "pointer" }}>
+        {xy.map((col, li) =>
+          col.map(([x, y], ni) => (
+            <circle
+              key={`hn${li}-${ni}`}
+              cx={x}
+              cy={y}
+              r={R + 5}
+              onPointerEnter={() => setProbe({ kind: "node", li, ni })}
+            />
+          )),
+        )}
+      </g>
+
+      {/* The readout. Plated for the same reason the layer labels are: it lands
+          on struts and, when a neuron sits near the top of the frame, on the
+          sphere itself. Drawn last and deaf to the pointer, so it can never
+          steal the hover from what it is describing. */}
+      {shown && probeAmt > 0.01 && (
+        <Readout at={shown.at} lines={shown.lines} tint={shown.tint} opacity={probeAmt} />
+      )}
+    </svg>
+  );
+}
+
+/** A two-line plate of fact, placed beside its subject and clamped into frame. */
+function Readout({
+  at,
+  lines,
+  tint,
+  opacity,
+}: {
+  at: [number, number];
+  lines: string[];
+  tint: string;
+  opacity: number;
+}) {
+  const w = Math.max(...lines.map((l) => l.length)) * READ_SIZE * CH + 18;
+  const h = lines.length * 16 + 12;
+  const [x, y] = at;
+  // Above the subject by preference; below it when there is no room up there.
+  const above = y - R - 10 - h >= 6;
+  const top = above ? y - R - 10 - h : y + R + 10;
+  const left = Math.min(Math.max(x - w / 2, 6), W - 6 - w);
+  return (
+    <g style={{ pointerEvents: "none" }} opacity={opacity}>
+      <rect x={left} y={top} width={w} height={h} rx="2" fill={PLATE} />
+      <rect
+        x={left}
+        y={top}
+        width={w}
+        height={h}
+        rx="2"
+        fill="none"
+        stroke={tint}
+        strokeWidth="1"
+        opacity="0.8"
+      />
+      {lines.map((l, i) => (
         <text
-          key={`l${i}`}
-          x={xy[i]?.[0]?.[0] ?? PAD + gap * i}
-          y={H - 16}
-          textAnchor="middle"
+          key={i}
+          x={left + 9}
+          y={top + 20 + i * 16}
           fontFamily={MONO}
-          fontSize="12"
+          fontSize={READ_SIZE}
           fill="currentColor"
-          opacity="0.78"
+          opacity={i === 0 ? 0.95 : 0.65}
         >
           {l}
         </text>
       ))}
-    </svg>
+    </g>
   );
 }
