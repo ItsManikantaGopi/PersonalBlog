@@ -59,8 +59,11 @@ export function Bars3D({ scene }: { scene: BarsScene }) {
       out.push({ at: [-SPAN / 2, TALL + 0.7, 0], text: scene.yLabel, muted: true });
     }
     return out;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scene, max, slot, x0]);
+    // `heights` and `ruleY` change on every frame of a transition, and the
+    // labels ride on top of the geometry they describe: leaving them out of
+    // these dependencies pins a value label to where the bar started and lets
+    // it snap at the end, while the bar itself eases underneath it.
+  }, [scene, heights, ruleY, slot, x0]);
 
   // Aimed at the middle of the blocks rather than the floor, so the tallest
   // one and its value label both sit inside the frame.

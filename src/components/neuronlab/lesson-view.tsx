@@ -57,6 +57,19 @@ export function LessonView({
   const slide = !moved ? "" : dir > 0 ? "step-next" : "step-prev";
   const rise = moved ? "rise" : "";
 
+  /**
+   * A short nudge on the figure, and deliberately not a fade.
+   *
+   * The figure used to fade from nothing on every step. That made sense while
+   * the diagrams cut straight to their new values: something had to mark the
+   * change. Now that the figures ease their own numbers, a fade actively hides
+   * the thing worth seeing. A bar takes about 460ms to fall to half its height,
+   * and for most of that it would have been fading in, so the reader would see
+   * a new figure appear rather than the old one move.
+   *
+   * What is left is a small settle on the frame, enough to say "this responded
+   * to you" without covering what happens inside it.
+   */
   const figRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!moved) return;
@@ -65,11 +78,8 @@ export function LessonView({
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     el.getAnimations().forEach((a) => a.cancel());
     el.animate(
-      [
-        { opacity: 0, transform: "perspective(900px) translate3d(0, 14px, -70px) rotateX(5deg)" },
-        { opacity: 1, transform: "none" },
-      ],
-      { duration: 420, easing: "cubic-bezier(0.3, 0.7, 0.2, 1)" },
+      [{ transform: "perspective(900px) translate3d(0, 5px, -22px)" }, { transform: "none" }],
+      { duration: 260, easing: "cubic-bezier(0.3, 0.7, 0.2, 1)" },
     );
   }, [step, moved]);
 
