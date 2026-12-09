@@ -114,6 +114,16 @@ const CENTROIDS: Point[] = [
   [8.02, 6.3],
 ];
 
+/** Six hosts on whole-number coordinates, for the k-means-by-hand problem. */
+const KMEANS: Point[] = [
+  [1, 2],
+  [2, 4],
+  [3, 3],
+  [7, 8],
+  [8, 6],
+  [9, 7],
+];
+
 export const supervisedLearning: Lesson = {
   id: "supervised-learning",
   title: "Supervised Learning",
@@ -267,6 +277,136 @@ export const supervisedLearning: Lesson = {
           { from: "serve", to: "act" },
         ],
       },
+    },
+  ],
+  practice: [
+    {
+      concept: "Features, labels and what they cost",
+      worked: {
+        ask: "A table of past card transactions has one row per transaction and these columns: <strong>amount</strong>, <strong>merchant category</strong>, <strong>hour of day</strong>, <strong>distance from the last transaction</strong>, <strong>charged back</strong>. Which column is the label, which are the features, and which of the two kinds is free?",
+        solution: [
+          "The label is the answer already written on each past case. Here that is <em>charged back</em>: it is the verdict, and it is the thing you will be asked to produce for a transaction that has no verdict yet.",
+          "The other four are features. Each describes the transaction at the moment it happens, before anybody knows how it ended.",
+          "The features are free. They are in the database already, written by the payment path itself.",
+          "The label is not. It arrived weeks later from a dispute, a human review, or simply from waiting. That one column is where the year goes.",
+        ],
+        answer: "Label: charged back. Features: the other four. Features are free, labels are not.",
+      },
+      practice: [
+        {
+          ask: "You have 90,000 unlabelled rows and a reviewer who takes <strong>20 seconds</strong> a row. How many hours of review is that, and how many 8-hour days?",
+          hint: "Get everything into seconds first, then divide once.",
+          solution: [
+            "90000 x 20 = 1800000 seconds of review.",
+            "An hour is 3600 seconds, so 1800000 / 3600 = 500 hours.",
+            "At eight hours a day that is 500 / 8 = 62.5 days of one person doing nothing else.",
+          ],
+          answer: "500 hours, about 62.5 working days",
+        },
+        {
+          ask: "Someone adds a column <strong>chargeback_amount</strong>, filled in only once a dispute has been settled. Should it be a feature?",
+          hint: "Ask what that column contains at the moment the model is asked for an answer.",
+          solution: [
+            "At prediction time the transaction has just happened and no dispute exists, so the column is empty.",
+            "In the training table it is filled in, and it is filled in only for rows that turned out to be fraud.",
+            "So it does not describe the transaction. It restates the label under another name, and a model fitted on it scores beautifully and predicts nothing.",
+            "The test is always the same: would this value exist, with this meaning, at the instant the model has to answer?",
+          ],
+          answer: "No: it leaks the label and is not available at prediction time",
+        },
+        {
+          ask: "Of 100,000 rows, <strong>1,000</strong> are fraud. What fraction is that, and if you label a random 2,000 rows by hand, how many frauds should you expect to find?",
+          hint: "A random sample carries the same proportion as the pile it was drawn from.",
+          solution: [
+            "The fraud share is 1000 / 100000 = 0.01, which is 1%.",
+            "A random 2,000 rows carries that same 1%: 2000 x 0.01 = 20 frauds.",
+            "Twenty positive examples is almost nothing to fit on. That is why rare-event projects spend the labelling budget on candidate positives rather than on random rows.",
+          ],
+          answer: "1%, and about 20 frauds in 2,000 rows",
+        },
+      ],
+    },
+    {
+      concept: "Regression or classification",
+      worked: {
+        ask: "The service has to predict <strong>how many milliseconds</strong> a request will take. Which kind of task is that, and what does the choice decide?",
+        solution: [
+          "The answer is a number on a continuous scale, not one of a fixed set of names.",
+          "So it is regression.",
+          "That fixes three things: the loss (squared or absolute error rather than cross-entropy), the metrics reported (RMSE rather than precision and recall), and the shape of the last layer (one plain number rather than a probability).",
+          "Almost nothing else about the procedure changes, which is why the distinction is worth making once and then forgetting.",
+        ],
+        answer: "Regression",
+      },
+      practice: [
+        {
+          ask: "Say which of these is regression and which is classification: (a) will this card be charged back, (b) how many units will ship next month, (c) which of seven warehouses should fulfil this order.",
+          hint: "Ask whether the answer is a number you could sensibly average, or a name you could not.",
+          solution: [
+            "(a) The answer is one of two names, charged back or not. Classification.",
+            "(b) The answer is a count on a scale, and 320 units sits between 319 and 321. Regression.",
+            "(c) The answer is one of seven names, and the average of warehouse 2 and warehouse 6 is not warehouse 4. Classification, with seven classes instead of two.",
+          ],
+          answer: "(a) classification, (b) regression, (c) classification",
+        },
+        {
+          ask: "A review carries a star rating from 1 to 5. Make the case for treating it as regression, then the case for classification.",
+          hint: "The ratings are ordered, which names are not. But are the gaps between them equal?",
+          solution: [
+            "For regression: the answers are ordered, and predicting 4 when the truth is 5 really is a smaller mistake than predicting 1. A classifier throws that ordering away and charges the same for both.",
+            "For classification: the gaps are not equal. The step from 4 stars to 5 is not the same kind of thing as the step from 1 to 2, and a regression that answers 3.7 has to be rounded by a rule you invented.",
+            "Both are used in practice. The choice follows whichever metric you will be judged on, which is one more reason to fix that metric before training rather than after.",
+          ],
+          answer: "Either is defensible, and the reported metric decides",
+        },
+      ],
+    },
+    {
+      concept: "A family with knobs",
+      worked: {
+        ask: "Two candidate lines from the same family: <strong>10 + 4x</strong> and <strong>18 + 2x</strong>. At what payload do they agree, and what do they both predict there?",
+        solution: [
+          "They agree where the two expressions take the same value, so set them equal and solve for x.",
+          "Take 2x from both sides and the right-hand side loses its x: 10 + 2x on the left, 18 on the right.",
+          "Take 10 from both sides: 2x = 8, so x = 4.",
+          "Put x = 4 back into either one to get the shared value: 10 + 4 x 4 = 26.",
+          "Two knob settings, two different functions, crossing at exactly one payload. Everywhere else they disagree, and that is what fitting has to choose between.",
+        ],
+        answer: "At 4 KB, where both predict 26 ms",
+      },
+      practice: [
+        {
+          ask: "Which of those two lines predicts more at <strong>8 KB</strong>, and by how much?",
+          hint: "Put 8 into each one. No algebra is needed here.",
+          solution: [
+            "First line: 10 + 4 x 8 = 42.",
+            "Second line: 18 + 2 x 8 = 34.",
+            "The first predicts more, by 42 - 34 = 8 ms.",
+          ],
+          answer: "10 + 4x, by 8 ms",
+        },
+        {
+          ask: "Find the two knob settings of the straight line that passes exactly through <strong>(2, 16)</strong> and <strong>(6, 32)</strong>.",
+          hint: "The slope is rise over run between the two points. The intercept is then whatever makes one of them land.",
+          solution: [
+            "Rise: 32 - 16 = 16. Run: 6 - 2 = 4.",
+            "Slope = 16 / 4 = 4 ms per KB.",
+            "Now make it pass through (2, 16). From x = 0 to x = 2 the line climbs 4 x 2 = 8, so the intercept is 16 - 8 = 8.",
+            "Check against the other point: 8 + 4 x 6 = 32. It lands.",
+          ],
+          answer: "8 + 4x",
+        },
+        {
+          ask: "A straight line has two knobs. A parabola <strong>a + bx + cx&sup2;</strong> has three. What does the extra knob buy, and what does it cost?",
+          hint: "Think about which shapes each family can reach, and whether one family contains the other.",
+          solution: [
+            "It buys reachable shapes. No setting of the two line knobs can bend; every setting of the three parabola knobs can.",
+            "Setting c = 0 recovers every line exactly, so the larger family contains the smaller one. It can therefore never fit the training points worse.",
+            "The cost is that it also reaches shapes the data does not justify, and the fitting procedure cannot tell those apart from the ones it does. That is the whole of the overfitting lesson, already visible at three knobs.",
+          ],
+          answer: "More reachable shapes, and more ways to fit noise",
+        },
+      ],
     },
   ],
 };
@@ -438,6 +578,199 @@ export const linearRegression: Lesson = {
       },
     },
   ],
+  practice: [
+    {
+      concept: "Residuals",
+      worked: {
+        ask: "The fitted line is <strong>10 + 4x</strong>. At a payload of 3 KB the service actually took <strong>19 ms</strong>. What is the residual there?",
+        solution: [
+          "A residual is measured straight down the page: what happened, minus what the line said would happen.",
+          "What the line said: 10 + 4 x 3 = 22 ms.",
+          "What happened: 19 ms.",
+          "Residual = 19 - 22 = -3. The minus sign means the measurement sits below the line, so the line was 3 ms too pessimistic here.",
+        ],
+        answer: "-3 ms",
+      },
+      practice: [
+        {
+          ask: "Same line, <strong>10 + 4x</strong>. Find the residual at 5 KB, where the service took 32 ms, and at 8 KB, where it took 41 ms.",
+          hint: "Predict first, then subtract the prediction from the measurement, keeping the sign.",
+          solution: [
+            "At 5 KB the line says 10 + 4 x 5 = 30, so the residual is 32 - 30 = 2.",
+            "At 8 KB the line says 10 + 4 x 8 = 42, so the residual is 41 - 42 = -1.",
+            "One above, one below. A good line collects both kinds.",
+          ],
+          answer: "+2 ms at 5 KB, -1 ms at 8 KB",
+        },
+        {
+          ask: "The rival candidate is <strong>12 + 3.5x</strong>. Find its residuals at 1 KB (measured 16 ms) and at 8 KB (measured 41 ms).",
+          hint: "Same two moves. The only thing that has changed is which two numbers describe the line.",
+          solution: [
+            "At 1 KB: 12 + 3.5 x 1 = 15.5, so the residual is 16 - 15.5 = 0.5.",
+            "At 8 KB: 12 + 3.5 x 8 = 40, so the residual is 41 - 40 = 1.",
+            "Both small, both positive. Eyeballing two points cannot rank this line against 10 + 4x, which is why a score over all eight is needed.",
+          ],
+          answer: "+0.5 ms at 1 KB, +1 ms at 8 KB",
+        },
+        {
+          ask: "Using <strong>10 + 4x</strong>: what would the service have had to take at 6 KB for the residual there to be exactly zero?",
+          hint: "A residual of zero means the measurement landed on the line. So you are being asked for the prediction.",
+          solution: [
+            "Residual zero means measurement minus prediction is 0, so the measurement equals the prediction.",
+            "The prediction at 6 KB is 10 + 4 x 6 = 34.",
+            "It actually took 33 ms, giving a residual of 33 - 34 = -1.",
+          ],
+          answer: "34 ms",
+        },
+      ],
+    },
+    {
+      concept: "Square them and add",
+      worked: {
+        ask: "The eight residuals of <strong>10 + 4x</strong>, in payload order, are <strong>+2, -2, -3, +2, +2, -1, +1, -1</strong>. Find the sum of squared errors and the mean squared error.",
+        solution: [
+          "Adding the residuals as they stand is no use: 2 - 2 - 3 + 2 + 2 - 1 + 1 - 1 = 0, and a line that is 3 too high here and 3 too low there would look perfect.",
+          "So square each one first. Squaring kills the sign and charges large misses more than their share.",
+          "The squares are 4, 4, 9, 4, 4, 1, 1, 1.",
+          "Add them: 4 + 4 + 9 + 4 + 4 + 1 + 1 + 1 = 28. That is the sum of squared errors.",
+          "Divide by the eight points for the mean: 28 / 8 = 3.5. Note that the single residual of -3 contributes 9 of the 28 on its own.",
+        ],
+        answer: "Sum of squares 28, mean squared error 3.5",
+      },
+      practice: [
+        {
+          ask: "Four measurements: <strong>(1, 5), (2, 9), (3, 11), (4, 15)</strong>. Which fits better by least squares, <strong>2 + 3x</strong> or <strong>1 + 3x</strong>?",
+          hint: "Same slope, different intercept. Build both residual lists before squaring anything.",
+          solution: [
+            "For 2 + 3x the predictions are 5, 8, 11 and 14, so the residuals are 0, 1, 0 and 1.",
+            "Squares 0, 1, 0, 1, and 0 + 1 + 0 + 1 = 2.",
+            "For 1 + 3x the predictions are 4, 7, 10 and 13, so the residuals are 1, 2, 1 and 2.",
+            "Squares 1, 4, 1, 4, and 1 + 4 + 1 + 4 = 10.",
+            "2 is smaller than 10, so the first line wins. Raising the intercept by 1 moved every residual the same way, which is exactly the knob the data was asking for.",
+          ],
+          answer: "2 + 3x, with 2 against 10",
+        },
+        {
+          ask: "Two residuals are <strong>+3</strong> and <strong>-3</strong>. What do they add to, and what do their squares add to? What does the difference buy you?",
+          hint: "Do both sums. The second is the reason least squares is not least residuals.",
+          solution: [
+            "Plain sum: 3 - 3 = 0. A line six milliseconds wrong in total scores the same as a line that is perfect.",
+            "Squared: 3 x 3 = 9 and (-3) x (-3) = 9, so 9 + 9 = 18.",
+            "The square refuses to let errors cancel. Nothing else in least squares depends on choosing the square in particular, but that one property is not optional.",
+          ],
+          answer: "0 and 18",
+        },
+        {
+          ask: "A ninth request is measured: 5 KB, <strong>43 ms</strong>. By how much does the sum of squared errors rise, and what share of the new total does this one point carry?",
+          hint: "Find the residual first. The square of a large residual is a very different size from the square of a small one.",
+          solution: [
+            "The line says 10 + 4 x 5 = 30, so the residual is 43 - 30 = 13.",
+            "Its square is 13 x 13 = 169.",
+            "The total rises from 28 to 28 + 169 = 197.",
+            "So one point out of nine carries 169 of the 197. Squared error has handed the entire fit to the worst measurement, which is the subject of the next lesson.",
+          ],
+          answer: "Up by 169, to 197, with one point carrying 169 of it",
+        },
+      ],
+    },
+    {
+      concept: "Reading the coefficients",
+      worked: {
+        ask: "The fit is <strong>10 + 4x</strong>: a slope of 4 ms per KB and an intercept of 10 ms. A team proposes shaving <strong>2 KB</strong> off every payload. What does the fit say they will save, and what does an 8 KB request become?",
+        solution: [
+          "The slope is what the plan is worth: each kilobyte removed buys back 4 ms.",
+          "Two kilobytes buys 2 x 4 = 8 ms, and not a millisecond more.",
+          "An 8 KB request currently predicts 10 + 4 x 8 = 42 ms.",
+          "At 6 KB it predicts 10 + 4 x 6 = 34 ms.",
+          "Check: 42 - 34 = 8, which is the saving the slope promised. The plan is worth 8 ms, and that is known before anyone writes the code.",
+        ],
+        answer: "8 ms saved; the 8 KB request falls from 42 ms to 34 ms",
+      },
+      practice: [
+        {
+          ask: "Latency has to stay under <strong>30 ms</strong>. According to this fit, what is the largest payload allowed?",
+          hint: "Write what the line predicts, set it against 30, and solve for the payload.",
+          solution: [
+            "The prediction is 10 + 4x, and that has to be at most 30.",
+            "Subtract the fixed 10: 4x is at most 20.",
+            "Divide by the slope: 20 / 4 = 5, so x is at most 5 KB.",
+            "Check: 10 + 4 x 5 = 30, exactly on the limit.",
+          ],
+          answer: "5 KB",
+        },
+        {
+          ask: "A plan compresses payloads from 8 KB down to 1 KB and promises the endpoint will then answer in <strong>10 ms</strong>. What is wrong with that promise?",
+          hint: "Work out what the fit actually predicts at 1 KB, and ask where the remaining time went.",
+          solution: [
+            "At 1 KB the fit predicts 10 + 4 x 1 = 14 ms, not 10.",
+            "The intercept is fixed cost: 10 ms that is there whatever the payload, from connection setup, dispatch and everything else the measurement included.",
+            "Compressing to nothing at all would still leave the intercept, so 10 ms is the floor this fit describes and not a target it can reach.",
+            "The saving really available is 42 - 14 = 28 ms, which is worth having, and is not what was promised.",
+          ],
+          answer:
+            "The fit predicts 14 ms; the 10 ms intercept is fixed cost and does not compress away",
+        },
+        {
+          ask: "What does the fit predict for a <strong>20 KB</strong> payload, and how much should you believe it?",
+          hint: "The arithmetic is one line. The second half of the question is about where the eight measurements were taken.",
+          solution: [
+            "The arithmetic: 10 + 4 x 20 = 90 ms.",
+            "The eight measurements run from 1 KB to 8 KB. Nothing was ever measured at 20.",
+            "Over that range the residuals looked like noise, so a straight line is an adequate description there. Outside it, the line is an assumption, not a result: buffers spill, a different code path takes over, and the real curve may bend hard.",
+            "Quote the number with the range attached, or do not quote it.",
+          ],
+          answer: "90 ms, and only as an extrapolation well outside the measured 1 to 8 KB",
+        },
+      ],
+    },
+    {
+      concept: "Look at the residuals",
+      worked: {
+        ask: "The eight residuals in payload order are <strong>+2, -2, -3, +2, +2, -1, +1, -1</strong>. Is a straight line an adequate description of this data?",
+        solution: [
+          "Residuals are checked for two things: a trend, and a fan.",
+          "A trend means they drift one way as x grows, which says the true shape bends and the line is cutting across a curve. These do not drift: the signs run + - - + + - + -, with no run of one kind.",
+          "A fan means they grow as x grows, which says the spread is not constant and one RMSE number describes neither end. These stay between -3 and +2 the whole way.",
+          "So over 1 to 8 KB the line is adequate, and the single number 3.5 is a fair summary of how wrong it is.",
+        ],
+        answer: "Yes: no trend and no fan over the measured range",
+      },
+      practice: [
+        {
+          ask: "A different fit leaves residuals <strong>-3, -1, +1, +2, +2, +1, -1, -3</strong> in x order. What has gone wrong?",
+          hint: "Say the signs out loud in order. Do they look like noise, or like something with a shape?",
+          solution: [
+            "The signs run - - + + + + - -: negative at both ends and positive in the middle.",
+            "That is not noise. It is the signature of a curve: the data bends up in the middle and the straight line cuts across it, falling short at both ends.",
+            "The family is wrong, not the fitting. Adding a squared term, or splitting the range, will help. Collecting more points will not.",
+          ],
+          answer: "The true shape is curved; a straight line is the wrong family",
+        },
+        {
+          ask: "Another fit leaves residuals <strong>+1, -1, +2, -2, +4, -4, +8, -8</strong> in x order. The signs alternate neatly and the mean is zero. Is this fit fine?",
+          hint: "The signs are not the only thing to look at. Compare the first two residuals with the last two.",
+          solution: [
+            "The mean really is zero: 1 - 1 + 2 - 2 + 4 - 4 + 8 - 8 = 0.",
+            "But the size grows steadily with x. At the left end the line is wrong by about 1; at the right end by about 8.",
+            "That is a fan, and it means one RMSE flatters the right end and slanders the left. A prediction interval built from a single spread will be wrong at both ends.",
+            "The usual fixes are modelling the log of the response, or weighting the points, rather than another pass of the same fit.",
+          ],
+          answer: "No: the spread grows with x, so one error number describes neither end",
+        },
+        {
+          ask: "Two fits of the same data. Fit A has RMSE 1.9 and patternless residuals. Fit B has RMSE 1.7 and residuals that curve. Which do you ship?",
+          hint: "One number is better on one of them. Ask what the other thing you can see is worth.",
+          solution: [
+            "B wins on the single summary number: 1.7 is less than 1.9.",
+            "But B's residuals carry a shape, which means its errors are predictable, which means it is systematically wrong in known places. Its 1.7 is an average over a region where it is too low and a region where it is too high.",
+            "A's errors are not predictable from x, so its 1.9 means roughly the same thing everywhere, including at inputs you have not measured.",
+            "Ship A, or better, go and fix B's family so you get the smaller number without the shape.",
+          ],
+          answer: "A: a patternless 1.9 is worth more than a curved 1.7",
+        },
+      ],
+    },
+  ],
 };
 
 export const lossFunctions: Lesson = {
@@ -591,6 +924,213 @@ export const lossFunctions: Lesson = {
       },
     },
   ],
+  practice: [
+    {
+      concept: "Mean squared error of one constant",
+      worked: {
+        ask: "Five response times from the endpoint: <strong>20, 22, 24, 26, 28 ms</strong>. The model predicts the single number <strong>24</strong> for every request. What is the mean squared error?",
+        solution: [
+          "Take the gap between prediction and truth for each of the five, keeping the sign for now.",
+          "24 - 20 = 4, 24 - 22 = 2, 24 - 24 = 0, 24 - 26 = -2, 24 - 28 = -4.",
+          "Square each one, which removes the sign: 16, 4, 0, 4, 16.",
+          "Add them: 16 + 4 + 0 + 4 + 16 = 40.",
+          "Average over the five measurements: 40 / 5 = 8.",
+        ],
+        answer: "8",
+      },
+      practice: [
+        {
+          ask: "Same five times, <strong>20, 22, 24, 26, 28</strong>, but the model now predicts <strong>22</strong>. What is the mean squared error, and did it get better or worse?",
+          hint: "Nothing about the method changes. Only the number you subtract from.",
+          solution: [
+            "Gaps: 22 - 20 = 2, 22 - 22 = 0, 22 - 24 = -2, 22 - 26 = -4, 22 - 28 = -6.",
+            "Squares: 4, 0, 4, 16, 36.",
+            "Sum: 4 + 0 + 4 + 16 + 36 = 60.",
+            "Mean: 60 / 5 = 12, which is worse than the 8 the prediction of 24 scored.",
+          ],
+          answer: "12, worse than 8",
+        },
+        {
+          ask: "Without sweeping every candidate, name the prediction that makes this loss smallest for those five times, and show that it is the one you think it is.",
+          hint: "Squared error and one particular summary of a list are the same statement said twice.",
+          solution: [
+            "For a constant model the squared-error minimiser is always the arithmetic mean.",
+            "Add the five: 20 + 22 + 24 + 26 + 28 = 120.",
+            "Divide by five: 120 / 5 = 24.",
+            "So 24 is the bottom of the bowl, and the loss there is the 8 computed in the worked example. Nothing nearby beats it: 22 scored 12, and 26 scores 12 by the same symmetry.",
+          ],
+          answer: "24, the mean",
+        },
+        {
+          ask: "A different endpoint gives <strong>10, 14, 18, 22, 26 ms</strong>. Find the best constant prediction and the mean squared error there.",
+          hint: "Two steps, in this order: find the minimiser, then evaluate the loss at it.",
+          solution: [
+            "Sum: 10 + 14 + 18 + 22 + 26 = 90.",
+            "Mean: 90 / 5 = 18, so 18 is the prediction.",
+            "Gaps from 18: 8, 4, 0, -4, -8. Squares: 64, 16, 0, 16, 64.",
+            "Sum: 64 + 16 + 0 + 16 + 64 = 160, and 160 / 5 = 32.",
+            "Four times the loss of the first endpoint, from data with twice the spread. Squaring is why doubling the spread quadruples the number.",
+          ],
+          answer: "Predict 18, mean squared error 32",
+        },
+      ],
+    },
+    {
+      concept: "Squared against absolute, with an outlier",
+      worked: {
+        ask: "The model predicted <strong>20, 22, 24, 26, 28 ms</strong> for five requests. They actually took <strong>22, 20, 27, 23, 48 ms</strong>. Compute the mean squared error and the mean absolute error, and say which one the last request moved more.",
+        figure: {
+          kind: "bars",
+          bars: [
+            { label: "r1", value: 22 },
+            { label: "r2", value: 20 },
+            { label: "r3", value: 27 },
+            { label: "r4", value: 23 },
+            { label: "r5", value: 48, role: "subject" },
+          ],
+          yMax: 55,
+          yLabel: "actual ms",
+        },
+        solution: [
+          "Errors, as prediction minus truth: 20 - 22 = -2, 22 - 20 = 2, 24 - 27 = -3, 26 - 23 = 3, 28 - 48 = -20.",
+          "For the absolute error, drop the signs: 2, 2, 3, 3, 20.",
+          "Sum: 2 + 2 + 3 + 3 + 20 = 30, so the mean absolute error is 30 / 5 = 6.",
+          "For the squared error, square each: 4, 4, 9, 9, 400.",
+          "Sum: 4 + 4 + 9 + 9 + 400 = 426, so the mean squared error is 426 / 5 = 85.2.",
+          "Now look at where each total came from. The last request carries 20 of the 30 in the absolute total, and 400 of the 426 in the squared one.",
+          "That is the whole difference between the two losses in one line: absolute error gives that request two thirds of the vote, squared error gives it almost all of it.",
+        ],
+        answer:
+          "Mean squared error 85.2, mean absolute error 6; the outlier dominates the squared one",
+      },
+      practice: [
+        {
+          ask: "The model predicted <strong>50 ms</strong> for five requests. They took <strong>48, 54, 47, 51, 10 ms</strong>. Find both the mean squared error and the mean absolute error.",
+          hint: "Build one list of errors, then take it down two different roads: signs dropped, and signs squared away.",
+          solution: [
+            "Errors, prediction minus truth: 50 - 48 = 2, 50 - 54 = -4, 50 - 47 = 3, 50 - 51 = -1, 50 - 10 = 40.",
+            "Absolute: 2, 4, 3, 1, 40. Sum 2 + 4 + 3 + 1 + 40 = 50, so the mean absolute error is 50 / 5 = 10.",
+            "Squared: 4, 16, 9, 1, 1600. Sum 4 + 16 + 9 + 1 + 1600 = 1630, so the mean squared error is 1630 / 5 = 326.",
+            "The fast request carries 1600 of the 1630. A timer that reads low is as disruptive to squared error as one that reads high.",
+          ],
+          answer: "Mean squared error 326, mean absolute error 10",
+        },
+        {
+          ask: "Go back to the worked example and throw the 48 ms request away. Recompute both losses on the remaining four, then say which loss the outlier moved more.",
+          hint: "The four errors are already written down. You only have to divide by four instead of five.",
+          solution: [
+            "The remaining four errors are -2, 2, -3 and 3.",
+            "Absolute: 2 + 2 + 3 + 3 = 10, and 10 / 4 = 2.5.",
+            "Squared: 4 + 4 + 9 + 9 = 26, and 26 / 4 = 6.5.",
+            "With the outlier the two were 6 and 85.2. So absolute error went 2.5 to 6, a rise of 6 - 2.5 = 3.5.",
+            "Squared error went 6.5 to 85.2, a rise of 85.2 - 6.5 = 78.7.",
+            "One request out of five moved the squared loss more than twenty times as far as it moved the absolute one. That is not a flaw in squared error; it is what squaring was asked to do.",
+          ],
+          answer:
+            "Without it: 6.5 and 2.5. The outlier moved squared error by 78.7 against 3.5 for absolute",
+        },
+        {
+          ask: "That 48 ms request. Which loss do you want if it was a real garbage-collection pause that a real customer waited through, and which if the timer was broken?",
+          hint: "Ask what each loss would then be ignoring, and whether you are willing to ignore it.",
+          solution: [
+            "If the pause was real, somebody waited 48 ms and will wait again. Squared error is telling the truth: that request is where nearly all your cost is, and a fit that ignores it is optimising for a customer experience that does not exist.",
+            "If the timer was broken, the 48 is not a measurement at all. Absolute error barely notices it and the fit stays where the four honest readings are, while squared error hands the model to a bug.",
+            "There is no way to decide this from inside the data. The choice of loss is a statement about which story you believe, and it should be written down next to the model.",
+            "Huber loss is the hedge: squared near zero and straight beyond a threshold you set, so the threshold becomes the place where you stop believing a reading.",
+          ],
+          answer:
+            "Real pause: squared error. Broken timer: absolute error. The loss encodes the belief",
+        },
+      ],
+    },
+    {
+      concept: "The mean and the median pull differently",
+      worked: {
+        ask: "The five times are now <strong>20, 22, 24, 26, 140</strong>. Find the constant that squared error picks and the constant that absolute error picks.",
+        solution: [
+          "Squared error picks the arithmetic mean. Add them: 20 + 22 + 24 + 26 + 140 = 232.",
+          "Divide by five: 232 / 5 = 46.4.",
+          "Absolute error picks the median, the middle value once they are in order. The order is already 20, 22, 24, 26, 140, and the third of five is 24.",
+          "So the same data gives 46.4 or 24 depending only on which loss was written down.",
+          "46.4 ms is close to nothing that actually happened: four of the five requests were faster than 26.",
+        ],
+        answer: "Squared error picks 46.4; absolute error picks 24",
+      },
+      practice: [
+        {
+          ask: "Find the mean and the median of <strong>3, 5, 9, 11, 12</strong>.",
+          hint: "One of the two needs addition. The other needs only an ordering, which you already have.",
+          solution: [
+            "Sum: 3 + 5 + 9 + 11 + 12 = 40.",
+            "Mean: 40 / 5 = 8.",
+            "In order they are 3, 5, 9, 11, 12, and the middle of five is the third: 9.",
+            "Here the two sit close together, which is what you expect when no value is far from the rest.",
+          ],
+          answer: "Mean 8, median 9",
+        },
+        {
+          ask: "Replace the 12 with <strong>112</strong>, so the list is 3, 5, 9, 11, 112. What happens to each of the two?",
+          hint: "Recompute the mean from scratch. For the median, ask whether the ordering changed.",
+          solution: [
+            "Sum: 3 + 5 + 9 + 11 + 112 = 140.",
+            "Mean: 140 / 5 = 28, up from 8.",
+            "The order is still 3, 5, 9, 11, 112, so the middle one is still 9. The median has not moved at all.",
+            "One value changed and the squared-error answer moved 28 - 8 = 20 while the absolute-error answer moved 0. The median does not care how far away the outlier is, only which side of the middle it sits.",
+          ],
+          answer: "Mean goes from 8 to 28; median stays at 9",
+        },
+        {
+          ask: "You have <strong>20, 22, 24, 26</strong> and may add one more measurement. Find the value that drags the mean to exactly <strong>30</strong>, and check what it does to the median.",
+          hint: "Write what the mean of five values has to equal, and solve for the one you are choosing.",
+          solution: [
+            "Call the new value v. Five values averaging 30 must add up to 5 x 30 = 150, so that is the total you are aiming at.",
+            "The four you have add to 20 + 22 + 24 + 26 = 92.",
+            "So v has to make up the difference: 150 - 92 = 58.",
+            "In order the five are 20, 22, 24, 26, 58, so the median is the third: 24, exactly where it was with the original four. One measurement bought six milliseconds of mean and nothing of median.",
+          ],
+          answer: "58, and the median stays at 24",
+        },
+      ],
+    },
+    {
+      concept: "The loss is not the metric",
+      worked: {
+        ask: "Training minimises mean squared error and the review asks about <strong>p99 latency</strong>. Why can gradient descent not simply be pointed at p99 instead?",
+        solution: [
+          "Gradient descent needs a loss that moves a little when a weight moves a little. That is the only property it reads.",
+          "p99 latency is the 99th slowest request out of a batch. Nudge a weight and that number usually does not move at all, because the same request is still the 99th slowest.",
+          "Then at some point it jumps, because a different request became the 99th. Flat, flat, flat, step: there is no slope to follow anywhere.",
+          "So you optimise something smooth and report something stepped, and you watch both, because a run that improves one can damage the other.",
+        ],
+        answer: "p99 is flat then steps, so it has no usable slope",
+      },
+      practice: [
+        {
+          ask: "Which of these can gradient descent be pointed at directly: (a) mean squared error, (b) the count of frauds that got through, (c) mean absolute error, (d) revenue in rupees?",
+          hint: "Ask of each one: if I move a weight by a hair, does this number move by a hair?",
+          solution: [
+            "(a) Yes. Nudge a weight and every squared term moves a little.",
+            "(b) No. It is a count, so it is a whole number: it sits still, then jumps by 1.",
+            "(c) Yes, mostly. It moves smoothly everywhere except exactly at zero error, where it has a corner, and that single point is handled.",
+            "(d) No, for the same reason as (b): revenue moves when a decision flips, and decisions are steps.",
+            "So (b) and (d) are metrics to report, and (a) or (c) is what you actually train against.",
+          ],
+          answer: "(a) and (c) yes; (b) and (d) are reportable metrics only",
+        },
+        {
+          ask: "A run's training loss falls from 1.40 to 0.30 over ten epochs while the reported metric falls only from 1.10 to 0.72. Has the run finished?",
+          hint: "Compute how far each one actually travelled before deciding.",
+          solution: [
+            "The loss fell by 1.40 - 0.30 = 1.10.",
+            "The metric fell by 1.10 - 0.72 = 0.38, about a third as far.",
+            "A loss that has flattened near its floor looks finished. The metric is nowhere near its own floor, and the metric is the thing somebody asked for.",
+            "So no: the run has finished improving the number you chose and not the number you will be judged on. That gap is itself worth plotting from the first run.",
+          ],
+          answer: "No: the loss has settled, the metric has not",
+        },
+      ],
+    },
+  ],
 };
 
 export const gradientDescentPractice: Lesson = {
@@ -740,6 +1280,167 @@ export const gradientDescentPractice: Lesson = {
       },
     },
   ],
+  practice: [
+    {
+      concept: "One step downhill",
+      worked: {
+        ask: "The loss is <strong>w&sup2;</strong>, so the slope underfoot at any w is <strong>2w</strong>. You stand at <strong>w = 1</strong> with a learning rate of <strong>0.1</strong>. Where is the next step?",
+        solution: [
+          "Read the slope where you are standing: 2 x 1 = 2. It is positive, so the ground climbs to the right.",
+          "Downhill is the other way, so the step is minus the learning rate times the slope.",
+          "Step size: 0.1 x 2 = 0.2.",
+          "New position: 1 - 0.2 = 0.8.",
+          "Notice what happened to the number, not just its value: the weight was multiplied by 0.8. On this loss every step at this rate does exactly that, which is why the run shrinks smoothly and never quite arrives.",
+        ],
+        answer: "w = 0.8",
+      },
+      practice: [
+        {
+          ask: "Continue the walk. From <strong>w = 0.8</strong> at rate 0.1, take two more steps.",
+          hint: "The slope has to be read again at each new position. It is not the same number as last time.",
+          solution: [
+            "At w = 0.8 the slope is 2 x 0.8 = 1.6, so the step is 0.1 x 1.6 = 0.16, and the new w is 0.8 - 0.16 = 0.64.",
+            "At w = 0.64 the slope is 2 x 0.64 = 1.28, so the step is 0.1 x 1.28 = 0.128, and the new w is 0.64 - 0.128 = 0.512.",
+            "The steps are shrinking because the slope shrinks as the ground flattens. Nothing in the procedure chose to slow down.",
+          ],
+          answer: "0.64, then 0.512",
+        },
+        {
+          ask: "Same loss, same start at <strong>w = 1</strong>, but the learning rate is <strong>0.5</strong>. Take one step, then say what the second step does.",
+          hint: "Work out the first step, then read the slope at wherever you landed.",
+          solution: [
+            "Slope at w = 1 is 2 x 1 = 2, so the step is 0.5 x 2 = 1.",
+            "New position: 1 - 1 = 0.",
+            "At w = 0 the slope is 2 x 0 = 0, so the second step is 0.5 x 0 = 0 and nothing moves.",
+            "One step solved it exactly. That is a property of this particular loss at this particular rate, not a prize anyone can expect twice.",
+          ],
+          answer: "w = 0 after one step, and it stays there",
+        },
+        {
+          ask: "Now a rate of <strong>0.9</strong> from <strong>w = 1</strong>. Take two steps and describe the path.",
+          hint: "The first step is larger than the distance to the bottom. Keep the sign carefully on the second slope.",
+          solution: [
+            "Slope at w = 1 is 2, so the step is 0.9 x 2 = 1.8, and the new w is 1 - 1.8 = -0.8.",
+            "The bottom was only 1 away, so the walk crossed the valley and landed part way up the far side.",
+            "At w = -0.8 the slope is 2 x (-0.8) = -1.6, now pointing the other way, so the move is -0.9 x (-1.6) = 1.44 and the new w is -0.8 + 1.44 = 0.64.",
+            "After two steps the size is 0.64, exactly where the rate of 0.1 was after two steps. The same progress, made by swinging from side to side rather than by walking straight down.",
+          ],
+          answer: "-0.8, then 0.64: same shrinking, opposite side each time",
+        },
+      ],
+    },
+    {
+      concept: "A stride too long",
+      worked: {
+        ask: "Loss <strong>w&sup2;</strong> again, start at <strong>w = 1</strong>, but the learning rate is <strong>1.1</strong>. Take three steps and say what is happening.",
+        figure: {
+          kind: "graph",
+          f: (w) => w * w,
+          domain: [-2, 2],
+          yRange: [0, 3.2],
+          points: [
+            { x: 1, label: "start" },
+            { x: -1.2, role: "bad" },
+            { x: 1.44, role: "bad" },
+          ],
+          xLabel: "weight",
+          yLabel: "loss",
+        },
+        solution: [
+          "Step 1. Slope at w = 1 is 2, so the move is 1.1 x 2 = 2.2 and the new w is 1 - 2.2 = -1.2.",
+          "Step 2. Slope at -1.2 is 2 x (-1.2) = -2.4, so the move is -1.1 x (-2.4) = 2.64 and the new w is -1.2 + 2.64 = 1.44.",
+          "Step 3. Slope at 1.44 is 2 x 1.44 = 2.88, so the move is 1.1 x 2.88 = 3.168 and the new w is 1.44 - 3.168 = -1.728.",
+          "Read the sizes in order: 1, 1.2, 1.44, 1.728. Each is the one before multiplied by 1.2.",
+          "So this is not oscillation that eventually settles. Every overshoot is larger than the last, the loss climbs, and the run ends in an overflow rather than an answer.",
+        ],
+        answer: "-1.2, 1.44, -1.728: the size grows by a factor of 1.2 every step",
+      },
+      practice: [
+        {
+          ask: "Loss <strong>w&sup2;</strong>, start at <strong>w = 1</strong>, learning rate exactly <strong>1.0</strong>. Take two steps. What does this run do forever?",
+          hint: "Work both steps out before deciding. The second one is the interesting half.",
+          solution: [
+            "Slope at 1 is 2, so the move is 1.0 x 2 = 2 and the new w is 1 - 2 = -1.",
+            "Slope at -1 is -2, so the move is -1.0 x (-2) = 2 and the new w is -1 + 2 = 1.",
+            "It is back exactly where it started, so it will do this forever: 1, -1, 1, -1.",
+            "The loss never rises and never falls. This is the exact boundary between the rates that converge and the rates that blow up, and a run sitting on it looks healthy in the logs while learning nothing.",
+          ],
+          answer: "It cycles between 1 and -1 forever",
+        },
+        {
+          ask: "For the loss <strong>w&sup2;</strong>, find every learning rate that converges. Do it by writing what one step does to w in general.",
+          hint: "Write the new w in terms of the old w and the rate, then look at what multiplies w.",
+          solution: [
+            "A step takes w to w minus the rate times the slope, and the slope is 2w.",
+            "So the new w is w - r x 2w, which factors to w x (1 - 2r).",
+            "Every step multiplies w by the same fixed number, 1 - 2r. The run shrinks exactly when that number has size below 1.",
+            "At r = 0.1 the factor is 1 - 0.2 = 0.8, shrinking. At r = 0.5 it is 1 - 1 = 0, done in one step. At r = 0.9 it is 1 - 1.8 = -0.8, shrinking but alternating in sign. At r = 1.1 it is 1 - 2.2 = -1.2, growing.",
+            "So the rates that work run from 0 up to 1, and nothing above 1 ever converges on this loss.",
+          ],
+          answer: "Any rate between 0 and 1; the step multiplies w by 1 - 2r",
+        },
+        {
+          ask: "Now the loss is <strong>5w&sup2;</strong>, whose slope is <strong>10w</strong>. Start at w = 1. What does a rate of <strong>0.1</strong> do, and what does <strong>0.3</strong> do?",
+          hint: "The rate that was safe on the last loss is not automatically safe on this one. Find the multiplier again.",
+          solution: [
+            "At rate 0.1: the slope at w = 1 is 10 x 1 = 10, so the move is 0.1 x 10 = 1 and the new w is 1 - 1 = 0. Solved in one step.",
+            "At rate 0.3: the move is 0.3 x 10 = 3 and the new w is 1 - 3 = -2.",
+            "Next step: the slope at -2 is 10 x (-2) = -20, so the move is -0.3 x (-20) = 6 and the new w is -2 + 6 = 4. Sizes 1, 2, 4: doubling.",
+            "In general a step multiplies w by 1 - 10r here, so the safe range runs from 0 up to 0.2. The same 0.3 that would have converged happily on w&sup2; diverges on a loss five times as steep.",
+            "This is why there is no universally good learning rate. It is a statement about the curvature of your particular loss.",
+          ],
+          answer: "0.1 lands on zero in one step; 0.3 diverges, doubling each step",
+        },
+      ],
+    },
+    {
+      concept: "Batches, epochs and when to stop",
+      worked: {
+        ask: "You have <strong>1,000,000 rows</strong> and a batch size of <strong>256</strong>. How many weight updates does one epoch give, and how many would the exact slope have given?",
+        solution: [
+          "An epoch is one pass over the training set, cut into batches.",
+          "1000000 / 256 = 3906.25, so the pass gives 3,906 full batches and one short one: 3,907 updates.",
+          "The exact slope needs every row before it can move anything, so the same pass would have given exactly 1 update.",
+          "3,907 rough estimates of the direction against 1 exact one, for the same reading of the data. The rough ones win by a wide margin, the same way a poll of 256 people is enough to point where a population does.",
+        ],
+        answer: "3,907 updates, against 1 for the full-dataset slope",
+      },
+      practice: [
+        {
+          ask: "60,000 training rows, batch size <strong>250</strong>. How many updates in one epoch, and how many over 20 epochs?",
+          hint: "The first number divides exactly, so there is no short last batch to worry about.",
+          solution: [
+            "60000 / 250 = 240 batches, so 240 updates in one epoch.",
+            "Over twenty epochs: 240 x 20 = 4800 updates.",
+            "Each one is a nudge computed from 250 rows, and the model never once sees the whole dataset at the same moment.",
+          ],
+          answer: "240 per epoch, 4,800 in total",
+        },
+        {
+          ask: "Same 60,000 rows at batch size <strong>1000</strong> instead. How many updates per epoch, and what has it cost you?",
+          hint: "Compute the new count and compare it with the old one before talking about memory.",
+          solution: [
+            "60000 / 1000 = 60 updates per epoch.",
+            "Against 240 before, that is 240 / 60 = 4 times fewer chances to move the weights in the same pass over the data.",
+            "What the pass has to hold in memory grows in step with the batch, so this is roughly four times the memory per step.",
+            "Larger batches give smoother estimates of the slope and fewer steps with them. An out-of-memory crash forty minutes into a run is almost always this dial set too high.",
+          ],
+          answer: "60 per epoch: a quarter as many updates and about four times the memory",
+        },
+        {
+          ask: "A run logs these losses. Training: <strong>0.80, 0.61, 0.50, 0.43, 0.38, 0.34</strong>. Held back: <strong>0.82, 0.66, 0.57, 0.54, 0.58, 0.63</strong>. Where should the run have stopped, and what did the last two epochs buy?",
+          hint: "Only one of the two lists is evidence about new data. Find where it turns.",
+          solution: [
+            "Training loss falls on every epoch: 0.80, 0.61, 0.50, 0.43, 0.38, 0.34. It will keep falling, and it says nothing about new data.",
+            "The held-back loss falls to epoch 4 and then turns: 0.54, then 0.58, then 0.63.",
+            "So the run should have stopped at epoch 4, where the held-back loss was 0.54.",
+            "Epochs 5 and 6 bought 0.43 - 0.34 = 0.09 of training loss nobody can spend, and cost 0.63 - 0.54 = 0.09 of held-back loss that is measurable in production.",
+          ],
+          answer: "Epoch 4; the last two epochs cost 0.09 of held-back loss",
+        },
+      ],
+    },
+  ],
 };
 
 export const logisticRegression: Lesson = {
@@ -878,6 +1579,159 @@ export const logisticRegression: Lesson = {
         layerLabels: ["features", "hidden", "hidden", "sigmoid"],
         focus: [3, 0],
       },
+    },
+  ],
+  practice: [
+    {
+      concept: "Probability, odds and what a coefficient means",
+      worked: {
+        ask: "The model says a transaction is fraud with probability <strong>0.8</strong>. What odds is that, and what does the linear part inside the squash actually compute?",
+        solution: [
+          "Odds are the chance it happens against the chance it does not.",
+          "It does not happen with probability 1 - 0.8 = 0.2.",
+          "So the odds are 0.8 / 0.2 = 4, read aloud as four to one on.",
+          "The linear part inside the logistic function computes the logarithm of exactly this number. That is why the coefficients are read as odds: one more unit of a feature adds a fixed amount to the log, which is a fixed multiplier on the odds themselves.",
+        ],
+        answer: "Odds of 4 to 1",
+      },
+      practice: [
+        {
+          ask: "The model says <strong>0.25</strong>. What are the odds?",
+          hint: "Get the chance it does not happen first, then put one over the other.",
+          solution: [
+            "It does not happen with probability 1 - 0.25 = 0.75.",
+            "Odds: 0.25 / 0.75 = 1/3.",
+            "That is one to three against, which is the same statement as 0.25 and reads better when you are talking about a bet.",
+          ],
+          answer: "1 to 3, or odds of 1/3",
+        },
+        {
+          ask: "A colleague quotes odds of <strong>9 to 1</strong>. What probability is that?",
+          hint: "Odds of 9 to 1 means nine of something against one of something. How many altogether?",
+          solution: [
+            "Nine cases where it happens for every one where it does not, so ten cases altogether.",
+            "The share that happens is 9 / 10 = 0.9.",
+            "Check by going back: 0.9 / 0.1 = 9, which is the odds quoted.",
+          ],
+          answer: "0.9",
+        },
+        {
+          ask: "A feature's coefficient multiplies the odds by <strong>3</strong> for each unit. A transaction currently has probability <strong>2/3</strong>. What happens to the probability when that feature goes up by one unit?",
+          hint: "Go out to odds, do the multiplying there, then come back. The multiplier does not apply to the probability itself.",
+          solution: [
+            "Current odds: the chance it does not happen is 1 - 2/3 = 1/3, so the odds are (2/3) / (1/3) = 2.",
+            "One more unit multiplies the odds: 2 x 3 = 6.",
+            "Back to a probability: six against one is seven altogether, so 6 / 7 is the new probability, a bit over 0.857.",
+            "The probability moved from about 0.667 to about 0.857, a rise of roughly 0.19. Apply the same unit again and the odds become 18 and the probability about 0.947, a rise of only 0.09.",
+            "A fixed step in a feature is a fixed factor on the odds and never a fixed change in probability. That flattening at the ends is the shape of the squash.",
+          ],
+          answer: "Odds go from 2 to 6, so the probability goes from 2/3 to 6/7",
+        },
+      ],
+    },
+    {
+      concept: "Why a straight line will not do",
+      worked: {
+        ask: "Someone fits the straight line <strong>0.5 + 0.22x</strong> to labels that are 0 and 1, and calls the output a probability. What does it say at <strong>x = 4</strong>?",
+        solution: [
+          "Put 4 in: 0.5 + 0.22 x 4 = 1.38.",
+          "A probability cannot exceed 1, so 1.38 is not an answer to the question that was asked.",
+          "It is not a rounding problem either. The line keeps climbing, so a strong enough score gives 2, or 20.",
+          "The shape is wrong, which is what the squash fixes: the logistic function takes every number on the line, however large, and returns something strictly between 0 and 1.",
+        ],
+        answer: "1.38, which is not a probability",
+      },
+      practice: [
+        {
+          ask: "Same line, <strong>0.5 + 0.22x</strong>, at <strong>x = -4</strong>. What does it say, and what is wrong with it this time?",
+          hint: "One substitution. Then ask which end of the range you have fallen off.",
+          solution: [
+            "0.5 + 0.22 x (-4) = -0.38.",
+            "A negative probability is no better than one above 1. There is no event with a minus thirty-eight percent chance of happening.",
+            "A straight line leaves the usable range at both ends, and every real dataset has scores at both ends.",
+          ],
+          answer: "-0.38, which is also not a probability",
+        },
+        {
+          ask: "Take the rounder line <strong>0.5 + 0.25x</strong>. Over what range of x does it at least return numbers between 0 and 1?",
+          hint: "Find the two x values where it lands exactly on 1 and exactly on 0.",
+          solution: [
+            "It reaches 1 when 0.25x = 0.5, so x = 2. Check: 0.5 + 0.25 x 2 = 1.",
+            "It reaches 0 when 0.25x = -0.5, so x = -2. Check: 0.5 + 0.25 x (-2) = 0.",
+            "So it behaves between x = -2 and x = 2 and misbehaves everywhere else.",
+            "A logistic curve has no such boundary. It returns a usable probability at every score, and the far ends simply flatten.",
+          ],
+          answer: "Only between x = -2 and x = 2",
+        },
+        {
+          ask: "Could you just clip anything above 1 down to 1 and anything below 0 up to 0, and keep the line?",
+          hint: "Ask what happens to two different transactions that both got clipped, and what gradient descent sees in that region.",
+          solution: [
+            "Clipping does make the output sit in range, so it answers the complaint as stated.",
+            "But two transactions scoring 1.38 and 20 both come out at exactly 1, so the model can no longer rank them, and ranking is most of what a fraud score is for.",
+            "Worse, in the clipped region the output stops responding to the weights at all, so the slope is zero and gradient descent has nothing to follow. Exactly where the model is most confidently wrong, it stops learning.",
+            "The squash fixes both at once: it never reaches either end, it keeps ranking at every score, and its slope is never exactly zero.",
+          ],
+          answer: "No: clipping destroys the ranking and flattens the slope to zero",
+        },
+      ],
+    },
+    {
+      concept: "The cutoff is a decision",
+      worked: {
+        ask: "Ten transactions, with the model's probability and whether each really was fraud: <strong>0.97 (fraud), 0.91 (fraud), 0.84, 0.62 (fraud), 0.55, 0.43, 0.28 (fraud), 0.12, 0.06, 0.02</strong>. At a cutoff of <strong>0.5</strong>, what are the four counts, and the precision and recall?",
+        solution: [
+          "A cutoff of 0.5 blocks everything at or above 0.5: that is 0.97, 0.91, 0.84, 0.62 and 0.55, so five alerts.",
+          "Of those five, the frauds are 0.97, 0.91 and 0.62: three true positives.",
+          "The other two alerts, 0.84 and 0.55, were not fraud: two false positives.",
+          "There were four frauds in all, and 0.28 slipped under the cutoff: one false negative.",
+          "That leaves 0.43, 0.12, 0.06 and 0.02 correctly let through: four true negatives. Check: 3 + 2 + 1 + 4 = 10.",
+          "Precision is the share of alerts that were right: 3 / 5 = 0.6.",
+          "Recall is the share of frauds that were caught: 3 / 4 = 0.75.",
+        ],
+        answer:
+          "3 true positives, 2 false positives, 1 false negative, 4 true negatives; precision 0.6, recall 0.75",
+      },
+      practice: [
+        {
+          ask: "Same ten transactions, cutoff raised to <strong>0.9</strong>. Find the counts, the precision and the recall.",
+          hint: "Nothing about the model changed. Redraw the line and recount which side everything falls on.",
+          solution: [
+            "At or above 0.9: 0.97 and 0.91, so two alerts, and both really were fraud.",
+            "So 2 true positives and 0 false positives.",
+            "The frauds at 0.62 and 0.28 are now below the line: 2 false negatives. The remaining six are true negatives.",
+            "Precision: 2 / 2 = 1, every alert correct.",
+            "Recall: 2 / 4 = 0.5, half the frauds missed.",
+          ],
+          answer: "Precision 1.0, recall 0.5",
+        },
+        {
+          ask: "Same ten, cutoff dropped to <strong>0.25</strong>. Find the counts, the precision and the recall.",
+          hint: "Count the alerts first, then ask how many frauds are left below the line.",
+          solution: [
+            "At or above 0.25: 0.97, 0.91, 0.84, 0.62, 0.55, 0.43 and 0.28, so seven alerts.",
+            "All four frauds are in there, so 4 true positives and 0 false negatives.",
+            "The other three alerts were not fraud: 3 false positives, leaving 3 true negatives.",
+            "Precision: 4 / 7, a little under 0.57.",
+            "Recall: 4 / 4 = 1, nothing missed.",
+            "One model, three cutoffs, and recall has run from 0.5 to 1 while precision ran from 1 down to 0.57. None of that is a property of the model.",
+          ],
+          answer: "Precision 4/7, recall 1.0",
+        },
+        {
+          ask: "A wrong block costs <strong>2</strong> and a missed fraud costs <strong>10</strong>. Which of the three cutoffs is cheapest? Then swap the costs over, so a block costs 10 and a miss costs 2, and answer again.",
+          hint: "You already have the false positive and false negative counts for all three cutoffs. This is four multiplications per cutoff and nothing else.",
+          solution: [
+            "Cut 0.9 has 0 false positives and 2 false negatives: 0 x 2 + 2 x 10 = 20.",
+            "Cut 0.5 has 2 and 1: 2 x 2 + 1 x 10 = 14.",
+            "Cut 0.25 has 3 and 0: 3 x 2 + 0 x 10 = 6. The loosest cutoff is cheapest.",
+            "Now swap. Cut 0.9: 0 x 10 + 2 x 2 = 4.",
+            "Cut 0.5: 2 x 10 + 1 x 2 = 22. Cut 0.25: 3 x 10 + 0 x 2 = 30.",
+            "The tightest cutoff is now cheapest, and the ranking has reversed completely without a single weight changing. The cutoff belongs to the business, not to the fit, and 0.5 has no claim on the job beyond being where the line crosses zero.",
+          ],
+          answer: "First costs: 0.25 wins at 6. Swapped: 0.9 wins at 4",
+        },
+      ],
     },
   ],
 };
@@ -1037,6 +1891,152 @@ export const overfitting: Lesson = {
       },
     },
   ],
+  practice: [
+    {
+      concept: "Has it overfit?",
+      worked: {
+        ask: "A degree-9 fit scores <strong>0.10</strong> on the rows it was fitted to and <strong>0.87</strong> on rows held back. Has it overfit, and which of the two numbers is evidence?",
+        solution: [
+          "Overfitting is the gap between the two, so compute it: 0.87 - 0.10 = 0.77.",
+          "Compare the sizes as well as the difference: 0.87 is nearly nine times 0.10.",
+          "Yes, badly. The fit has memorised last year's paper. It reproduces those particular rows and falls apart on anything else.",
+          "Only the held-back 0.87 is evidence. The 0.10 is the model's opinion of itself, measured on the questions it was given the answers to.",
+        ],
+        answer: "Yes: a gap of 0.77, and only the 0.87 means anything",
+      },
+      practice: [
+        {
+          ask: "Three fits of the same data. Degree 1: train <strong>0.90</strong>, held back <strong>0.90</strong>. Degree 4: train <strong>0.23</strong>, held back <strong>0.33</strong>. Degree 9: train <strong>0.10</strong>, held back <strong>0.87</strong>. Which would you ship?",
+          hint: "Work out all three gaps, then ignore the gaps and look at one column only.",
+          solution: [
+            "Gaps: 0.90 - 0.90 = 0, then 0.33 - 0.23 = 0.10, then 0.87 - 0.10 = 0.77.",
+            "The gap widens with flexibility, exactly as the two curves say it does.",
+            "But the gap is a diagnosis, not the decision. The decision is made on the held-back column alone: 0.90, 0.33, 0.87.",
+            "Degree 4 wins at 0.33. Degree 1 has no gap at all and is still the second worst, because it is too stiff to describe the data: a small gap is not the goal.",
+          ],
+          answer: "Degree 4, on its held-back 0.33",
+        },
+        {
+          ask: "A model scores train error <strong>0.45</strong> and held-back error <strong>0.44</strong>. What is the diagnosis, and is less capacity the fix?",
+          hint: "Compute the gap first, and then ask whether the level of the two numbers is acceptable.",
+          solution: [
+            "Gap: 0.45 - 0.44 = 0.01, which is nothing. So it has not overfit.",
+            "But both numbers are high. The model is not even reproducing the rows it was fitted to, which means it cannot express the shape in the data at all.",
+            "That is underfitting, and the fix is the opposite one: more capacity, more features, or a family that can bend.",
+            "Held back slightly below train is ordinary noise at this gap size and not worth a second look.",
+          ],
+          answer: "Underfitting. More capacity, not less",
+        },
+        {
+          ask: "A model scores <strong>99.8%</strong> accuracy on training rows and <strong>99.5%</strong> on held-back rows. Has it overfit, and is it a good model?",
+          hint: "The two questions are separate, and the second one cannot be answered from these two numbers alone.",
+          solution: [
+            "Gap: 99.8 - 99.5 = 0.3 points. That is small, so no, it has not overfit in any way these numbers reveal.",
+            "Whether it is good is a different question, and the answer is: you cannot tell.",
+            "If one row in two hundred is positive, a model that always answers negative scores 99.5% as well, having caught nothing.",
+            "So ask for the base rate and the recall before congratulating anyone. A tiny train-to-held-back gap rules out one failure and says nothing about the other.",
+          ],
+          answer: "No overfitting; good is unanswerable without the base rate",
+        },
+        {
+          ask: "Someone reports <strong>0.99</strong> accuracy and, when asked, says it was computed on all the rows, with nothing held back. What have you learned about the model?",
+          hint: "Ask which rows the fitting procedure was allowed to look at while it was choosing the weights.",
+          solution: [
+            "The fitting procedure chose the weights by looking at those exact rows and minimising its error on them.",
+            "So the number is the thing that was optimised, reported back as though it were a measurement.",
+            "A memorising model reaches 1.00 on that number by construction, and a useless one can reach 0.99 if the data is lopsided. The number cannot distinguish them.",
+            "You have learned nothing about the model, and one thing about the process: hold data back before anything else happens, and treat a training score as a debugging aid.",
+          ],
+          answer: "Nothing at all",
+        },
+      ],
+    },
+    {
+      concept: "Counting capacity",
+      worked: {
+        ask: "Eight measurements, and someone fits a polynomial of degree <strong>7</strong>. Why is the training error exactly zero before anyone runs anything?",
+        solution: [
+          "A polynomial of degree 7 is a + bx + cx&sup2; and so on up to the x to the seventh term: count the terms and there are 8 adjustable numbers.",
+          "Passing through a given point is one equation the numbers have to satisfy, and there are eight points.",
+          "Eight unknowns, eight equations, and exactly one solution. The curve through all eight exists and is unique.",
+          "So zero training error is not an achievement of the fitting procedure. It was arithmetic, settled before the data was even looked at.",
+        ],
+        answer: "8 coefficients against 8 constraints: exactly one curve, through every point",
+      },
+      practice: [
+        {
+          ask: "How many points can a degree-<strong>3</strong> polynomial be made to pass through exactly, and how many measurements would you want before fitting one?",
+          hint: "Count the adjustable numbers in a + bx + cx&sup2; + dx&sup3;.",
+          solution: [
+            "The terms are a, bx, cx&sup2; and dx&sup3;: 3 + 1 = 4 adjustable numbers.",
+            "So it can be forced through any 4 points exactly.",
+            "Which means that on 4 measurements, a degree-3 fit is memorisation wearing a different hat, and its training error of zero tells you nothing.",
+            "You want comfortably more points than coefficients, so that the fit has to compromise and the compromise is where the signal shows up.",
+          ],
+          answer: "4 points, so you want many more than 4 measurements",
+        },
+        {
+          ask: "You have <strong>12</strong> measurements. What degree gives zero training error by construction, and what does a degree-2 fit on the same 12 points tell you that the degree-11 one cannot?",
+          hint: "Coefficients equals points is the condition. Then ask what a fit that cannot hit every point has to do instead.",
+          solution: [
+            "A polynomial of degree d has one more coefficient than its degree, so you want the degree that gives twelve coefficients: degree 11.",
+            "The degree-11 fit passes through all twelve and reports zero. It has described the noise exactly as faithfully as the signal, and cannot tell you which was which.",
+            "The degree-2 fit has 3 coefficients for 12 points, so it cannot hit them and must compromise. Whatever it keeps is what twelve measurements agreed on, which is the part likely to repeat.",
+            "Its training error is nonzero, and that nonzero number is worth more than the zero.",
+          ],
+          answer: "Degree 11; the stiffer fit reports what the points agreed on",
+        },
+        {
+          ask: "A decision tree is grown with no depth limit until every final box holds exactly one of the 70,000 training rows. What is its training error, and what is the model actually doing?",
+          hint: "Ask what the tree answers when it is handed a row it was trained on.",
+          solution: [
+            "Handed a training row, the tree walks down to the box built around that one row and returns that row's label. It is right every time.",
+            "So the training error is 0, and it is zero by construction again, just as it was for the degree-7 curve.",
+            "The model is a lookup table of the training set. Nothing about polynomials was ever the point: capacity is how many different functions a family can express, and this family can express one function per possible labelling.",
+            "The same picture covers a model that answers by copying its single nearest example, and a seven-billion-parameter model fine-tuned on four hundred examples.",
+          ],
+          answer: "Zero, and it is a lookup table of the training rows",
+        },
+      ],
+    },
+    {
+      concept: "Reading the two curves",
+      worked: {
+        ask: "Errors at rising flexibility. Train: <strong>0.90, 0.23, 0.10</strong> at degrees 1, 4 and 9. Held back: <strong>0.90, 0.33, 0.87</strong>. Which curve must fall the whole way, and where is the bottom of the other one?",
+        solution: [
+          "The training curve must fall, and it is not luck. A degree-9 family contains every degree-4 curve as a special case, so it can always match the simpler fit and usually beat it.",
+          "Read it: 0.90, 0.23, 0.10. It falls, as it had to.",
+          "The held-back curve has no such obligation: 0.90, 0.33, 0.87. It falls, bottoms out, and climbs.",
+          "The bottom is at degree 4, and that is the model to keep. Everything to the right of it is flexibility spent describing noise that will not repeat.",
+        ],
+        answer: "Training must fall; held-back bottoms out at degree 4",
+      },
+      practice: [
+        {
+          ask: "Five capacities. Train: <strong>0.80, 0.50, 0.30, 0.18, 0.09</strong>. Held back: <strong>0.82, 0.55, 0.40, 0.46, 0.70</strong>. Pick the model, and state the gap at the largest capacity.",
+          hint: "Scan the held-back row for its smallest entry. The gap is a separate subtraction.",
+          solution: [
+            "Held back reads 0.82, 0.55, 0.40, 0.46, 0.70. The smallest is 0.40, at capacity 3.",
+            "So capacity 3 is the model, even though capacities 4 and 5 look better on the training row.",
+            "Gap at capacity 5: 0.70 - 0.09 = 0.61.",
+            "Gap at capacity 3: 0.40 - 0.30 = 0.10. The gap widened six-fold for the privilege of a worse model.",
+          ],
+          answer: "Capacity 3; the gap at capacity 5 is 0.61",
+        },
+        {
+          ask: "You double the training set and refit at every capacity. Which way does the gap move, and why is that a stronger fix than any penalty on the weights?",
+          hint: "Ask what happens to the noise as you add rows, and what happens to the underlying relationship.",
+          solution: [
+            "The gap narrows.",
+            "The noise in the extra rows points in no particular direction, so across twice as many rows it averages out further toward nothing. The underlying relationship points the same way in every row, so it does not average away.",
+            "A flexible family therefore finds less spurious wiggle to lock on to, without being told to be less flexible.",
+            "Every other brake buys stability by making the training fit worse on purpose. More data is the one fix that does not, which is why it is the strongest and also the most expensive.",
+          ],
+          answer: "It narrows, and unlike a penalty it costs no training accuracy",
+        },
+      ],
+    },
+  ],
 };
 
 export const regularization: Lesson = {
@@ -1190,6 +2190,155 @@ export const regularization: Lesson = {
         title: "Weight decay",
         text: "The weight_decay argument in a deep learning optimizer is L2 regularization under another name. A typical value is 0.01, and it is on by default more often than people realise.",
       },
+    },
+  ],
+  practice: [
+    {
+      concept: "Where the penalised bowl bottoms out",
+      worked: {
+        ask: "A one-weight model has loss <strong>(w - 6)&sup2;</strong>, so without a penalty it settles at w = 6. Add a charge of <strong>&lambda;w&sup2;</strong> with &lambda; = 1. Where does the total bottom out now?",
+        solution: [
+          "Write the total: (w - 6)&sup2; + w&sup2;.",
+          "Expand the first part: w&sup2; - 12w + 36. Adding the second gives 2w&sup2; - 12w + 36.",
+          "Complete the square. Take the 2 outside the w terms: 2(w&sup2; - 6w) + 36.",
+          "Inside, w&sup2; - 6w is (w - 3)&sup2; - 9, so the whole thing is 2(w - 3)&sup2; - 18 + 36, which is 2(w - 3)&sup2; + 18.",
+          "A squared term is never negative, so the smallest value comes when it is zero, at w = 3, and the loss there is 18.",
+          "The fit has been pulled from 6 to 3: halfway to zero, because the charge is pulling one way and the data the other. The data did not change at all.",
+        ],
+        answer: "w = 3",
+      },
+      practice: [
+        {
+          ask: "Same loss, <strong>(w - 6)&sup2;</strong>, with the charge raised to <strong>&lambda; = 2</strong>. Where does it bottom out?",
+          hint: "Exactly the same three moves: expand, collect, complete the square.",
+          solution: [
+            "Total: (w - 6)&sup2; + 2w&sup2;. Expanding the bracket gives w&sup2; - 12w + 36, and adding the 2w&sup2; collects to 3w&sup2; - 12w + 36.",
+            "Take the 3 out: 3(w&sup2; - 4w) + 36.",
+            "Inside, w&sup2; - 4w is (w - 2)&sup2; - 4, so the total becomes 3(w - 2)&sup2; - 12 + 36, which collects to 3(w - 2)&sup2; + 24.",
+            "Smallest when the square is zero: w = 2.",
+          ],
+          answer: "w = 2",
+        },
+        {
+          ask: "Now <strong>&lambda; = 5</strong> on the same loss. Where does it bottom out, and what is the pattern across &lambda; = 0, 1, 2 and 5?",
+          hint: "Do the arithmetic first, then put the four answers in a row and look for the rule.",
+          solution: [
+            "Total: (w - 6)&sup2; + 5w&sup2;. Expanding and collecting gives 6w&sup2; - 12w + 36.",
+            "Take the 6 out: 6(w&sup2; - 2w) + 36, and w&sup2; - 2w is (w - 1)&sup2; - 1.",
+            "So the total becomes 6(w - 1)&sup2; - 6 + 36, which collects to 6(w - 1)&sup2; + 30, smallest at w = 1.",
+            "The four answers are 6, 3, 2, 1 at &lambda; = 0, 1, 2, 5. Each is 6 divided by 1 + &lambda;: 6 / 1 = 6, 6 / 2 = 3, 6 / 3 = 2, 6 / 6 = 1.",
+          ],
+          answer: "w = 1, and in general the weight lands at 6 divided by 1 + &lambda;",
+        },
+        {
+          ask: "Using that rule, which &lambda; pulls the weight to exactly half its unpenalised value? And which &lambda; drives it to exactly zero?",
+          hint: "Set the rule equal to the value you want. The second half of the question is a trap worth falling into once.",
+          solution: [
+            "Half of 6 is 3, so you need 6 divided by 1 + &lambda; to equal 3, which means 1 + &lambda; = 2 and &lambda; = 1.",
+            "For exactly zero you would need 6 divided by 1 + &lambda; to be 0, and no finite &lambda; does that: it shrinks toward zero and never arrives.",
+            "That is the squared charge's signature. Near zero the charge flattens out, so the last push toward zero is the one it declines to make, and every weight stays slightly nonzero.",
+            "Charging the plain size instead keeps pushing with the same force all the way in, which is why L1 produces exact zeroes and L2 does not.",
+          ],
+          answer: "&lambda; = 1 halves it; no finite &lambda; reaches zero",
+        },
+      ],
+    },
+    {
+      concept: "L1 and L2 on the same weights",
+      worked: {
+        ask: "Two candidate weight vectors fit the data equally well: <strong>[4, 0]</strong> and <strong>[2, 2]</strong>. Which does a squared charge prefer, and which does a plain-size charge prefer?",
+        solution: [
+          "The squared charge adds up the squares. For [4, 0]: 4 x 4 + 0 x 0 = 16.",
+          "For [2, 2]: 2 x 2 + 2 x 2 = 8.",
+          "8 is less than 16, so the squared charge prefers [2, 2]: it would much rather have the weight spread than concentrated.",
+          "The plain-size charge adds up the sizes. For [4, 0]: 4 + 0 = 4. For [2, 2]: 2 + 2 = 4.",
+          "They tie. The plain charge has no opinion about spreading at all, which is why it is free to pick the sparse one when anything else nudges it that way.",
+        ],
+        answer: "Squared prefers [2, 2] at 8 against 16; plain size ties at 4 each",
+      },
+      practice: [
+        {
+          ask: "Same question for <strong>[6, 0]</strong> against <strong>[3, 3]</strong>.",
+          hint: "Two sums of squares, then two sums of sizes. Four small calculations.",
+          solution: [
+            "Squared: 6 x 6 + 0 x 0 = 36 against 3 x 3 + 3 x 3 = 18.",
+            "So the squared charge prefers [3, 3] by a factor of two.",
+            "Plain size: 6 + 0 = 6 against 3 + 3 = 6. A tie again.",
+            "The pattern holds generally: squaring punishes the largest entry hardest, so it flattens; the plain size only counts the total, so it does not care where the total sits.",
+          ],
+          answer: "Squared prefers [3, 3], 18 against 36; plain size ties at 6",
+        },
+        {
+          ask: "Three candidates, all fitting equally well: <strong>[5, 1]</strong>, <strong>[3, 3]</strong>, <strong>[6, 0]</strong>. Rank them under each charge.",
+          hint: "Compute all six numbers before ranking anything.",
+          solution: [
+            "Squared: 5 x 5 + 1 x 1 = 26, then 3 x 3 + 3 x 3 = 18, then 6 x 6 + 0 x 0 = 36.",
+            "Ranked by the squared charge: [3, 3] at 18, then [5, 1] at 26, then [6, 0] at 36.",
+            "Plain size: 5 + 1 = 6, 3 + 3 = 6, 6 + 0 = 6. All three tie.",
+            "So the squared charge has a strict opinion and the plain one is completely indifferent along this whole family. Where it does break the tie, it is broken by the data rather than by the penalty, and nothing stops it landing on the one with a true zero in it.",
+          ],
+          answer: "Squared: [3, 3], [5, 1], [6, 0]. Plain size: all equal at 6",
+        },
+        {
+          ask: "You fit 500 candidate columns with a plain-size charge and <strong>12</strong> coefficients come out nonzero. Besides a model, what have you got?",
+          hint: "Ask what the 488 exact zeroes mean when you read them as a statement about columns.",
+          solution: [
+            "A coefficient of exactly zero means that column makes no contribution at any input: the model ignores it entirely.",
+            "So 500 - 12 = 488 columns have been declared irrelevant, and 12 have survived the charge.",
+            "That short list is a feature selection, and it is often more useful than the model itself: it is what you take to the team that owns those columns.",
+            "A squared charge would have left all 500 slightly nonzero and produced no list at all.",
+          ],
+          answer: "A 12-column shortlist: L1 is a feature selector as well as a brake",
+        },
+      ],
+    },
+    {
+      concept: "Choosing lambda",
+      worked: {
+        ask: "Training error against &lambda;: <strong>0 at 0, 1.15 at 0.01, 1.38 at 0.1, 2.85 at 1, 7.47 at 10</strong>. Why can you not choose &lambda; from this column?",
+        solution: [
+          "Read the column: it rises the whole way, 0 then 1.15 then 1.38 then 2.85 then 7.47.",
+          "That is not a coincidence to be checked, it is guaranteed. &lambda; = 0 is the fit that minimises training error and nothing else, so every other &lambda; must do worse on it by construction.",
+          "So picking the smallest entry in this column always returns &lambda; = 0, which is the memorising fit you added the charge to escape.",
+          "The column measures the price you are paying, not what you are buying. What you are buying only shows up on data the fit never saw.",
+        ],
+        answer: "It always picks &lambda; = 0, by construction",
+      },
+      practice: [
+        {
+          ask: "Same five values of &lambda;, now with validation error alongside: <strong>4.20, 3.10, 2.40, 2.90, 7.90</strong>. Which &lambda; do you keep?",
+          hint: "One column is the price and one is the purchase. Read only the purchase.",
+          solution: [
+            "Validation reads 4.20, 3.10, 2.40, 2.90, 7.90. The smallest is 2.40, at &lambda; = 0.1.",
+            "Either side of it is worse: at &lambda; = 0.01 the curve is still too wild, and at &lambda; = 1 the charge has begun to flatten the fit past usefulness.",
+            "The training error at that &lambda; is 1.38, worse than the 0 at &lambda; = 0. That is the price, and 4.20 - 2.40 = 1.80 of validation error is what it bought.",
+            "There is no formula for this. You fit several and compare, which is why the sweep is in the budget.",
+          ],
+          answer: "&lambda; = 0.1",
+        },
+        {
+          ask: "A colleague says they tuned &lambda; and report the best <strong>test</strong> score of the five fits. What has gone wrong, and what should they have done?",
+          hint: "Count how many times the sealed pile was opened in that procedure.",
+          solution: [
+            "Choosing the best of five by test score means the test set was looked at five times and then used to make a decision.",
+            "At that point it has become a second validation set, and the number reported is the best of five draws rather than an estimate of what happens in production.",
+            "The fix is the ordinary one: choose &lambda; on validation, freeze everything, then open the test pile once for the single frozen model.",
+            "There is no way to repair the number after the fact. It has been spent.",
+          ],
+          answer: "The test set was used to choose; &lambda; belongs on validation",
+        },
+        {
+          ask: "Six values of &lambda;, three learning rates and two tree depths. How many training runs is the sweep, and how many if each is scored by five-fold cross-validation?",
+          hint: "Every combination of the three dials is one configuration. Then each configuration is fitted more than once.",
+          solution: [
+            "Configurations: 6 x 3 x 2 = 36.",
+            "Each one scored by five-fold cross-validation is five fits: 36 x 5 = 180 training runs.",
+            "If one fit takes twenty minutes, that is 180 x 20 = 3600 minutes, or sixty hours of compute for one sweep.",
+            "Hyperparameters multiply. Budget for the sweep when you choose how many dials to turn, not after the job is queued.",
+          ],
+          answer: "36 runs, or 180 with five-fold cross-validation",
+        },
+      ],
     },
   ],
 };
@@ -1396,6 +2545,182 @@ export const dataSplits: Lesson = {
       },
     },
   ],
+  practice: [
+    {
+      concept: "Three piles",
+      worked: {
+        ask: "You have <strong>100,000</strong> labelled rows and split them <strong>70 / 15 / 15</strong>. How many rows in each pile, and what is each one for?",
+        solution: [
+          "Training pile: 100000 x 0.70 = 70000 rows. These are the worked exercises, read on every pass, and they are what sets the weights.",
+          "Validation pile: 100000 x 0.15 = 15000 rows. This is the mock exam, and you may sit it as often as you like, which is exactly the danger.",
+          "Test pile: 100000 x 0.15 = 15000 rows, sealed. This is the real exam, sat once, after every decision is frozen.",
+          "Check the arithmetic closes: 70000 + 15000 + 15000 = 100000.",
+          "The proportions matter far less than the discipline. What matters is that the last pile is opened once.",
+        ],
+        answer: "70,000 train, 15,000 validation, 15,000 test",
+      },
+      practice: [
+        {
+          ask: "Split <strong>40,000</strong> rows at <strong>60 / 20 / 20</strong>.",
+          hint: "Three multiplications, then check they add back up.",
+          solution: [
+            "Train: 40000 x 0.60 = 24000.",
+            "Validation: 40000 x 0.20 = 8000.",
+            "Test: 40000 x 0.20 = 8000.",
+            "Check: 24000 + 8000 + 8000 = 40000.",
+          ],
+          answer: "24,000 / 8,000 / 8,000",
+        },
+        {
+          ask: "You have only <strong>1,000</strong> labelled rows and split them 80 / 10 / 10. How big is the test pile, and what is the smallest difference in accuracy it can even see?",
+          hint: "Work out the pile size, then ask what one row is worth as a percentage of it.",
+          solution: [
+            "Test pile: 1000 x 0.10 = 100 rows.",
+            "Accuracy on 100 rows is a count out of 100, so one row right or wrong is 1 / 100 = 0.01, a full percentage point.",
+            "That means the test score can only ever read 90%, 91%, 92% and so on. A claim that one model beats another by half a point cannot be made on this pile at all.",
+            "With piles this small, cross-validation on the other 900 rows is worth far more than a single mock exam, and the sealed hundred still gets opened once.",
+          ],
+          answer: "100 rows, and the score can only move in steps of 1 percentage point",
+        },
+        {
+          ask: "You open the sealed pile, the number disappoints, and you have an idea for a better model. What may you do next?",
+          hint: "Count the withdrawals the budget allows, and ask which pile the new idea should be judged on.",
+          solution: [
+            "The budget had one withdrawal in it and you have made it. The test number for the current model is final, good or bad.",
+            "You may go back to the mock exam: try the new idea, tune it on validation, as often as you like.",
+            "What you may not do is open the sealed pile again for the new model and report that score as though it were the first look. By then it is the best of two, chosen by the test set.",
+            "If a genuinely independent number is needed for the new model, it costs new data. That is the real price of the rule, and it is why the rule is worth keeping.",
+          ],
+          answer: "Go back to validation; the test number for that model is already spent",
+        },
+      ],
+    },
+    {
+      concept: "Has the test set been contaminated?",
+      worked: {
+        ask: "Judge this procedure. <strong>1.</strong> Rescale every column using the mean and spread of all 100,000 rows. <strong>2.</strong> Split 70 / 15 / 15. <strong>3.</strong> Train, and tune on validation. <strong>4.</strong> Report test accuracy.",
+        solution: [
+          "Walk the steps in order and ask at each one whether a sealed row has influenced anything.",
+          "Step 1 computes a mean and a spread over all 100,000 rows, which includes the 15,000 that are about to be sealed.",
+          "Step 2 then splits, but the damage is already done: every training row has been rescaled using numbers the sealed rows helped produce, so the model trained against a quantity that knows about them.",
+          "Steps 3 and 4 are correct in themselves, and that is what makes this one hard to catch: nothing later looks wrong.",
+          "The symptom is a test score a point or two high that stays high on every rerun, because the bug is deterministic. Production does not reproduce it.",
+          "The fix is to move step 2 above step 1, fit the scaler on the training pile alone, store it, and apply the stored one to validation and test.",
+        ],
+        answer: "Contaminated at step 1: the scaler was fitted on the sealed rows too",
+      },
+      practice: [
+        {
+          ask: "Judge this one. <strong>1.</strong> Split 70 / 15 / 15. <strong>2.</strong> Fit the scaler on the training pile, store it, apply it to all three. <strong>3.</strong> Train 40 configurations and pick the best by validation score. <strong>4.</strong> Report that one model's test score.",
+          hint: "Count how many models the test set was shown, and what it was used to decide.",
+          solution: [
+            "Step 1 splits first, so nothing downstream can leak backwards into the sealed pile.",
+            "Step 2 fits the transform on training rows only and applies a stored copy, which is exactly right. A sealed row is scaled by numbers it had no part in making.",
+            "Step 3 tries 40 configurations and chooses among them, but it chooses on validation. That is what the validation pile is for, and re-sitting the mock exam forty times only wears out the mock exam.",
+            "Step 4 opens the sealed pile once, for one already-frozen model. One withdrawal from a budget of one.",
+            "Clean.",
+          ],
+          answer: "Clean: split first, transform fitted on train, test opened once",
+        },
+        {
+          ask: "Judge this one. <strong>1.</strong> Split 70 / 15 / 15 correctly. <strong>2.</strong> Train 40 configurations. <strong>3.</strong> Report the best of the 40 test scores.",
+          hint: "The split is fine. Look at what the number in step 3 is the best of.",
+          solution: [
+            "The split and the training are both beyond reproach, which is why this one gets shipped.",
+            "Step 3 sits the real exam forty times and reports the highest mark. The test set has been used to choose a model, which makes it a second validation set.",
+            "Even with no bug anywhere, each measurement wobbles a little from which rows happened to land in the pile, and the best of forty draws sits above the truth rather than at it.",
+            "So the reported number is optimistic by a visible margin, and nothing in the code is wrong. The measurement has simply been spent.",
+          ],
+          answer: "Contaminated at step 3: the test set chose the model",
+        },
+        {
+          ask: "Judge this one. The raw log contains duplicate rows, because a retried request was written twice. The team splits 70 / 15 / 15 first and <strong>then</strong> removes duplicates within each pile.",
+          hint: "Ask where the two copies of one request ended up, and what the model saw of each.",
+          solution: [
+            "Deduplicating within each pile removes the second copy of any request whose copies landed in the same pile.",
+            "It does nothing about a request whose two copies landed in different piles, which a random split guarantees will happen often.",
+            "So a transaction the model was trained on sits in the sealed pile under its own duplicate, and the model is being graded on a question it was handed the answer to.",
+            "Deduplicate before splitting, and split on whatever identifier makes two rows the same request.",
+          ],
+          answer: "Contaminated: the same request sits in both train and test",
+        },
+        {
+          ask: "Judge this one. Ten weeks of time-ordered request logs, split <strong>at random</strong> 70 / 15 / 15, everything else done properly.",
+          hint: "Pick one row of the test pile and ask when, in clock time, it happened relative to the training rows.",
+          solution: [
+            "A random split scatters all ten weeks through all three piles.",
+            "So the training pile contains next Tuesday while the test pile contains last Tuesday, and the model is being graded on a question whose answer it has already seen the future of.",
+            "In production the model only ever has the past. Every seasonal pattern, every deployment, every change in traffic mix is available to it here and will not be then.",
+            "Split along the boundary production actually has: weeks 1 to 8 train, week 9 validation, week 10 test. The same argument applies to rows grouped by user or by tenant.",
+          ],
+          answer: "Contaminated by time: split by week, not at random",
+        },
+      ],
+    },
+    {
+      concept: "Cross-validation and the spread",
+      worked: {
+        ask: "Five-fold cross-validation gives fold accuracies <strong>88.3, 90.1, 87.4, 89.5, 88.7</strong>. Report the estimate, and say what a single split would have hidden.",
+        figure: {
+          kind: "bars",
+          bars: [
+            { label: "fold 1", value: 88.3 },
+            { label: "fold 2", value: 90.1, role: "compare" },
+            { label: "fold 3", value: 87.4, role: "compare" },
+            { label: "fold 4", value: 89.5 },
+            { label: "fold 5", value: 88.7 },
+          ],
+          yMax: 91,
+          yMin: 87,
+          yLabel: "validation accuracy, %",
+          rule: { at: 88.8, label: "mean" },
+        },
+        solution: [
+          "Add the five: 88.3 + 90.1 + 87.4 + 89.5 + 88.7 = 444.",
+          "Divide by five: 444 / 5 = 88.8. That is the estimate.",
+          "Now the spread, highest minus lowest: 90.1 - 87.4 = 2.7 points.",
+          "A single split is one of those five folds, chosen by luck. It would have come back with one confident number somewhere in that range and no hint that the range existed.",
+          "Report the mean with the spread beside it. The spread is the part that tells a reviewer whether a rival model's 89.4 means anything.",
+        ],
+        answer: "88.8%, with a spread of 2.7 points across the folds",
+      },
+      practice: [
+        {
+          ask: "Four-fold cross-validation gives <strong>91, 86, 90, 89</strong>. Find the mean and the spread.",
+          hint: "Add, divide by the number of folds, then subtract the smallest from the largest.",
+          solution: [
+            "Sum: 91 + 86 + 90 + 89 = 356.",
+            "Mean: 356 / 4 = 89.",
+            "Spread: 91 - 86 = 5 points.",
+            "A spread of 5 on a mean of 89 is wide. Any claim that this model beats a rival by two points is inside the noise.",
+          ],
+          answer: "Mean 89, spread 5 points",
+        },
+        {
+          ask: "How many training runs does five-fold cross-validation cost, and how many does it cost to compare six values of &lambda; that way?",
+          hint: "Each fold is a separate fit, and each &lambda; needs its own set of folds.",
+          solution: [
+            "Five-fold means fitting five times, once per held-out fifth: 5 runs.",
+            "For six values of &lambda;: 6 x 5 = 30 runs.",
+            "Against a single split, that is 30 runs where one &lambda; sweep would have been 6. Thirty times a one-run budget buys a steadier estimate and nothing else.",
+            "It is worth it on a small dataset, where a single mock exam is itself noisy, and rarely worth it on a large one. The sealed pile stays sealed either way.",
+          ],
+          answer: "5 runs, and 30 for a six-value sweep",
+        },
+        {
+          ask: "A single split reported <strong>90.1%</strong>. Cross-validation on the same data reports <strong>88.8%</strong> with a spread of 2.7. Which number do you take to the review, and what do you say about the other one?",
+          hint: "Find 90.1 somewhere in the fold list before answering.",
+          solution: [
+            "90.1 is fold 2: the single highest of the five folds.",
+            "So it is not a second opinion that happens to be more optimistic. It is one of the numbers the average was taken over, and the luckiest one.",
+            "Take 88.8 with its spread of 2.7, because that is the estimate that accounts for which rows landed where.",
+            "About the 90.1, say exactly that: it is the best fold, and a split that happened to land there would have shipped a model whose production number nobody could reproduce.",
+          ],
+          answer: "88.8% with the spread; 90.1 was the luckiest of the five folds",
+        },
+      ],
+    },
+  ],
 };
 
 export const metrics: Lesson = {
@@ -1570,6 +2895,226 @@ export const metrics: Lesson = {
         yMax: 125000,
         yLabel: "total cost",
       },
+    },
+  ],
+  practice: [
+    {
+      concept: "The four buckets",
+      worked: {
+        ask: "A smoke alarm runs over <strong>100,000</strong> transactions, <strong>1,000</strong> of them fraud. It raises <strong>2,100</strong> alarms, of which <strong>700</strong> were real. Fill in all four counts.",
+        solution: [
+          "True positives are the alarms that were right: 700.",
+          "False positives are the rest of the alarms, the toast: 2100 - 700 = 1400.",
+          "False negatives are the fires it slept through. There were 1,000 fires and it caught 700, so 1000 - 700 = 300.",
+          "True negatives are everything else, correctly left alone: 100000 - 2100 - 300 = 97600.",
+          "Check the four cover every row exactly once: 700 + 1400 + 300 + 97600 = 100000.",
+          "Every metric in this lesson is a ratio of those four numbers and nothing else. Write them down before computing anything.",
+        ],
+        answer: "TP 700, FP 1,400, FN 300, TN 97,600",
+      },
+      practice: [
+        {
+          ask: "A spam filter sees <strong>1,000</strong> emails, <strong>200</strong> of them spam. It marks <strong>250</strong> as spam, and <strong>180</strong> of those really are. Fill in the four counts.",
+          hint: "Two of them come straight out of the sentence. Get the other two by subtracting from the totals you were given.",
+          solution: [
+            "True positives: 180, the marked ones that really were spam.",
+            "False positives: 250 - 180 = 70 real emails sent to the spam folder.",
+            "False negatives: 200 - 180 = 20 spam emails that landed in the inbox.",
+            "True negatives: 1000 - 250 - 20 = 730.",
+            "Check: 180 + 70 + 20 + 730 = 1000.",
+          ],
+          answer: "TP 180, FP 70, FN 20, TN 730",
+        },
+        {
+          ask: "You are handed four counts and nothing else: <strong>TP 60, FP 50, FN 40, TN 850</strong>. How many rows were there, how many were really positive, and how many alarms were raised?",
+          hint: "Each of the three answers is a different pair or set of the four counts added together.",
+          solution: [
+            "Rows: every row is in exactly one bucket, so 60 + 50 + 40 + 850 = 1000.",
+            "Really positive: the ones it caught plus the ones it missed, so 60 + 40 = 100.",
+            "Alarms raised: everything it called positive, right or wrong, so 60 + 50 = 110.",
+            "It raised 110 alarms for 100 real events, which sounds balanced and is not: only 60 of the 110 were right, and 40 of the 100 were missed entirely.",
+          ],
+          answer: "1,000 rows, 100 really positive, 110 alarms",
+        },
+        {
+          ask: "Name the bucket. (a) The alarm shrieks at your toast. (b) It stays silent during a fire. (c) It stays silent while you cook dinner without incident. Which of the three does accuracy count most of?",
+          hint: "Decide first whether the alarm sounded, then whether it should have.",
+          solution: [
+            "(a) It sounded, and there was no fire: a false positive.",
+            "(b) It did not sound, and there was a fire: a false negative.",
+            "(c) It did not sound, and there was no fire: a true negative.",
+            "Accuracy counts every correct row, which means it is dominated by (c), because quiet uneventful evenings outnumber everything else.",
+            "An alarm with the batteries taken out collects (c) perfectly and never gets (a) wrong either. That is the trap the next set is about.",
+          ],
+          answer:
+            "(a) false positive, (b) false negative, (c) true negative, and accuracy is mostly (c)",
+        },
+      ],
+    },
+    {
+      concept: "Precision, recall and accuracy",
+      worked: {
+        ask: "From those four counts, <strong>TP 700, FP 1,400, FN 300, TN 97,600</strong>, compute precision, recall and accuracy.",
+        figure: {
+          kind: "bars",
+          bars: [
+            { label: "true pos", value: 700, role: "good" },
+            { label: "false pos", value: 1400, role: "bad" },
+            { label: "false neg", value: 300, role: "bad" },
+          ],
+          yMax: 1700,
+          yLabel: "count",
+        },
+        solution: [
+          "Precision asks how often the alarm was right when it sounded, so divide by everything it called positive.",
+          "Alarms: 700 + 1400 = 2100, and 700 / 2100 = 1/3, which is 33.3%.",
+          "Recall asks how many of the real fires it caught, so divide by everything that really was positive.",
+          "Real fires: 700 + 300 = 1000, and 700 / 1000 = 0.7, which is 70.0%.",
+          "Accuracy asks how many rows it called correctly, so add the two right-hand buckets and divide by every row.",
+          "Correct: 700 + 97600 = 98300, and 98300 / 100000 = 0.983, which is 98.3%.",
+          "Three ratios of the same four numbers, and they disagree sharply. Two of every three cases in the review queue are innocent, three hundred frauds went through, and the headline says 98.3%.",
+        ],
+        answer: "Precision 33.3%, recall 70.0%, accuracy 98.3%",
+      },
+      practice: [
+        {
+          ask: "A classifier on 1,000 rows gives <strong>TP 40, FP 10, FN 10, TN 940</strong>. Compute precision, recall and accuracy.",
+          hint: "Three divisions. The only decision is what goes on the bottom of each.",
+          solution: [
+            "Alarms: 40 + 10 = 50, so precision is 40 / 50 = 0.8, which is 80%.",
+            "Real positives: 40 + 10 = 50, so recall is 40 / 50 = 0.8, which is 80%.",
+            "Correct rows: 40 + 940 = 980, so accuracy is 980 / 1000 = 0.98, which is 98%.",
+            "Here the two error counts are equal, so precision and recall come out the same. That is a coincidence of this table and not a general fact.",
+          ],
+          answer: "Precision 80%, recall 80%, accuracy 98%",
+        },
+        {
+          ask: "Back to the spam filter: <strong>TP 180, FP 70, FN 20, TN 730</strong>. Compute all three, and say which number the person whose invoice went to the spam folder cares about.",
+          hint: "Build the three denominators first: alarms, real positives, all rows.",
+          solution: [
+            "Alarms: 180 + 70 = 250, so precision is 180 / 250 = 0.72, which is 72%.",
+            "Real spam: 180 + 20 = 200, so recall is 180 / 200 = 0.9, which is 90%.",
+            "Correct: 180 + 730 = 910, so accuracy is 910 / 1000 = 0.91, which is 91%.",
+            "The person with the lost invoice is a false positive, and precision is the number that counts them: 28 of every 100 messages in that folder are theirs.",
+            "The person still getting spam cares about recall instead. Same model, same four counts, different number quoted.",
+          ],
+          answer:
+            "Precision 72%, recall 90%, accuracy 91%; the lost invoice is a precision complaint",
+        },
+        {
+          ask: "An alarm achieves <strong>80% recall</strong> on <strong>500</strong> real fires, at a precision of <strong>50%</strong>. How many false alarms did it raise?",
+          hint: "Recall gives you the true positives. Precision then tells you what share of the alarms those are.",
+          solution: [
+            "Recall is true positives over real fires, so 500 x 0.80 = 400 true positives.",
+            "Precision is true positives over all alarms, and it is 0.5, so the true positives are half the alarms.",
+            "Therefore the alarms number 400 / 0.5 = 800.",
+            "False alarms are the rest: 800 - 400 = 400.",
+            "Check: recall 400 / 500 = 0.8 and precision 400 / 800 = 0.5. Both hold.",
+          ],
+          answer: "400 false alarms",
+        },
+      ],
+    },
+    {
+      concept: "The 99% that catches nothing",
+      worked: {
+        ask: "The real model scores <strong>98.3%</strong> accuracy on those 100,000 transactions. Now take the batteries out: a model that answers <strong>not fraud</strong> for every single row. What does it score?",
+        solution: [
+          "The dead alarm raises nothing, so it has 0 true positives and 0 false positives.",
+          "It misses every fraud, so false negatives are all 1,000 of them.",
+          "It is right about every legitimate row, so true negatives are 100000 - 1000 = 99000.",
+          "Accuracy: 99000 / 100000 = 0.99, which is 99.0%.",
+          "So the model that catches nothing beats the working one, 99.0 against 98.3.",
+          "At 1% positives, accuracy is almost entirely a measure of how well you predict the majority class, and the majority class was never the question anybody asked.",
+        ],
+        answer: "99.0%, higher than the working model's 98.3%",
+      },
+      practice: [
+        {
+          ask: "A fraud model on <strong>10,000</strong> transactions, <strong>100</strong> of them fraud, flags <strong>10</strong> rows and <strong>5</strong> of them are fraud. Compute accuracy and recall. Which would you report to the finance team, and why?",
+          hint: "Build the four counts first. The two answers will be very far apart, and that is the point.",
+          solution: [
+            "True positives: 5. False positives: 10 - 5 = 5. False negatives: 100 - 5 = 95.",
+            "True negatives: 10000 - 10 - 95 = 9895. Check: 5 + 5 + 95 + 9895 = 10000.",
+            "Accuracy: correct rows are 5 + 9895 = 9900, so 9900 / 10000 = 0.99, which is 99.0%.",
+            "Recall: 5 / 100 = 0.05, which is 5.0%.",
+            "Report the recall. Ninety-five frauds out of a hundred went through untouched, and the finance team will be paying for every one of them.",
+            "The 99% is true and useless: the dead alarm scores 9900 / 10000 = 0.99 on this data too. A number that cannot tell your model from no model at all is not a result.",
+          ],
+          answer: "Accuracy 99.0%, recall 5.0%. Report recall",
+        },
+        {
+          ask: "A dataset is <strong>95%</strong> negative. What accuracy does the batteries-out model get, and what does that make the real floor for any model you build?",
+          hint: "The dead alarm's accuracy is exactly the share of the majority class. Say why.",
+          solution: [
+            "The dead alarm calls everything negative, so it is right on exactly the negative rows and wrong on the rest.",
+            "That is 95% of the rows, so its accuracy is 0.95.",
+            "So 95% is the floor. An accuracy of 96% is one point of real work, not a near-perfect model.",
+            "Quote accuracy against that floor or do not quote it. The honest line is the gap between what you scored and what the majority-class guess scores.",
+          ],
+          answer: "95%, and that is the floor any real model has to beat",
+        },
+        {
+          ask: "On the same 1%-positive fraud data, a team reports accuracy <strong>99.2%</strong>. Is that better than the dead alarm, and is it enough to approve the model?",
+          hint: "Compare it with the floor you already know, then ask what the difference is worth in rows.",
+          solution: [
+            "The dead alarm scores 99.0%, so 99.2% is above the floor: 99.2 - 99.0 = 0.2 points of real work.",
+            "On 100,000 rows, 0.2 points is 100000 x 0.002 = 200 rows called differently from the dead alarm.",
+            "Two hundred rows is not nothing, but it says nothing about which way those rows went. A model catching 200 frauds and a model wrongly flagging 200 legitimate rows can both land near this number.",
+            "So no. Ask for precision and recall from the same four counts before approving anything.",
+          ],
+          answer: "Better by 0.2 points, which is about 200 rows: not enough to approve",
+        },
+      ],
+    },
+    {
+      concept: "Costing the mistakes",
+      worked: {
+        ask: "A missed fraud costs <strong>180</strong> and a review costs <strong>3</strong>. At a cutoff of 0.5 the model raises <strong>2,100</strong> alerts and misses <strong>300</strong> frauds. What does that cutoff cost?",
+        solution: [
+          "Every alert costs a review, whether or not it was right: 2100 x 3 = 6300.",
+          "Every missed fraud costs a chargeback: 300 x 180 = 54000.",
+          "Total: 6300 + 54000 = 60300.",
+          "Note what this did to the argument. Precision and recall are now two inputs to one number, and the number is in the same units as everything else the business counts.",
+        ],
+        answer: "60,300",
+      },
+      practice: [
+        {
+          ask: "Same costs. At a cutoff of <strong>0.9</strong> the model raises 600 alerts and misses 600 frauds. At <strong>0.1</strong> it raises 9,900 alerts and misses 100. Cost both, and say which of the three cutoffs wins.",
+          hint: "Two multiplications and an addition each. Then line all three totals up.",
+          solution: [
+            "Cut 0.9: reviews 600 x 3 = 1800, misses 600 x 180 = 108000, total 1800 + 108000 = 109800.",
+            "Cut 0.1: reviews 9900 x 3 = 29700, misses 100 x 180 = 18000, total 29700 + 18000 = 47700.",
+            "Against the 60,300 at cut 0.5, the ranking is 47,700 then 60,300 then 109,800.",
+            "The loosest cutoff wins, with a precision of 9.1% and nine thousand false alarms. No amount of staring at F1 would have said so, because F1 does not know that a chargeback costs sixty times a review.",
+          ],
+          answer: "109,800 and 47,700; cut 0.1 wins",
+        },
+        {
+          ask: "The review team can work at most <strong>2,500</strong> cases a day. Which cutoffs are even available, and which of those is cheapest?",
+          hint: "Filter on the alert counts first, then compare only the totals that survive.",
+          solution: [
+            "Alert counts are 600 at cut 0.9, 2,100 at cut 0.5 and 9,900 at cut 0.1.",
+            "Against a ceiling of 2,500: 600 and 2,100 fit, and 9,900 does not. The cheapest option is off the table.",
+            "Among the two that remain, 60,300 is less than 109,800, so cut 0.5 wins.",
+            "The capacity ceiling cost 60300 - 47700 = 12600 a day. That is the number to put in front of whoever decides the team's size, and it is only visible because the metric was written in money.",
+          ],
+          answer: "Only 0.9 and 0.5; cut 0.5, at 60,300",
+        },
+        {
+          ask: "Compute F1 for a model with precision <strong>0.9</strong> and recall <strong>0.1</strong>, and compare it with the plain average of the two. What is F1 refusing to do?",
+          hint: "F1 is twice the product over the sum. Work out the plain average too, so you have something to compare against.",
+          solution: [
+            "Product: 0.9 x 0.1 = 0.09. Doubled: 2 x 0.09 = 0.18.",
+            "Sum: 0.9 + 0.1 = 1.0. So F1 = 0.18 / 1.0 = 0.18.",
+            "The plain average would have been (0.9 + 0.1) / 2 = 0.5, which makes a model that finds one fraud in ten sound like a coin flip.",
+            "F1 sits near the lower of the two, so one excellent number cannot buy off one terrible one. That is the whole reason for using the harmonic mean here.",
+            "What it still refuses to do is weigh the two kinds of mistake differently. It assumes a false alarm and a missed fire cost the same, and for fraud they plainly do not.",
+          ],
+          answer: "F1 = 0.18, against a plain average of 0.5",
+        },
+      ],
     },
   ],
 };
@@ -1754,6 +3299,209 @@ export const decisionTrees: Lesson = {
       },
     },
   ],
+  practice: [
+    {
+      concept: "Gini impurity of one pile",
+      worked: {
+        ask: "A pile holds <strong>100</strong> rows: <strong>50 fraud</strong> and <strong>50 not</strong>. What is its Gini impurity?",
+        solution: [
+          "Gini is 1 minus the sum of the squared class fractions, so get the fractions first.",
+          "Fraud: 50 / 100 = 0.5. Not fraud: 50 / 100 = 0.5.",
+          "Square each: 0.5 x 0.5 = 0.25 and 0.5 x 0.5 = 0.25.",
+          "Subtract from one: 1 - 0.25 - 0.25 = 0.5.",
+          "That is as mixed as two classes can be. Reach into this pile for a row and you have no idea what you will get, which is exactly what the number is measuring.",
+        ],
+        answer: "0.500",
+      },
+      practice: [
+        {
+          ask: "A pile of <strong>40</strong> rows holds <strong>30 fraud</strong> and <strong>10 not</strong>. Find its Gini impurity.",
+          hint: "The fractions come out as quarters. Squaring quarters is easier than squaring decimals.",
+          solution: [
+            "Fractions: 30 / 40 = 3/4 and 10 / 40 = 1/4.",
+            "Squares: 9/16 and 1/16, which together are 10/16.",
+            "Gini: 1 - 10/16 = 6/16 = 0.375.",
+            "Less mixed than the root. Reach in and three times in four you get fraud.",
+          ],
+          answer: "0.375",
+        },
+        {
+          ask: "A pile of <strong>40</strong> rows holds <strong>5 fraud</strong> and <strong>35 not</strong>. Find its Gini impurity, and say which of this pile and the last one a tree would rather have.",
+          hint: "Both fractions are eighths. Work in sixty-fourths and convert once at the end.",
+          solution: [
+            "Fractions: 5 / 40 = 1/8 and 35 / 40 = 7/8.",
+            "Squares: 1/64 and 49/64, which together are 50/64.",
+            "Gini: 1 - 50/64 = 14/64 = 0.21875.",
+            "This pile is purer than the 0.375 one, because 7 in 8 beats 3 in 4. A tree prefers it, and prefers it whichever class dominates: Gini does not care which label the pile agrees on, only that it agrees.",
+          ],
+          answer: "0.21875, and a tree prefers it to the 0.375 pile",
+        },
+        {
+          ask: "What is the Gini impurity of a pile of <strong>20</strong> rows that are all fraud, and what is the largest value Gini can take with two classes?",
+          hint: "Write the two fractions for the pure pile. For the second half, think about which split of 100 rows leaves you guessing hardest.",
+          solution: [
+            "Pure pile: the fractions are 20 / 20 = 1 and 0 / 20 = 0.",
+            "Squares: 1 x 1 = 1 and 0 x 0 = 0, so Gini is 1 - 1 - 0 = 0.",
+            "Zero means no mixing at all, and that is the number every split is trying to move toward.",
+            "The largest comes at an even split, which the worked example already gave: 1 - 0.25 - 0.25 = 0.5. Any move away from even raises one square more than it lowers the other, so 0.5 is the ceiling with two classes.",
+          ],
+          answer: "0 for the pure pile; the ceiling is 0.5",
+        },
+      ],
+    },
+    {
+      concept: "Weighted Gini, and which split to take",
+      worked: {
+        ask: "The root is 100 rows at <strong>50/50</strong>, Gini 0.500. <strong>Split A</strong> sends 60 rows left with 45 fraud among them, and 40 rows right with 5. What is the weighted Gini after the split, and the gain?",
+        solution: [
+          "Left pile: 45 of 60 is 3/4 fraud, so the Gini is 1 - 9/16 - 1/16 = 0.375.",
+          "Right pile: 5 of 40 is 1/8 fraud, so the Gini is 1 - 1/64 - 49/64 = 0.21875.",
+          "The two piles are not the same size, so weight each by its share of the rows: 60 / 100 = 0.6 and 40 / 100 = 0.4.",
+          "Weighted Gini: 0.6 x 0.375 = 0.225, and 0.4 x 0.21875 = 0.0875, so 0.225 + 0.0875 = 0.3125.",
+          "Gain is how much mixedness the question removed: 0.5 - 0.3125 = 0.1875.",
+          "Weighting matters. An almost-pure pile holding three rows is worth very little, and without the weights a tree would chase exactly those.",
+        ],
+        answer: "Weighted Gini 0.3125, gain 0.1875",
+      },
+      practice: [
+        {
+          ask: "<strong>Split B</strong> sends 50 rows each way: 30 fraud and 20 not on the left, 20 fraud and 30 not on the right. Find the weighted Gini and the gain.",
+          hint: "Compute one side's Gini and look hard at the other before computing it again.",
+          solution: [
+            "Left: fractions 30 / 50 = 0.6 and 20 / 50 = 0.4, so the Gini is 1 - 0.36 - 0.16 = 0.48.",
+            "Right: fractions 0.4 and 0.6. The two squares are the same two numbers in the other order, so the Gini is 0.48 again.",
+            "Weights are 0.5 and 0.5, so the weighted Gini is 0.5 x 0.48 + 0.5 x 0.48 = 0.48.",
+            "Gain: 0.5 - 0.48 = 0.02.",
+            "A question that moves the mixedness by two hundredths has barely sorted anything, and the tree will discard it.",
+          ],
+          answer: "Weighted Gini 0.48, gain 0.02",
+        },
+        {
+          ask: "<strong>Split C</strong> sends 80 rows left, 40 fraud and 40 not, and 20 rows right, 10 fraud and 10 not. Find the gain without doing much arithmetic.",
+          hint: "Look at the class fractions on each side before reaching for the formula.",
+          solution: [
+            "Left is 40 of 80, which is 0.5 fraud. Right is 10 of 20, which is also 0.5 fraud.",
+            "Both piles have the same mixture as the pile they came from, so both have Gini 1 - 0.25 - 0.25 = 0.5.",
+            "Weighted: 0.8 x 0.5 + 0.2 x 0.5 = 0.5, the same as the root.",
+            "Gain: 0.5 - 0.5 = 0. The question cut the rows in two and separated nothing. A feature that splits the rows evenly across both classes carries no information about the label at all.",
+          ],
+          answer: "Gain 0: it sorts nothing",
+        },
+        {
+          ask: "<strong>Split D</strong> sends 20 rows left, all of them fraud, and 80 rows right holding 30 fraud and 50 not. Find its gain, then rank all four splits and say which the tree takes.",
+          hint: "One side needs no work at all. The other is eighths again.",
+          solution: [
+            "Left is pure, so its Gini is 0.",
+            "Right: 30 of 80 is 3/8, and 50 of 80 is 5/8. Squares 9/64 and 25/64, which together are 34/64.",
+            "So the right Gini is 1 - 34/64 = 30/64 = 0.46875.",
+            "Weighted: 0.2 x 0 = 0, and 0.8 x 0.46875 = 0.375, so the total is 0.375.",
+            "Gain: 0.5 - 0.375 = 0.125.",
+            "Ranking the four gains: A at 0.1875, D at 0.125, B at 0.02, C at 0. The tree takes A.",
+            "Worth noting why D loses despite carving out a perfectly pure pile: it only took 20 rows with it, and left 80 rows barely less mixed than before. Purity is weighted by how many rows it bought.",
+          ],
+          answer: "Gain 0.125; the tree takes split A at 0.1875",
+        },
+      ],
+    },
+    {
+      concept: "Depth, leaves and memorising",
+      worked: {
+        ask: "A tree is capped at depth <strong>4</strong>. At most how many final boxes can it have, and across <strong>48,000</strong> training rows how many rows would each hold if they split evenly?",
+        solution: [
+          "Each question sends a row one of two ways, so the number of boxes doubles at every level.",
+          "Four levels of doubling: 2 x 2 x 2 x 2 = 16 boxes at most.",
+          "Rows per box, if they divided evenly: 48000 / 16 = 3000.",
+          "Three thousand rows behind each prediction is a lot of evidence. That is what a depth cap buys, and it is the main brake on a tree.",
+        ],
+        answer: "16 leaves, about 3,000 rows each",
+      },
+      practice: [
+        {
+          ask: "A tree is capped at depth <strong>10</strong> and trained on <strong>1,000</strong> rows. At most how many boxes, and what does that let the tree do?",
+          hint: "Keep doubling. Compare the answer with the number of rows before saying anything about the tree.",
+          solution: [
+            "Doubling ten times: 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024. So at most 1024 boxes.",
+            "There are only 1,000 rows, and 1024 is more than 1000.",
+            "So the cap does not constrain this tree at all: it has room for a box per row, and it will build one wherever that lowers training error.",
+            "Training error goes to zero and the model becomes a lookup table of the training set. The depth number sounded like a limit and was not one, because a limit only bites relative to the number of rows.",
+          ],
+          answer: "1,024 boxes, more than there are rows: it can memorise every one",
+        },
+        {
+          ask: "Instead of a depth cap you require at least <strong>50</strong> rows in every final box, on 1,000 training rows. At most how many boxes can the tree have now?",
+          hint: "Every box needs its own fifty rows, and no row is in two boxes.",
+          solution: [
+            "Each box holds at least 50 rows, and the boxes do not overlap.",
+            "So the most boxes you can fit is 1000 / 50 = 20.",
+            "That is a real limit, and unlike the depth cap it does not depend on guessing how deep the tree will want to go. It also lets the tree be deep in a dense region and shallow in a sparse one.",
+            "Pruning after the fact is the third brake: grow it fully, then cut back any split that did not pay for itself on held-back rows.",
+          ],
+          answer: "20 boxes",
+        },
+        {
+          ask: "What depth does a tree need before it can isolate each of <strong>256</strong> training rows in its own box?",
+          hint: "You are looking for the number of doublings that reaches 256.",
+          solution: [
+            "Doubling from 1: 2, 4, 8, 16, 32, 64, 128, 256. That is eight doublings.",
+            "So depth 8, and that is the best case, where every question splits its pile exactly in half.",
+            "A real tree splits unevenly, so it usually needs more depth than that to isolate everything, and reaches zero training error anyway.",
+            "The lesson is not the number. It is that a tree with no limit always gets to zero, so its training error can never be evidence of anything.",
+          ],
+          answer: "Depth 8",
+        },
+      ],
+    },
+    {
+      concept: "What a tree does and does not need",
+      worked: {
+        ask: "Two classes are separated by the diagonal <strong>feature 2 = feature 1</strong>, over the range 0 to 10 on both. A tree may only ask questions of the form <em>feature 1 &gt; t</em> or <em>feature 2 &gt; t</em>. What does it build?",
+        solution: [
+          "Every question cuts straight across one feature, so every region a tree carves out has sides parallel to the axes: it is a rectangle.",
+          "No rectangle, and no union of a few rectangles, is a diagonal. The best a tree can do is a staircase hugging the line.",
+          "With steps one unit wide across a range of ten, that is 10 steps, each of which is wrong in a corner of area up to half a unit.",
+          "Halving the step width doubles the question count and halves the error. The tree never learns the diagonal; it buys closer approximations to it, at one question each.",
+          "One straight line in a logistic regression would have had it exactly, with two coefficients.",
+        ],
+        answer: "A staircase: about ten steps for unit accuracy, where a line needed two numbers",
+      },
+      practice: [
+        {
+          ask: "Which of these matter for a tree, and which for logistic regression? (a) rescaling every column to mean 0 and spread 1, (b) replacing a column by its logarithm, (c) a column that is the sum of two others.",
+          hint: "A tree only ever asks whether a value is above a threshold. Ask which of the three changes the answer to that question.",
+          solution: [
+            "(a) Rescaling moves every value, but it moves the thresholds with it, so the same rows end up on the same sides. The tree is unchanged. Logistic regression cares a great deal: its coefficients are per unit, and the units just changed.",
+            "(b) A logarithm is increasing, so it preserves the order of the values, so again the same rows fall on the same side of a correspondingly transformed threshold. The tree is unchanged. For logistic regression it is a different model entirely, and often a much better one.",
+            "(c) A tree just picks whichever of the three columns splits best and ignores the others. Logistic regression cannot divide the credit between them, so the coefficients become unstable and unreadable even though the predictions are fine.",
+            "This is most of why trees are the default on a messy table: none of the usual preparation is required.",
+          ],
+          answer: "All three matter for logistic regression; none of them changes a tree",
+        },
+        {
+          ask: "Change <strong>2%</strong> of the training rows and a tree's top question flips to a different feature. What happens to the rest of the tree, and what is the standard fix?",
+          hint: "Ask what every question below the root was chosen to do.",
+          solution: [
+            "Every question below the root was chosen greedily, for the two piles that the root happened to produce.",
+            "Change the root and those piles are different, so every question beneath it is rechosen, and the whole structure below changes with it.",
+            "So a single tree is unstable: a small change in the data can give a completely different-looking model with almost the same accuracy.",
+            "The fix is to stop relying on any one of them. A random forest fits hundreds of trees to resampled data and averages them, and the instability cancels out. Boosting attacks a different weakness, fitting each new tree to what the ones so far got wrong.",
+          ],
+          answer: "The entire subtree is rebuilt; average hundreds of trees instead",
+        },
+        {
+          ask: "One product needs a decision you can defend to a regulator. Another is scored only on validation AUC. Which model for each, and what does the second choice cost?",
+          hint: "The lesson's own numbers put one tree at 0.812 and a boosted ensemble at 0.889.",
+          solution: [
+            "The regulator product gets a single shallow tree. A path from the top to a final box is a handful of readable conditions, and you can print it on one page.",
+            "The AUC product gets the boosted ensemble: 0.889 against 0.812 for the single tree is 0.889 - 0.812 = 0.077 of AUC, which is a great deal in this business.",
+            "The cost is the explanation. Three hundred trees have no readable path, so explaining a single decision now needs separate machinery and separate work.",
+            "Choose which you are buying before training, because retrofitting an explanation onto an ensemble is more expensive than training the shallow tree was.",
+          ],
+          answer:
+            "Shallow tree for the regulator; boosted ensemble for AUC, at the price of explainability",
+        },
+      ],
+    },
+  ],
 };
 
 export const clustering: Lesson = {
@@ -1920,6 +3668,196 @@ export const clustering: Lesson = {
         xLabel: "requests / s",
         yLabel: "CPU seconds",
       },
+    },
+  ],
+  practice: [
+    {
+      concept: "One round of k-means by hand",
+      worked: {
+        ask: "Six hosts, each as (requests per second, CPU seconds): <strong>A (1, 2), B (2, 4), C (3, 3), D (7, 8), E (8, 6), F (9, 7)</strong>. The two starting centres are placed on <strong>A</strong> and <strong>F</strong>. Do one full round: assign, then move.",
+        figure: {
+          kind: "graph",
+          f: scatter(KMEANS),
+          points: [
+            { x: 1, label: "A" },
+            { x: 2, label: "B" },
+            { x: 3, label: "C" },
+            { x: 7, label: "D" },
+            { x: 8, label: "E" },
+            { x: 9, label: "F" },
+          ],
+          domain: [0, 10],
+          yRange: [0, 10],
+          xLabel: "requests / s",
+          yLabel: "CPU seconds",
+        },
+        solution: [
+          "Compare distances by their squares, so there is never a square root to take: add the squared gap in each column.",
+          "A to centre 1 at (1, 2): 0. A to centre 2 at (9, 7): 8 x 8 + 5 x 5 = 64 + 25 = 89. A joins centre 1.",
+          "B (2, 4) to centre 1: 1 x 1 + 2 x 2 = 1 + 4 = 5. To centre 2: 7 x 7 + 3 x 3 = 49 + 9 = 58. B joins centre 1.",
+          "C (3, 3) to centre 1: 2 x 2 + 1 x 1 = 4 + 1 = 5. To centre 2: 6 x 6 + 4 x 4 = 36 + 16 = 52. C joins centre 1.",
+          "D (7, 8) to centre 1: 6 x 6 + 6 x 6 = 36 + 36 = 72. To centre 2: 2 x 2 + 1 x 1 = 4 + 1 = 5. D joins centre 2.",
+          "E (8, 6) to centre 1: 7 x 7 + 4 x 4 = 49 + 16 = 65. To centre 2: 1 x 1 + 1 x 1 = 1 + 1 = 2. E joins centre 2.",
+          "F to centre 2: 0. F joins centre 2. So the piles are {A, B, C} and {D, E, F}.",
+          "Now move each centre to the middle of its own pile, one column at a time.",
+          "Centre 1 across: (1 + 2 + 3) / 3 = 6 / 3 = 2. Up: (2 + 4 + 3) / 3 = 9 / 3 = 3. It lands on (2, 3).",
+          "Centre 2 across: (7 + 8 + 9) / 3 = 24 / 3 = 8. Up: (8 + 6 + 7) / 3 = 21 / 3 = 7. It lands on (8, 7).",
+        ],
+        answer: "Piles {A, B, C} and {D, E, F}; centres move to (2, 3) and (8, 7)",
+      },
+      practice: [
+        {
+          ask: "Run a second round from the new centres <strong>(2, 3)</strong> and <strong>(8, 7)</strong>. Has anything moved?",
+          hint: "You only have to find, for each host, which of the two squared distances is smaller. The exact values barely matter.",
+          solution: [
+            "A (1, 2): to (2, 3) it is 1 + 1 = 2; to (8, 7) it is 49 + 25 = 74. Centre 1.",
+            "B (2, 4): 0 + 1 = 1 against 36 + 9 = 45. Centre 1. C (3, 3): 1 + 0 = 1 against 25 + 16 = 41. Centre 1.",
+            "D (7, 8): 25 + 25 = 50 against 1 + 1 = 2. Centre 2. E (8, 6): 36 + 9 = 45 against 0 + 1 = 1. Centre 2. F (9, 7): 49 + 16 = 65 against 1 + 0 = 1. Centre 2.",
+            "The piles are the same as before, so the means are the same as before, so neither centre moves.",
+            "Nothing moved, which is the stopping rule. The loop has converged after one real round, which is what happens when the clumps are obvious and the starting centres were not unlucky.",
+          ],
+          answer: "No: same piles, same centres. It has converged",
+        },
+        {
+          ask: "A seventh host arrives at <strong>(5, 5)</strong>. Which centre does it join, given centres at (2, 3) and (8, 7)?",
+          hint: "Compute both squared distances in full before deciding, and look at them side by side.",
+          solution: [
+            "To (2, 3): across 5 - 2 = 3 and up 5 - 3 = 2, so 3 x 3 + 2 x 2 = 9 + 4 = 13.",
+            "To (8, 7): across 8 - 5 = 3 and up 7 - 5 = 2, so 3 x 3 + 2 x 2 = 9 + 4 = 13.",
+            "They tie exactly. This host sits on the boundary, which is the line halfway between the two centres and square to the line joining them.",
+            "k-means breaks the tie arbitrarily, usually by taking the lower-numbered centre, and the pile it joins then shifts that centre a little and the tie disappears.",
+            "The real lesson is that a hard assignment was made for a row that genuinely belonged to neither. A Gaussian mixture would have reported it as half and half instead.",
+          ],
+          answer: "A tie at 13 each: it sits exactly on the boundary",
+        },
+        {
+          ask: "Two runs on the same hosts, from different random starts, end with total within-cluster distances of <strong>180</strong> and <strong>214</strong>. Which do you keep, and what would five runs reporting 180, 214, 180, 243, 180 tell you?",
+          hint: "There is one number the procedure is trying to make small. Use it, then read the pattern in the five.",
+          solution: [
+            "Keep the run that ended at 180. The total distance to centres is the quantity k-means is minimising, so a lower final value is a better arrangement of the same data.",
+            "The loop always stops, but it stops at an arrangement no single round can improve, and which one that is depends entirely on where the markers happened to land. That is why different seeds give different answers from identical data.",
+            "Across the five, 180 came up three times out of five and nothing beat it. Three independent starts agreeing is itself the evidence that 180 is the arrangement the data supports.",
+            "This is why ten restarts is the standard default: it costs ten cheap runs and removes the luck.",
+          ],
+          answer: "Keep 180; three starts agreeing on it is the evidence",
+        },
+      ],
+    },
+    {
+      concept: "Choosing k",
+      worked: {
+        ask: "Total within-cluster distance by k: <strong>1,000, 420, 180, 150, 132, 120</strong> for k = 1 to 6. Why can this column not be minimised to find k, and where is the bend?",
+        solution: [
+          "The column falls at every k, and it has to. Adding a pile can only ever let rows sit nearer a centre, and at k equal to the number of rows every row is its own centre and the total is 0.",
+          "So minimising it always answers: as many piles as there are rows. That is not an answer.",
+          "Instead read what each extra pile bought. From 1 to 2: 1000 - 420 = 580. From 2 to 3: 420 - 180 = 240.",
+          "From 3 to 4: 180 - 150 = 30. From 4 to 5: 150 - 132 = 18. From 5 to 6: 132 - 120 = 12.",
+          "The drops run 580, 240, 30, 18, 12. The third pile bought 240 and the fourth bought 30, eight times less. That sudden collapse is the bend.",
+          "So k = 3, which is what the eye saw in the scatter before any of this was computed.",
+        ],
+        answer: "k = 3: the drops collapse from 240 to 30 after it",
+      },
+      practice: [
+        {
+          ask: "A different dataset gives <strong>800, 300, 120, 100, 90, 84</strong> for k = 1 to 6. Where is the bend?",
+          hint: "Build the list of drops first. The bend is a statement about the drops, not about the totals.",
+          solution: [
+            "Drops: 800 - 300 = 500, then 300 - 120 = 180, then 120 - 100 = 20, then 100 - 90 = 10, then 90 - 84 = 6.",
+            "So the drops are 500, 180, 20, 10, 6.",
+            "The collapse is between the second and third drop: 180 down to 20.",
+            "The third pile is the last one that bought anything, so k = 3 again.",
+          ],
+          answer: "k = 3",
+        },
+        {
+          ask: "Someone proposes picking k by whichever value gives the lowest total distance, run over k from 1 to 500 on a dataset of 500 rows. What will they get?",
+          hint: "Think about what happens at the very last value of k they try.",
+          solution: [
+            "At k = 500 every row has a centre of its own, sitting exactly on top of it.",
+            "So every distance is 0 and the total is 0, which is the lowest value the quantity can take.",
+            "They will get k = 500, which is the dataset itself with the rows renamed.",
+            "The quantity being minimised has no opinion about k, so k has to come from somewhere else: the bend in the curve, a measure that penalises extra piles, or a reason outside the data for wanting a particular number.",
+          ],
+          answer: "k = 500, with a total distance of 0: the dataset back again",
+        },
+      ],
+    },
+    {
+      concept: "Scale decides the answer",
+      worked: {
+        ask: "Three hosts, as (cores, bytes of memory). <strong>P</strong> = (2, 4,000,000,000). <strong>Q</strong> = (8, 4,000,000,000). <strong>R</strong> = (2, 4,000,001,000). Which of Q and R does k-means call closer to P?",
+        solution: [
+          "Squared distance adds the squared gap in every column, so do both columns for each pair.",
+          "P to Q: the cores differ by 8 - 2 = 6 and the bytes not at all, so the distance is 6 x 6 = 36.",
+          "P to R: the cores are identical and the bytes differ by 1000, so the distance is 1000 x 1000 = 1000000.",
+          "36 is far less than 1,000,000, so k-means calls Q the closer host.",
+          "Read what that means. Q has four times P's CPU and R differs by a single kilobyte of memory, and the procedure says the four-times-CPU host is the similar one.",
+          "Nothing is wrong with the arithmetic. The memory column simply has larger numbers in it, so it decides the result on its own, and the clustering you get is a clustering by memory with the cores along for the ride.",
+        ],
+        answer: "Q, at 36 against 1,000,000: the byte column decides everything",
+      },
+      practice: [
+        {
+          ask: "Rescale both columns so that each runs from 0 to 1 across the values observed: cores from 2 to 8, memory across that 1,000-byte range. Now where do P, Q and R sit, and which is closer to P?",
+          hint: "Rescaling puts the smallest observed value at 0 and the largest at 1 in each column separately.",
+          solution: [
+            "Cores run 2 to 8, so P and R sit at 0 and Q sits at 1.",
+            "Memory runs across 1,000 bytes, so P and Q sit at 0 and R sits at 1.",
+            "So P is at (0, 0), Q at (1, 0) and R at (0, 1).",
+            "P to Q: 1 x 1 + 0 = 1. P to R: 0 + 1 x 1 = 1. They are now exactly equally far.",
+            "The ranking flipped from a factor of nearly thirty thousand to a tie, and not one measurement changed. The first answer was a statement about bytes and cores as units, not about hosts.",
+          ],
+          answer: "P (0, 0), Q (1, 0), R (0, 1): both at distance 1, exactly tied",
+        },
+        {
+          ask: "Your table has memory in bytes, CPU in cores, and request rate in requests per second. Which column decides the clustering before any rescaling, and what is the standard fix?",
+          hint: "You do not need the data. You need to know which column has the largest numbers in it.",
+          solution: [
+            "Bytes, by an enormous margin. A gigabyte is about 1,000,000,000 while cores run to tens and request rates to thousands.",
+            "Squaring widens the gap further, so the byte column carries essentially the whole of every distance and the other two contribute nothing measurable.",
+            "The fix is to rescale every column before the first round, most often to zero mean and a spread of one, so that a step of CPU counts for as much as a step of memory.",
+            "This is the single most common reason a clustering result looks arbitrary, and it is also why the same transform has to be fitted on the training rows alone and stored.",
+          ],
+          answer: "Memory in bytes; rescale every column to a common spread first",
+        },
+      ],
+    },
+    {
+      concept: "What k-means assumes on your behalf",
+      worked: {
+        ask: "Nearest-centre assignment puts its boundary halfway between two centres and square to the line joining them. What shape does that force every pile to be?",
+        solution: [
+          "A row joins centre 1 exactly when it is nearer centre 1 than centre 2, and that condition carves the plane with one straight line.",
+          "With more centres you get one straight line per pair, so every pile is the region cut out by several straight lines.",
+          "A region bounded by straight cuts is convex: take two of its rows and the whole segment between them is in the pile too. In two columns it is roughly round, with no dents.",
+          "So k-means holds an opinion about shape before it sees the data, and the opinion is not negotiable by any number of rounds or restarts.",
+        ],
+        answer: "Convex: roughly round, with no dents",
+      },
+      practice: [
+        {
+          ask: "Your data is two interleaved crescents, one curling inside the other. You run k-means with k = 2. What comes back?",
+          hint: "A crescent is not convex. Ask what the algorithm is capable of returning at all.",
+          solution: [
+            "A crescent has a dent in it, so it is not convex, so no setting of two centres can produce it.",
+            "What comes back is the plane cut by one straight line, with each crescent chopped in half and the halves mixed between the two piles.",
+            "Every round will converge, the total distance will look respectable, and the answer will be confidently wrong. Nothing in the output says so.",
+            "DBSCAN grows piles outward from crowded regions and finds shapes like these, at the price of needing a radius instead of a k, which is not obviously easier to choose.",
+          ],
+          answer: "Two halves cut by a straight line, with both crescents split between them",
+        },
+        {
+          ask: "You run k-means with k = 4 on a table that is pure noise. What does it return, and how would you find out?",
+          hint: "Ask what the procedure does when there is no structure, and then ask what you could do after the run that the run itself cannot.",
+          solution: [
+            "It returns four piles, with centres, with sizes, and with a total within-cluster distance, reported exactly as confidently as it reports real structure.",
+            "It has no way to tell the difference: assign and move will always converge to something, because the procedure was never asked whether groups exist.",
+            "So the check happens after the run. Look at what landed in each pile and try to name it. If the names are the real thing, they will be ordinary: idle, batch, serving.",
+            "Then check the names still hold on next month's data. A pile you cannot name, or one whose membership reshuffles completely next month, was noise.",
+          ],
+          answer: "Four confident piles; you find out by naming them and rechecking next month",
+        },
+      ],
     },
   ],
 };
@@ -2114,6 +4052,152 @@ export const pca: Lesson = {
           { from: "fit", to: "ap" },
         ],
       },
+    },
+  ],
+  practice: [
+    {
+      concept: "Variance explained",
+      worked: {
+        ask: "Six host metrics give components carrying <strong>61, 23, 9, 4, 2 and 1</strong> percent of the variance. How many components do you need to reach 90%?",
+        solution: [
+          "The shares are already sorted largest first, which is how PCA returns them, so just run a total down the list.",
+          "One component: 61.",
+          "Two: 61 + 23 = 84. Still short of 90.",
+          "Three: 84 + 9 = 93. That clears it.",
+          "So three of the six columns carry 93% of the variation, and the other three carry 7% between them.",
+          "Check the whole list closes: 61 + 23 + 9 + 4 + 2 + 1 = 100.",
+        ],
+        answer: "Three components, reaching 93%",
+      },
+      practice: [
+        {
+          ask: "Same six components. How many do you need to reach <strong>95%</strong>?",
+          hint: "You already have the running total at three. Carry on from there.",
+          solution: [
+            "Three components reach 93, which is short of 95.",
+            "Four: 93 + 4 = 97. That clears it.",
+            "So the fourth component costs a whole extra column of storage to buy 97 - 93 = 4 points of variance.",
+            "Whether that is worth it is not a question PCA can answer. Train the downstream model both ways and look at the metric.",
+          ],
+          answer: "Four components, reaching 97%",
+        },
+        {
+          ask: "A four-column table gives eigenvalues <strong>12, 6, 1, 1</strong>. What share does the first direction carry, and the first two together?",
+          hint: "These are eigenvalues, not percentages. Divide each by the total before comparing anything.",
+          solution: [
+            "Total: 12 + 6 + 1 + 1 = 20.",
+            "First: 12 / 20 = 0.6, which is 60%.",
+            "First two: (12 + 6) / 20 = 18 / 20 = 0.9, which is 90%.",
+            "So two of the four columns carry nine tenths of the variation, and the other two carry 1 / 20 = 0.05 each.",
+          ],
+          answer: "60% for the first, 90% for the first two",
+        },
+        {
+          ask: "A ten-column table comes back with all ten eigenvalues equal. What share does each carry, and what can PCA buy you here?",
+          hint: "Equal eigenvalues means no direction is special. Ask what the ranking is then ranking.",
+          solution: [
+            "Ten equal shares of the total, so each is 1 / 10 = 0.1, which is 10%.",
+            "Keep the first five and you keep 5 x 0.1 = 0.5, which is exactly half the variance. Keeping any five would have done the same.",
+            "PCA works by there being a few directions that carry much more than the rest. Here there are none, so the ranking is arbitrary and every cut is an even trade of columns for variance.",
+            "Nothing to compress. The honest answer is to keep all ten, or to go and find a reason outside the variance for dropping some.",
+          ],
+          answer: "10% each, and nothing to compress",
+        },
+      ],
+    },
+    {
+      concept: "Covariance by hand",
+      worked: {
+        ask: "Two centred columns, measured on the same five hosts. <strong>x = -2, -1, 0, 1, 2</strong> and <strong>y = -4, -2, 0, 2, 4</strong>. Find both variances, the covariance, and the correlation.",
+        solution: [
+          "Both columns already average zero, which is what centred means, so there is nothing to subtract before squaring.",
+          "Variance of x: square each and average. 4 + 1 + 0 + 1 + 4 = 10, and 10 / 5 = 2.",
+          "Variance of y: 16 + 4 + 0 + 4 + 16 = 40, and 40 / 5 = 8.",
+          "Covariance: multiply the pairs and average. The products are 8, 2, 0, 2 and 8.",
+          "Sum: 8 + 2 + 0 + 2 + 8 = 20, and 20 / 5 = 4.",
+          "Correlation divides the covariance by the square root of the two variances multiplied: 2 x 8 = 16, and the square root of 16 is 4.",
+          "So the correlation is 4 / 4 = 1. Perfect, which it had to be: every y is exactly twice its x, so the second column is computable from the first and carries no new information at all.",
+        ],
+        answer: "Variances 2 and 8, covariance 4, correlation 1",
+      },
+      practice: [
+        {
+          ask: "Same <strong>x = -2, -1, 0, 1, 2</strong>, but now <strong>y = 2, 1, 0, -1, -2</strong>. Find the variance of y, the covariance and the correlation.",
+          hint: "The squares are the same as before. The products are not.",
+          solution: [
+            "Variance of y: 4 + 1 + 0 + 1 + 4 = 10, and 10 / 5 = 2.",
+            "Products of the pairs: -4, -1, 0, -1, -4.",
+            "Sum: -4 - 1 + 0 - 1 - 4 = -10, and -10 / 5 = -2. That is the covariance.",
+            "Correlation: 2 x 2 = 4, whose square root is 2, so the correlation is -2 / 2 = -1.",
+            "Perfectly correlated again, just in the opposite direction. PCA treats this exactly like the first case: one direction carries everything, and the sign makes no difference to how much can be compressed away.",
+          ],
+          answer: "Variance 2, covariance -2, correlation -1",
+        },
+        {
+          ask: "Same <strong>x</strong>, and now <strong>y = -1, 2, 0, -2, 1</strong>. Find the covariance, and say what PCA would find here.",
+          hint: "Work the five products out one at a time and keep the signs. The answer is tidier than it looks.",
+          solution: [
+            "Products, in order: (-2) x (-1) = 2, (-1) x 2 = -2, 0 x 0 = 0, 1 x (-2) = -2, 2 x 1 = 2.",
+            "Sum: 2 - 2 + 0 - 2 + 2 = 0, so the covariance is 0 / 5 = 0.",
+            "Variance of y: 1 + 4 + 0 + 4 + 1 = 10, and 10 / 5 = 2, the same as x.",
+            "Zero covariance means the two columns vary independently, so there is nothing to rotate onto: the original axes already are the principal directions.",
+            "And here the two variances are equal as well, so neither direction even ranks above the other. PCA would return the columns essentially as they came, and dropping either would cost a straight half of the variance.",
+          ],
+          answer: "Covariance 0: the original columns are already the principal directions",
+        },
+      ],
+    },
+    {
+      concept: "Projecting, and what it costs",
+      worked: {
+        ask: "A million embeddings of <strong>768</strong> dimensions in 4-byte floats. How much memory, and what does cutting to <strong>64</strong> dimensions buy?",
+        solution: [
+          "Memory is rows times columns times bytes per number: 1000000 x 768 x 4 = 3072000000 bytes.",
+          "A megabyte here is a million bytes, so that is 3072 MB, a little over 3 GB. It does not fit comfortably on a machine you already have.",
+          "At 64 dimensions: 1000000 x 64 x 4 = 256000000 bytes, which is 256 MB. It does.",
+          "The reduction factor: 768 / 64 = 12.",
+          "Every distance computation gets twelve times cheaper at the same moment, because a distance reads every surviving column once, and the survivors come out uncorrelated, which several downstream models prefer.",
+        ],
+        answer: "3,072 MB down to 256 MB, a factor of 12",
+      },
+      practice: [
+        {
+          ask: "Cut the same million embeddings to <strong>128</strong> dimensions instead. How much memory, and what reduction factor?",
+          hint: "Same two calculations as the worked example, with one number changed.",
+          solution: [
+            "Memory: 1000000 x 128 x 4 = 512000000 bytes, which is 512 MB.",
+            "Reduction: 768 / 128 = 6.",
+            "Half the saving of the 64-dimension cut, and it will keep more of the variance. Which to take is decided by training the downstream model on both and comparing the metric, not by the memory number.",
+          ],
+          answer: "512 MB, a factor of 6",
+        },
+        {
+          ask: "You keep one component, along the unit direction <strong>[0.6, 0.8]</strong>. How much of the row <strong>[3, 4]</strong> survives, and how much of <strong>[4, -3]</strong>?",
+          hint: "How far a row sits along a unit direction is the sum of the pairwise products. Then compare that against how long the row was.",
+          solution: [
+            "First check the direction is a unit one: 0.6 x 0.6 + 0.8 x 0.8 = 0.36 + 0.64 = 1. Its length is the square root of 1, which is 1.",
+            "Row [3, 4] along it: 3 x 0.6 + 4 x 0.8 = 1.8 + 3.2 = 5.",
+            "The row's own length: 3 x 3 + 4 x 4 = 9 + 16 = 25, whose square root is 5.",
+            "The two are equal, so this row lies exactly along the kept direction and nothing is lost. It rebuilds as 5 x 0.6 = 3 and 5 x 0.8 = 4, which is where it started.",
+            "Row [4, -3] along it: 4 x 0.6 + (-3) x 0.8 = 2.4 - 2.4 = 0.",
+            "Zero. This row is entirely perpendicular to the kept direction, so keeping one component reconstructs it as [0, 0] and every bit of it is gone. Same projection, same two columns, and two rows treated completely differently.",
+          ],
+          answer:
+            "[3, 4] survives intact at 5 along the direction; [4, -3] projects to 0 and is lost",
+        },
+        {
+          ask: "The thing separating your two classes lives entirely in the direction carrying <strong>2%</strong> of the variance. You cut to one component. What happens, and what warning do you get?",
+          hint: "PCA ranks directions by one quantity. Ask whether that quantity is the one your task cares about.",
+          solution: [
+            "PCA keeps the directions with the most variance, so a direction holding 2% is one of the first things it throws away.",
+            "The surviving component is the one with 98% of the variance, and the two classes sit on top of each other along it. The classifier downstream now has nothing to separate them with.",
+            "The warning you get is none. The reduction reports 98% of variance retained, which is true, and the accuracy drop arrives later with nothing attached to explain it.",
+            "Variance is not usefulness. Train the downstream model on the full features and on the reduced ones: if the metric holds, the reduction was free, and if it drops, the variance ranking disagreed with your task.",
+          ],
+          answer:
+            "The signal is discarded first, and nothing warns you: 98% of variance was retained",
+        },
+      ],
     },
   ],
 };
