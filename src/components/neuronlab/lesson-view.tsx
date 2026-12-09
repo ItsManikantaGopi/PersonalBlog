@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { SceneView } from "@/components/neuronlab/scene";
-import type { Lesson } from "@/data/neuronlab/types";
+import type { Lesson, Step } from "@/data/neuronlab/types";
 
 export function LessonView({
   lesson,
@@ -98,58 +98,42 @@ export function LessonView({
 
       <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-14">
         <div className="lg:sticky lg:top-24 lg:self-start">
-          {/* Keyed on the step so React remounts it and the entrance animation
-              runs again. Without the key the class is already applied and the
-              browser has nothing to restart. */}
-          <div key={step} className={slide}>
-            <span className="rule-label">{current.kind}</span>
-            <h2 className="mt-2 text-2xl font-normal tracking-tight">{current.label}</h2>
-
-            <div className="mt-5 space-y-4 text-lg leading-relaxed text-muted-foreground">
-              {current.body.map((p, i) => (
-                <p key={i} dangerouslySetInnerHTML={{ __html: p }} />
-              ))}
+          {/* Every step is laid into the same grid cell, so the column is
+              always as tall as the tallest step in the lesson and the Back/Next
+              row below never moves as you click through. Steps vary a lot —
+              8rem to 38rem across the course — and a fixed floor would still
+              have let the tallest 8% shove the buttons down. Only the current
+              step is visible; the rest are inert height. */}
+          <div className="grid">
+            {lesson.steps.map((s, i) => (
+              <div
+                key={`ghost-${i}`}
+                className="invisible col-start-1 row-start-1"
+                aria-hidden="true"
+              >
+                <StepBody step={s} />
+              </div>
+            ))}
+            {/* Keyed on the step so React remounts it and the entrance
+                animation runs again. Without the key the class is already
+                applied and the browser has nothing to restart. */}
+            <div key={step} className={`col-start-1 row-start-1 ${slide}`}>
+              <StepBody step={current} rise={rise} />
             </div>
           </div>
-
-          {current.facts && (
-            <dl
-              key={`f${step}`}
-              className={`${rise} panel-raised mt-6 divide-y divide-border`}
-              style={{ animationDelay: "90ms" }}
-            >
-              {current.facts.rows.map(([k, v]) => (
-                <div key={k} className="flex items-baseline justify-between gap-6 px-4 py-2.5">
-                  <dt className="text-sm text-muted-foreground">{k}</dt>
-                  <dd className="font-mono text-sm">{v}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
-
-          {current.note && (
-            <aside
-              key={`n${step}`}
-              className={`${rise} mt-6 border-l-2 border-border pl-4`}
-              style={{ animationDelay: current.facts ? "150ms" : "90ms" }}
-            >
-              <p className="rule-label">{current.note.title}</p>
-              <p className="mt-1.5 text-muted-foreground">{current.note.text}</p>
-            </aside>
-          )}
 
           <div className="mt-8 flex select-none items-center gap-3">
             <button
               onClick={() => go(-1)}
               disabled={step === 0}
-              className="nav-3d border border-border px-4 py-2 font-mono text-sm disabled:opacity-35 enabled:hover:-translate-y-px enabled:hover:bg-foreground enabled:hover:text-background enabled:active:translate-y-0"
+              className="nav-3d border border-border px-4 py-2 font-mono text-sm disabled:opacity-35 enabled:hover:bg-foreground enabled:hover:text-background"
             >
               ← Back
             </button>
             <button
               onClick={() => go(1)}
               disabled={step === total - 1}
-              className="nav-3d border border-foreground bg-foreground px-4 py-2 font-mono text-sm text-background disabled:opacity-35 enabled:hover:-translate-y-px enabled:hover:bg-background enabled:hover:text-foreground enabled:active:translate-y-0"
+              className="nav-3d border border-foreground bg-foreground px-4 py-2 font-mono text-sm text-background disabled:opacity-35 enabled:hover:bg-background enabled:hover:text-foreground"
             >
               Next →
             </button>
@@ -216,5 +200,51 @@ export function LessonView({
         </nav>
       </footer>
     </article>
+  );
+}
+
+/**
+ * One step's prose, facts and note.
+ *
+ * Rendered twice: once per step as invisible height so the column never
+ * changes size, and once for real. Both go through here so the reserved height
+ * is always exactly the height of the thing it is reserving for.
+ */
+function StepBody({ step, rise = "" }: { step: Step; rise?: string }) {
+  return (
+    <>
+      <span className="rule-label">{step.kind}</span>
+      <h2 className="mt-2 text-2xl font-normal tracking-tight">{step.label}</h2>
+
+      <div className="mt-5 space-y-4 text-lg leading-relaxed text-muted-foreground">
+        {step.body.map((p, i) => (
+          <p key={i} dangerouslySetInnerHTML={{ __html: p }} />
+        ))}
+      </div>
+
+      {step.facts && (
+        <dl
+          className={`${rise} panel-raised mt-6 divide-y divide-border`}
+          style={{ animationDelay: "90ms" }}
+        >
+          {step.facts.rows.map(([k, v]) => (
+            <div key={k} className="flex items-baseline justify-between gap-6 px-4 py-2.5">
+              <dt className="text-sm text-muted-foreground">{k}</dt>
+              <dd className="font-mono text-sm">{v}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+
+      {step.note && (
+        <aside
+          className={`${rise} mt-6 border-l-2 border-border pl-4`}
+          style={{ animationDelay: step.facts ? "150ms" : "90ms" }}
+        >
+          <p className="rule-label">{step.note.title}</p>
+          <p className="mt-1.5 text-muted-foreground">{step.note.text}</p>
+        </aside>
+      )}
+    </>
   );
 }
