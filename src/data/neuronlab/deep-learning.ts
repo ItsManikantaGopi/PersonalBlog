@@ -158,6 +158,249 @@ export const theNeuron: Lesson = {
       },
     },
   ],
+  practice: [
+    {
+      concept: "The weighted sum",
+      worked: {
+        ask: "Inputs <strong>[2, -1, 3]</strong> arrive on edges with weights <strong>[0.5, 2, -1]</strong>. What total reaches the neuron, before any bias?",
+        figure: {
+          kind: "network",
+          layers: [3, 1],
+          layerLabels: ["inputs", "neuron"],
+          focus: [1, 0],
+          weights: [[[0.5, 2, -1]]],
+        },
+        solution: [
+          "Each edge multiplies its own input, so take them one pair at a time.",
+          "0.5 x 2 = 1.",
+          "2 x (-1) = -2.",
+          "(-1) x 3 = -3.",
+          "Add the three products: 1 - 2 - 3 = -4.",
+        ],
+        answer: "-4",
+      },
+      practice: [
+        {
+          ask: "Inputs <strong>[1, 4]</strong>, weights <strong>[2, -0.5]</strong>. What is the total?",
+          hint: "Two products, then one addition. Watch the sign on the second weight.",
+          solution: ["2 x 1 = 2.", "(-0.5) x 4 = -2.", "2 - 2 = 0."],
+          answer: "0",
+        },
+        {
+          ask: "Inputs <strong>[-2, 0, 5]</strong>, weights <strong>[1, 3, 0.5]</strong>. What is the total?",
+          hint: "One of the inputs is zero, so one of the products takes no work at all.",
+          solution: [
+            "1 x (-2) = -2.",
+            "3 x 0 = 0. A zero input contributes nothing whatever its weight.",
+            "0.5 x 5 = 2.5.",
+            "-2 + 0 + 2.5 = 0.5.",
+          ],
+          answer: "0.5",
+        },
+        {
+          ask: "A neuron has weights <strong>[0.5, -1]</strong> and the total comes out as <strong>1</strong>. The first input was <strong>4</strong>. What was the second?",
+          hint: "Work out what the first edge contributed, then ask what is left for the second.",
+          solution: [
+            "The first edge contributed 0.5 x 4 = 2.",
+            "The two products must add to 1, so the second product is 1 - 2 = -1.",
+            "That product is -1 times the input, so the input is 1.",
+          ],
+          answer: "1",
+        },
+        {
+          ask: "True or false: an edge with weight <strong>10</strong> always matters more than an edge with weight <strong>0.1</strong>.",
+          hint: "A weight never acts alone. What is it multiplied by?",
+          solution: [
+            "The edge contributes weight times input, not weight on its own.",
+            "An input of 0 on the heavy edge contributes 0, while an input of 100 on the light edge contributes 10.",
+            "So the weight says how much an input counts, not how much it contributes.",
+          ],
+          answer: "False",
+        },
+      ],
+    },
+    {
+      concept: "Adding the bias",
+      worked: {
+        ask: "Inputs <strong>[1, 2]</strong>, weights <strong>[1.5, -0.5]</strong>, bias <strong>0.5</strong>. What is the pre-activation?",
+        solution: [
+          "Do the weighted sum first, because the bias is added once at the end and no input touches it.",
+          "1.5 x 1 = 1.5 and (-0.5) x 2 = -1, so the sum is 0.5.",
+          "Add the bias: 0.5 + 0.5 = 1.0.",
+        ],
+        answer: "1.0",
+      },
+      practice: [
+        {
+          ask: "Inputs <strong>[3, -1]</strong>, weights <strong>[0.5, 2]</strong>, bias <strong>1</strong>. What is the pre-activation?",
+          hint: "Sum first, bias last.",
+          solution: ["0.5 x 3 = 1.5 and 2 x (-1) = -2, so the sum is -0.5.", "-0.5 + 1 = 0.5."],
+          answer: "0.5",
+        },
+        {
+          ask: "The weighted sum for an input is <strong>-2.4</strong>. What bias puts the pre-activation exactly at zero?",
+          hint: "You need a number that cancels -2.4.",
+          solution: [
+            "The pre-activation is sum + bias, so you want -2.4 + b = 0.",
+            "b = 2.4. This is the input sitting exactly on the neuron's cut.",
+          ],
+          answer: "b = 2.4",
+        },
+        {
+          ask: "The weighted sum is <strong>-3.2</strong>. What is the smallest <em>whole number</em> bias that makes the pre-activation positive?",
+          hint: "Find the bias that reaches zero first, then step up to the next whole number.",
+          solution: [
+            "The pre-activation is -3.2 + b, and you want it above zero.",
+            "b must be greater than 3.2.",
+            "The smallest whole number above 3.2 is 4.",
+          ],
+          answer: "b = 4",
+        },
+        {
+          ask: "True or false: raising the bias makes a neuron easier to fire.",
+          hint: "The bias is added to every total, whatever the input was.",
+          solution: [
+            "The bias shifts every pre-activation by the same amount, for every input.",
+            "A larger bias means less has to come from the weighted sum before the total clears zero.",
+            "So the weights set which direction counts and the bias sets how much evidence is needed.",
+          ],
+          answer: "True",
+        },
+      ],
+    },
+    {
+      concept: "Through the bend",
+      worked: {
+        ask: "Inputs <strong>[1, 3]</strong>, weights <strong>[2, -1]</strong>, bias <strong>0.5</strong>, then ReLU. What does the neuron output?",
+        solution: [
+          "Weighted sum: 2 x 1 = 2 and (-1) x 3 = -3, so the sum is -1.",
+          "Add the bias: -1 + 0.5 = -0.5.",
+          "ReLU passes positives through and sends everything negative to zero.",
+          "-0.5 is negative, so the neuron says nothing.",
+        ],
+        answer: "0",
+      },
+      practice: [
+        {
+          ask: "Inputs <strong>[2, 2, -1]</strong>, weights <strong>[0.5, 0.5, 0.5]</strong>, bias <strong>-1</strong>, then ReLU.",
+          hint: "Get the pre-activation first. Only then ask what ReLU does to it.",
+          solution: [
+            "Sum: 1 + 1 - 0.5 = 1.5.",
+            "Add the bias: 1.5 - 1 = 0.5.",
+            "0.5 is positive, so ReLU passes it through unchanged.",
+          ],
+          answer: "0.5",
+        },
+        {
+          ask: "Inputs <strong>[3, 1]</strong>, weights <strong>[-1, 2]</strong>, bias <strong>0</strong>, then ReLU.",
+          hint: "A bias of zero still has to be added. It just adds nothing.",
+          solution: ["Sum: -3 + 2 = -1.", "Bias 0 leaves it at -1.", "ReLU of a negative is 0."],
+          answer: "0",
+        },
+        {
+          ask: "A ReLU neuron outputs <strong>0</strong>. What can you say about its pre-activation, and what can you not say?",
+          hint: "How many different inputs to ReLU give an output of zero?",
+          solution: [
+            "ReLU outputs zero for every pre-activation at or below zero.",
+            "So you know the pre-activation was not positive.",
+            "You cannot recover its value: -0.01 and -500 both come out as 0. The bend has thrown that away.",
+          ],
+          answer: "Pre-activation was 0 or negative; its exact value is unrecoverable",
+        },
+      ],
+    },
+    {
+      concept: "Counting a neuron's parameters",
+      worked: {
+        ask: "A neuron takes <strong>6</strong> inputs. How many numbers have to be learned for it? And for a row of <strong>4</strong> such neurons?",
+        solution: [
+          "One weight per incoming edge: 6.",
+          "One bias for the neuron itself: 1. That is 7 for one neuron.",
+          "Four neurons each have their own weights and their own bias, so nothing is shared.",
+          "4 x 6 = 24 weights, plus 4 biases.",
+        ],
+        answer: "7 for one neuron; 28 for four",
+      },
+      practice: [
+        {
+          ask: "Ten inputs feed <strong>3</strong> neurons. How many parameters?",
+          hint: "Weights are one per edge, and every neuron sees every input.",
+          solution: ["Weights: 3 x 10 = 30.", "Biases: one each, so 3.", "30 + 3 = 33."],
+          answer: "33",
+        },
+        {
+          ask: "A row of <strong>7</strong> neurons holds <strong>63</strong> parameters in total. How many inputs does it take?",
+          hint: "Write the count as an expression in the unknown input width, then solve.",
+          solution: [
+            "With n inputs the row holds 7n weights and 7 biases.",
+            "7n + 7 = 63, so 7n = 56.",
+            "n = 8.",
+          ],
+          answer: "8 inputs",
+        },
+        {
+          ask: "Which holds more parameters: <strong>100</strong> inputs into <strong>2</strong> neurons, or <strong>2</strong> inputs into <strong>100</strong> neurons?",
+          hint: "The weight counts match. The thing that breaks the tie is the biases.",
+          solution: [
+            "First: 2 x 100 = 200 weights, 2 biases, 202 in total.",
+            "Second: 100 x 2 = 200 weights, 100 biases, 300 in total.",
+            "The weight matrices are the same size either way. Only the output side gets a bias, so the wide output wins.",
+          ],
+          answer: "The second, 300 against 202",
+        },
+      ],
+    },
+    {
+      concept: "One straight cut",
+      worked: {
+        ask: "Set weights and a bias for a two-input neuron that fires only when <strong>both</strong> inputs are 1. Inputs are 0 or 1, and the neuron fires when the pre-activation is above zero.",
+        solution: [
+          "Try w = [1, 1] and b = -1.5, then check all four cases.",
+          "[0, 0]: 0 - 1.5 = -1.5, silent.",
+          "[1, 0]: 1 - 1.5 = -0.5, silent. [0, 1] is the same by symmetry.",
+          "[1, 1]: 2 - 1.5 = 0.5, fires.",
+          "The bias is the threshold: it demands more than one input's worth of evidence.",
+        ],
+        answer: "w = [1, 1], b = -1.5",
+      },
+      practice: [
+        {
+          ask: "Now set weights and a bias that fire when <strong>at least one</strong> input is 1.",
+          hint: "The weights can stay. Only the amount of evidence you demand has to change.",
+          solution: [
+            "Keep w = [1, 1] and raise the bias to -0.5.",
+            "[0, 0]: -0.5, silent.",
+            "[1, 0] and [0, 1]: 0.5, fires.",
+            "[1, 1]: 1.5, fires.",
+          ],
+          answer: "w = [1, 1], b = -0.5",
+        },
+        {
+          ask: "Set a weight and a bias for a one-input neuron that fires when the input is <strong>0</strong> and stays silent when it is <strong>1</strong>.",
+          hint: "You want the input to count against the neuron, so give it a negative weight.",
+          solution: [
+            "Try w = -1 and b = 0.5.",
+            "Input 0: 0 + 0.5 = 0.5, fires.",
+            "Input 1: -1 + 0.5 = -0.5, silent.",
+          ],
+          answer: "w = -1, b = 0.5",
+        },
+        {
+          ask: "Show that no two-input neuron fires on <strong>[1, 0]</strong> and <strong>[0, 1]</strong> while staying silent on <strong>[0, 0]</strong> and <strong>[1, 1]</strong>.",
+          hint: "Write the four conditions as inequalities in w1, w2 and b, then add two of them together.",
+          solution: [
+            "Silent on [0, 0] means b &le; 0.",
+            "Fires on [1, 0] and [0, 1] means w1 + b &gt; 0 and w2 + b &gt; 0.",
+            "Add those two: w1 + w2 + 2b &gt; 0.",
+            "Silent on [1, 1] means w1 + w2 + b &le; 0, so w1 + w2 &le; -b.",
+            "Substitute: w1 + w2 + 2b &le; -b + 2b = b &le; 0. That contradicts the line above.",
+            "No choice of weights works, because one neuron draws one straight cut and this pattern needs two.",
+          ],
+          answer: "Impossible: the four points cannot be split by one straight line",
+        },
+      ],
+    },
+  ],
 };
 
 export const layers: Lesson = {

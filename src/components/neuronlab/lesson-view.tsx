@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { Practice, practiceCount } from "@/components/neuronlab/practice";
 import { SceneView } from "@/components/neuronlab/scene";
 import { Scene3D } from "@/components/neuronlab/three/scene3d";
 import { useViewMode } from "@/components/neuronlab/view-mode";
@@ -22,6 +23,9 @@ export function LessonView({
   const total = lesson.steps.length;
   const current = lesson.steps[step]!;
   const { mode } = useViewMode();
+
+  const practice = lesson.practice?.length ? lesson.practice : undefined;
+  const [practiceOpen, setPracticeOpen] = useState(false);
 
   /**
    * Which way the last move went, so the new step can come in from the side it
@@ -104,9 +108,25 @@ export function LessonView({
             </Link>
             <h1 className="mt-2 text-3xl font-normal tracking-tight md:text-4xl">{lesson.title}</h1>
           </div>
-          <span className="fig-label">
-            Step {step + 1} / {total}
-          </span>
+          <div className="flex items-baseline gap-4">
+            {/* The figure column is sticky, so the practice section is below
+                the fold on every lesson and a reader has no reason to scroll
+                for something they do not know is there. */}
+            {practice && (
+              <button
+                onClick={() => {
+                  setPracticeOpen(true);
+                  document.getElementById("practice")?.scrollIntoView({ behavior: "smooth" });
+                }}
+                className="fig-label underline underline-offset-4 hover:text-foreground"
+              >
+                {practiceCount(practice)} problems
+              </button>
+            )}
+            <span className="fig-label">
+              Step {step + 1} / {total}
+            </span>
+          </div>
         </div>
         <p className="mt-3 max-w-2xl text-muted-foreground">{lesson.summary}</p>
       </header>
@@ -204,6 +224,8 @@ export function LessonView({
           </figcaption>
         </figure>
       </div>
+
+      {practice && <Practice sets={practice} open={practiceOpen} onToggle={setPracticeOpen} />}
 
       <footer className="page-head mt-16 border-b-0 border-t pt-6">
         {lesson.video && (

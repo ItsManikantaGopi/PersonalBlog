@@ -174,6 +174,248 @@ export const randomVariables: Lesson = {
       },
     },
   ],
+  practice: [
+    {
+      concept: "The weights have to add to 1",
+      worked: {
+        ask: "A random variable takes the values 1, 2, 3 and 4. The first three weights are <strong>0.1, 0.3, 0.2</strong> and the last is missing. What is it?",
+        solution: [
+          "The variable is certain to take one of its values, so the weights add to 1.",
+          "The three you have add to 0.1 + 0.3 + 0.2 = 0.6.",
+          "The last one takes up whatever is left: 1 - 0.6 = 0.4.",
+        ],
+        answer: "0.4",
+      },
+      practice: [
+        {
+          ask: "A variable takes four values with weights <strong>1/8, 1/4, 1/8</strong> and one missing. Find it.",
+          hint: "Put the three you have over a common denominator before you subtract.",
+          solution: ["1/8 + 1/4 + 1/8 = 4/8 = 1/2.", "The missing weight is 1 - 1/2 = 1/2."],
+          answer: "1/2",
+        },
+        {
+          ask: "Someone proposes the weights <strong>0.5, 0.3, 0.3</strong> for a three-valued variable. Is this a distribution?",
+          hint: "There are only two conditions to check. Start with the easier one.",
+          solution: [
+            "Every weight is at least zero, so that condition holds.",
+            "But 0.5 + 0.3 + 0.3 = 1.1, which is more than 1.",
+            "There is only 1 unit of probability to hand out, so this is not a distribution.",
+          ],
+          answer: "No: the weights add to 1.1",
+        },
+        {
+          ask: "Another proposal: <strong>0.6, 0.6, -0.2</strong>. These add to 1. Is it a distribution?",
+          hint: "Adding to 1 is only half the test.",
+          solution: [
+            "The sum is 0.6 + 0.6 - 0.2 = 1, so the second condition holds.",
+            "The third weight is negative, and there is no such thing as a negative chance of something.",
+            "Both conditions have to hold, so this fails.",
+          ],
+          answer: "No: a weight is negative",
+        },
+        {
+          ask: "A variable has only two values, and the first is twice as likely as the second. Find both weights.",
+          hint: "Call the smaller weight x and write the other in terms of it.",
+          solution: [
+            "Let the second weight be x. Then the first is 2x.",
+            "They are the only two values, so 2x + x = 1, giving x = 1/3.",
+            "The first is 2/3 and the second is 1/3.",
+          ],
+          answer: "2/3 and 1/3",
+        },
+      ],
+    },
+    {
+      concept: "Build the chart by counting equally likely cases",
+      worked: {
+        ask: "Flip three fair coins and count the heads. What is the chart?",
+        figure: {
+          kind: "bars",
+          bars: [
+            { label: "0 heads", value: 0.125 },
+            { label: "1 head", value: 0.375 },
+            { label: "2 heads", value: 0.375 },
+            { label: "3 heads", value: 0.125 },
+          ],
+          yMax: 0.5,
+          yLabel: "probability",
+        },
+        solution: [
+          "Each flip has two outcomes, so three flips give 2 x 2 x 2 = 8 equally likely sequences.",
+          "Sort them by head count: TTT is the only one with 0; HTT, THT, TTH give 1; HHT, HTH, THH give 2; HHH gives 3.",
+          "The counts are 1, 3, 3, 1, so divide each by 8.",
+          "Equally likely sequences, unequal counts. That is where the hump comes from.",
+        ],
+        answer: "1/8, 3/8, 3/8, 1/8",
+      },
+      practice: [
+        {
+          ask: "Throw two fair dice and add them. What is <strong>P(sum = 5)</strong>?",
+          hint: "There are 36 equally likely pairs. List the ones that work.",
+          solution: [
+            "Two dice give 6 x 6 = 36 equally likely pairs.",
+            "The pairs adding to 5 are (1,4), (2,3), (3,2) and (4,1): four of them.",
+            "So the chance is 4/36 = 1/9.",
+          ],
+          answer: "1/9",
+        },
+        {
+          ask: "Same two dice. Which sum is the most likely, and why?",
+          hint: "Count the pairs behind each sum rather than guessing from the range.",
+          solution: [
+            "A sum has as much weight as it has pairs behind it.",
+            "7 comes from (1,6), (2,5), (3,4), (4,3), (5,2) and (6,1): six pairs, more than any other sum.",
+            "So P(7) = 6/36 = 1/6, the tallest bar.",
+          ],
+          answer: "7, with probability 1/6",
+        },
+        {
+          ask: "Three fair coins again. What is <strong>P(at least two heads)</strong>?",
+          hint: "Reuse the counts from the worked example instead of listing the sequences again.",
+          solution: [
+            "At least two heads means 2 heads or 3 heads.",
+            "Those carry 3/8 and 1/8.",
+            "Add them: 3/8 + 1/8 = 4/8.",
+          ],
+          answer: "1/2",
+        },
+      ],
+    },
+    {
+      concept: "When the outcomes are not equally likely",
+      worked: {
+        ask: "A coin lands heads 6 times in 10. Flip it twice and count the heads. What is the chart?",
+        solution: [
+          "Write p = 0.6 for heads and 0.4 for tails. The flips do not affect each other, so sequence chances multiply.",
+          "Two tails: 0.4 x 0.4 = 0.16.",
+          "Two heads: 0.6 x 0.6 = 0.36.",
+          "One head happens two ways, HT and TH, so 2 x 0.6 x 0.4 = 0.48.",
+          "Check: 0.16 + 0.48 + 0.36 = 1.",
+        ],
+        answer: "0.16, 0.48, 0.36",
+      },
+      practice: [
+        {
+          ask: "A coin lands heads 2 times in 10. Flip it twice and count the heads.",
+          hint: "Same three lines as the worked example with p = 0.2. Do not forget the two ways to get one head.",
+          solution: [
+            "Two tails: 0.8 x 0.8 = 0.64.",
+            "Two heads: 0.2 x 0.2 = 0.04.",
+            "One head: 2 x 0.2 x 0.8 = 0.32.",
+            "Check: 0.64 + 0.32 + 0.04 = 1.",
+          ],
+          answer: "0.64, 0.32, 0.04",
+        },
+        {
+          ask: "A bent coin flipped twice gives two heads with probability <strong>1/9</strong>. What is its chance of heads, and what is its chance of no heads at all?",
+          hint: "Two heads means the heads chance multiplied by itself.",
+          solution: [
+            "Two heads has probability p x p, so p&sup2; = 1/9 and p = 1/3.",
+            "Then tails has chance 2/3.",
+            "No heads is two tails: (2/3) x (2/3) = 4/9.",
+          ],
+          answer: "p = 1/3, and P(no heads) = 4/9",
+        },
+        {
+          ask: "With p = 0.6, someone works out P(exactly one head in two flips) as 0.6 x 0.4 = 0.24. Where is the mistake?",
+          hint: "Write out the sequences that give exactly one head.",
+          solution: [
+            "0.24 is the chance of the sequence HT, heads then tails.",
+            "TH also gives exactly one head, and it carries 0.4 x 0.6 = 0.24 as well.",
+            "One head is two sequences, so the answer is 0.24 + 0.24 = 0.48.",
+            "The giveaway is the total: 0.16 + 0.24 + 0.36 is 0.76, not 1.",
+          ],
+          answer: "The second sequence was dropped. The answer is 0.48",
+        },
+      ],
+    },
+    {
+      concept: "Continuous values: area, not height",
+      worked: {
+        ask: "A page load is equally likely to take anything between <strong>100 and 200 ms</strong>. What is the chance it lands between 120 and 150 ms? What is the chance it is exactly 130 ms?",
+        solution: [
+          "The weight is spread evenly over a window 100 ms wide, so a stretch of the window carries weight in proportion to its width.",
+          "120 to 150 is 30 ms of that 100 ms window: 30/100 = 0.3.",
+          "Exactly 130 is a stretch of zero width, so it carries zero weight.",
+          "That is not a trick. Any single value has probability 0, and the loads still happen.",
+        ],
+        answer: "0.3, and 0",
+      },
+      practice: [
+        {
+          ask: "Same load, equally likely between 100 and 200 ms. What is <strong>P(above 180 ms)</strong>?",
+          hint: "How wide is the stretch you are asking about, out of 100?",
+          solution: ["180 to 200 is 20 ms wide.", "20/100 = 0.2."],
+          answer: "0.2",
+        },
+        {
+          ask: "A value is equally likely anywhere between 0 and 4, so the density is a flat line at height <strong>0.25</strong>. Someone reads that as 'the chance of landing on 2 is 0.25'. What has gone wrong?",
+          hint: "Ask what the 0.25 would have to be multiplied by to become a probability.",
+          solution: [
+            "The height is a density, not a probability. Probability is height times width.",
+            "The point 2 has zero width, so it carries 0.25 x 0 = 0.",
+            "0.25 is the weight per unit of width: the stretch from 2 to 3 carries 0.25 x 1 = 0.25.",
+            "Check the total: height 0.25 across a width of 4 gives area 1, as it must.",
+          ],
+          answer: "Height is density. Only an area is a probability",
+        },
+        {
+          ask: "A value is equally likely anywhere between 0 and <strong>L</strong>, and the chance of landing below 3 is 0.25. Find L.",
+          hint: "Write the probability as a ratio of widths and solve for L.",
+          solution: [
+            "The stretch below 3 is 3 wide and the whole window is L wide, so the chance is 3/L.",
+            "Set 3/L = 0.25, so L = 3/0.25 = 12.",
+          ],
+          answer: "L = 12",
+        },
+      ],
+    },
+    {
+      concept: "One sample is not the chart",
+      worked: {
+        ask: "You believe a coin is fair and you flip it 200 times, getting <strong>112 heads</strong>. How many did you expect, and does the gap show the coin is bent?",
+        solution: [
+          "A fair coin puts half the weight on heads, so the expected count is 200 x 0.5 = 100.",
+          "You saw 112, a gap of 12.",
+          "The chart describes the generator. Any run of 200 flips wanders around it, and landing exactly on 100 would be unusual in itself.",
+          "A gap this size is ordinary wobble, so it is not evidence of anything.",
+        ],
+        answer: "Expected 100. A gap of 12 is ordinary sampling wobble",
+      },
+      practice: [
+        {
+          ask: "You throw a fair die 300 times. How many of each face do you expect, and what would you conclude if face 6 came up 61 times?",
+          hint: "The expected count is the weight times the number of throws.",
+          solution: [
+            "Each face carries 1/6, so the expected count is 300/6 = 50.",
+            "61 is 11 above that.",
+            "Counts from a fair die scatter around 50 by several either way, so one face at 61 is nothing on its own.",
+          ],
+          answer: "50 each. 61 is within ordinary wobble",
+        },
+        {
+          ask: "The same unchanged model scores 71% on one run of 100 eval items and 66% on another run of 100. Did the model get worse?",
+          hint: "What is different between the two runs?",
+          solution: [
+            "Nothing about the model changed, so its true score did not move.",
+            "Each run is a sample of 100 items drawn from the same generator, and samples differ.",
+            "The 5 point gap is the sampling wobble, not a change in the model.",
+          ],
+          answer: "No. Two samples of the same distribution",
+        },
+        {
+          ask: "You suspect a die shows 6 a third of the time. On that belief, how many 6s would you expect in 60 throws, and how many does a fair die give?",
+          hint: "Expected count is the weight times the number of throws, once for each belief.",
+          solution: [
+            "On your belief: 60 x 1/3 = 20.",
+            "On a fair die: 60 x 1/6 = 10.",
+            "The two beliefs predict counts 10 apart, which is why 60 throws can tell them apart and 6 throws cannot.",
+          ],
+          answer: "20 against 10",
+        },
+      ],
+    },
+  ],
 };
 
 export const distributions: Lesson = {
@@ -343,6 +585,201 @@ export const distributions: Lesson = {
         yMax: 0.7,
         yLabel: "softmax output",
       },
+    },
+  ],
+  practice: [
+    {
+      concept: "Reading a flat or a loaded chart",
+      worked: {
+        ask: "A loaded die carries <strong>0.1</strong> on each of faces 1 to 5 and <strong>0.5</strong> on face 6. What is the chance of an even face?",
+        solution: [
+          "An event is a set of faces, so add the weights of the faces in it.",
+          "The even faces are 2, 4 and 6, carrying 0.1, 0.1 and 0.5.",
+          "0.1 + 0.1 + 0.5 = 0.7.",
+          "A fair die would give 0.5 here. The single heavy face moved it by 0.2.",
+        ],
+        answer: "0.7",
+      },
+      practice: [
+        {
+          ask: "Same loaded die. What is <strong>P(at most 3)</strong>?",
+          hint: "Which faces are in that set? Add their weights.",
+          solution: ["At most 3 means faces 1, 2 and 3.", "0.1 + 0.1 + 0.1 = 0.3."],
+          answer: "0.3",
+        },
+        {
+          ask: "A die carries <strong>0.08</strong> on each of faces 1 to 5. What is the weight on face 6?",
+          hint: "The six weights add to 1, and you know five of them.",
+          solution: ["Faces 1 to 5 carry 5 x 0.08 = 0.4.", "Face 6 takes the rest: 1 - 0.4 = 0.6."],
+          answer: "0.6",
+        },
+        {
+          ask: "A die carries <strong>0.2</strong> on each of faces 1 to 4 and <strong>0.1</strong> on faces 5 and 6. Is it a distribution, and what is P(above 4)?",
+          hint: "Check the total first. An invalid chart makes every later answer wrong.",
+          solution: [
+            "Total: 4 x 0.2 + 2 x 0.1 = 0.8 + 0.2 = 1, and no weight is negative. It is a distribution.",
+            "Above 4 means faces 5 and 6: 0.1 + 0.1 = 0.2.",
+          ],
+          answer: "Yes, and P(above 4) = 0.2",
+        },
+      ],
+    },
+    {
+      concept: "Counting the yeses",
+      worked: {
+        ask: "Flip a fair coin <strong>4</strong> times. What is the chance of exactly 2 heads?",
+        solution: [
+          "Four flips give 2&sup2; x 2&sup2; = 16 equally likely sequences.",
+          "Count the ones with exactly two heads: HHTT, HTHT, HTTH, THHT, THTH, TTHH. That is 6.",
+          "So the chance is 6/16 = 3/8.",
+          "Note what this is not: the most likely count is still well under half the time.",
+        ],
+        answer: "3/8",
+      },
+      practice: [
+        {
+          ask: "Four flips of a fair coin. What is the chance of exactly <strong>3</strong> heads?",
+          hint: "Which flip is the tail? That choice is the whole count.",
+          solution: [
+            "Exactly three heads means exactly one tail, and the tail can be any of the 4 flips.",
+            "So 4 sequences out of 16, which is 1/4.",
+          ],
+          answer: "1/4",
+        },
+        {
+          ask: "Four flips of a fair coin. What is the chance of <strong>at least one</strong> head?",
+          hint: "Counting the opposite is one line instead of four.",
+          solution: [
+            "The only way to fail is all four tails: 1 sequence out of 16.",
+            "So at least one head is 1 - 1/16 = 15/16.",
+          ],
+          answer: "15/16",
+        },
+        {
+          ask: "A coin lands heads <strong>1 time in 3</strong>. Flip it three times. What is the chance of exactly one head?",
+          hint: "One sequence first, then count how many sequences have that shape.",
+          solution: [
+            "One such sequence, say HTT, has chance (1/3) x (2/3) x (2/3) = 4/27.",
+            "The head can be in any of 3 positions, and each of those sequences carries the same 4/27.",
+            "3 x 4/27 = 12/27 = 4/9.",
+          ],
+          answer: "4/9",
+        },
+      ],
+    },
+    {
+      concept: "The bell curve and its two numbers",
+      worked: {
+        ask: "Test scores follow a bell curve with mean <strong>100</strong> and standard deviation <strong>15</strong>. What fraction of scores lie between 85 and 115?",
+        figure: {
+          kind: "graph",
+          f: normal(100, 15),
+          domain: [55, 145],
+          yRange: [0, 0.03],
+          area: [85, 115],
+          xLabel: "score",
+          yLabel: "density",
+        },
+        solution: [
+          "A standard deviation is the curve's own unit of width, so first measure the band in those units.",
+          "85 is 15 below the mean and 115 is 15 above, which is one deviation either side.",
+          "One deviation either side holds 0.683 of the area.",
+        ],
+        answer: "about 68%",
+      },
+      practice: [
+        {
+          ask: "Same curve, mean 100 and deviation 15. What fraction lies between <strong>70 and 130</strong>?",
+          hint: "Convert the edges into deviations before you reach for a number.",
+          solution: [
+            "70 and 130 are 30 away from 100, which is two deviations.",
+            "Within 2 sd: 0.954.",
+          ],
+          answer: "about 95%",
+        },
+        {
+          ask: "Same curve. What fraction of scores are <strong>above 130</strong>?",
+          hint: "Start with the band you already know, then split what is left over.",
+          solution: [
+            "Within two deviations holds 0.954, so 1 - 0.954 = 0.046 lies outside.",
+            "The curve is symmetric, so that 0.046 splits evenly between the two tails.",
+            "Above 130 is one tail: 0.046 / 2 = 0.023.",
+          ],
+          answer: "about 2.3%",
+        },
+        {
+          ask: "Same curve. What fraction of scores are <strong>below 85</strong>?",
+          hint: "One deviation out this time, and still only one tail.",
+          solution: [
+            "Within one deviation holds 0.683, leaving 1 - 0.683 = 0.317 in the two tails.",
+            "Below 85 is one of them: 0.317 / 2 = 0.159.",
+          ],
+          answer: "about 16%",
+        },
+        {
+          ask: "A bell curve has about 95% of its weight between <strong>40 and 60</strong>. Find its mean and its standard deviation.",
+          hint: "95% names a particular number of deviations. The curve is symmetric, so the mean is easy.",
+          solution: [
+            "The band is symmetric about the mean, so the mean is halfway: (40 + 60) / 2 = 50.",
+            "95% is the two-deviation band, so 60 is two deviations above 50.",
+            "2 x sd = 10, so sd = 5.",
+          ],
+          answer: "mean 50, sd 5",
+        },
+      ],
+    },
+    {
+      concept: "Softmax turns scores into a distribution",
+      worked: {
+        ask: "Three classes. Raising e to each score gives <strong>6, 3 and 1</strong>. What does softmax output?",
+        solution: [
+          "Exponentiating has already made every number positive, which was half the job.",
+          "The other half is making them add to 1, so divide each by the total.",
+          "The total is 6 + 3 + 1 = 10.",
+          "6/10, 3/10, 1/10.",
+        ],
+        answer: "0.6, 0.3, 0.1",
+      },
+      practice: [
+        {
+          ask: "Raising e to three scores gives <strong>4, 4 and 2</strong>. What does softmax output?",
+          hint: "Total first, then divide each one by it.",
+          solution: ["Total: 4 + 4 + 2 = 10.", "4/10, 4/10, 2/10."],
+          answer: "0.4, 0.4, 0.2",
+        },
+        {
+          ask: "Four classes whose scores are all the <strong>same</strong>. What does softmax output, and which distribution is that?",
+          hint: "Equal scores give equal exponentials. Call each one a and carry it through.",
+          solution: [
+            "Equal scores give the same exponential a for each class.",
+            "The total is 4a, so each output is a / 4a = 1/4.",
+            "Every class gets 0.25: the uniform distribution.",
+          ],
+          answer: "0.25 each, the uniform distribution",
+        },
+        {
+          ask: "Take the scores behind <strong>6, 3, 1</strong> and add the same constant to all three. Does the output change?",
+          hint: "Adding c to a score multiplies its exponential by the same fixed factor. Write the new total.",
+          solution: [
+            "Adding c to every score multiplies every exponential by the same number k: 6k, 3k, k.",
+            "The total becomes 10k.",
+            "Each output is 6k/10k, 3k/10k, k/10k. The k cancels.",
+            "Softmax reads the gaps between scores, not their level.",
+          ],
+          answer: "No: the output is unchanged",
+        },
+        {
+          ask: "A model's final scores are <strong>-1, 2, 3</strong>. Someone divides each by the total of 4 to get -0.25, 0.5, 0.75 and calls it a distribution. What is wrong, and what does softmax do instead?",
+          hint: "Check both conditions on the result before you look for the fix.",
+          solution: [
+            "The three do add to 1, so that condition holds.",
+            "But -0.25 is negative, and no outcome can carry negative weight.",
+            "Dividing by a sum cannot fix a negative score. Exponentiating can, because e to any power is positive.",
+            "That is why softmax exponentiates first and divides second.",
+          ],
+          answer: "A negative weight. Softmax exponentiates before dividing",
+        },
+      ],
     },
   ],
 };
