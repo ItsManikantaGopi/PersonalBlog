@@ -51,8 +51,23 @@ export function LessonView({
   const go = useCallback((delta: number) => goTo(stepRef.current + delta), [goTo]);
 
   const slide = !moved ? "" : dir > 0 ? "step-next" : "step-prev";
-  const settle = moved ? "fig-settle" : "";
   const rise = moved ? "rise" : "";
+
+  const figRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!moved) return;
+    const el = figRef.current;
+    if (!el?.animate) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    el.getAnimations().forEach((a) => a.cancel());
+    el.animate(
+      [
+        { opacity: 0, transform: "perspective(900px) translate3d(0, 14px, -70px) rotateX(5deg)" },
+        { opacity: 1, transform: "none" },
+      ],
+      { duration: 420, easing: "cubic-bezier(0.3, 0.7, 0.2, 1)" },
+    );
+  }, [step, moved]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -150,9 +165,17 @@ export function LessonView({
 
         {/* The figure is an object, not a slide: it settles back into place
             with a little depth instead of sliding sideways, which is what
-            reads as "the diagram changed" rather than "the page changed". */}
+            reads as "the diagram changed" rather than "the page changed".
+
+            Driven from script rather than by keying this element. A `key` here
+            would restart the CSS animation, but it also remounts the scene —
+            and `Plane` eases its grid from the previous matrix to the new one
+            across a step, which a remount destroys: the hook initialises its
+            "from" to the new matrix, sees no change and never animates. So the
+            settle is played on the element while the scene underneath it
+            survives and keeps its own state. */}
         <figure className="panel-raised p-4 lg:sticky lg:top-24 lg:self-start">
-          <div key={step} className={settle}>
+          <div ref={figRef}>
             <SceneView scene={current.state} />
           </div>
           <figcaption className="fig-label mt-3">
