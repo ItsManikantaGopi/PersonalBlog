@@ -100,6 +100,17 @@ export type BarsScene = {
   kind: "bars";
   bars: { label: string; value: number; muted?: boolean; role?: Role }[];
   yMax?: number;
+  /**
+   * Where the value axis starts. Defaults to 0, or to the lowest value when
+   * one is negative.
+   *
+   * Set it above 0 to show a spread that is small next to the values
+   * carrying it: three accuracies of 90.1, 89.4 and 91.0 are three
+   * indistinguishable bars on an axis from 0, and the difference is the
+   * whole point of the step. A cut axis exaggerates, so the figure says so
+   * on its face rather than leaving the reader to check.
+   */
+  yMin?: number;
   yLabel?: string;
   /** Draw a horizontal reference line at this value. */
   rule?: { at: number; label: string };
