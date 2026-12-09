@@ -433,4 +433,161 @@ export const linearCombinations: Lesson = {
       },
     },
   ],
+  practice: [
+    {
+      concept: "Turning the two dials",
+      worked: {
+        ask: "You may use <strong>[1, 0]</strong> and <strong>[0, 1]</strong>, any amount of each. Which combination lands on <strong>[4, 7]</strong>?",
+        solution: [
+          "a x [1, 0] moves you east only, and b x [0, 1] moves you north only.",
+          "So a is the whole of the east number and b is the whole of the north number.",
+          "a = 4 and b = 7.",
+          "These two are the easy case: each dial controls exactly one coordinate.",
+        ],
+        answer: "4 x [1, 0] + 7 x [0, 1]",
+      },
+      practice: [
+        {
+          ask: "Using <strong>[2, 0]</strong> and <strong>[0, 3]</strong>, which combination lands on <strong>[6, 9]</strong>?",
+          hint: "Each dial still controls one coordinate, but a full turn of it is no longer one unit.",
+          solution: [
+            "East: 2a = 6, so a = 3.",
+            "North: 3b = 9, so b = 3.",
+            "Check: 3 x [2, 0] + 3 x [0, 3] = [6, 0] + [0, 9] = [6, 9].",
+          ],
+          answer: "a = 3, b = 3",
+        },
+        {
+          ask: "Using <strong>[1, 1]</strong> and <strong>[1, -1]</strong>, which combination lands on <strong>[4, 2]</strong>?",
+          hint: "Now both dials move both coordinates, so write down the two equations and solve them together.",
+          solution: [
+            "East: a + b = 4.",
+            "North: a - b = 2.",
+            "Add the two equations: 2a = 6, so a = 3.",
+            "Put a = 3 back into the first: 3 + b = 4, so b = 1.",
+            "Check: 3 x [1, 1] + 1 x [1, -1] = [3, 3] + [1, -1] = [4, 2].",
+          ],
+          answer: "a = 3, b = 1",
+        },
+        {
+          ask: "Using <strong>[2, 1]</strong> and <strong>[1, 3]</strong>, which combination lands on <strong>[5, 5]</strong>?",
+          hint: "Two equations again. Get one letter on its own, then substitute.",
+          solution: [
+            "East: 2a + b = 5.",
+            "North: a + 3b = 5.",
+            "From the first, b = 5 - 2a.",
+            "Substitute: a + 3(5 - 2a) = 5, so a + 15 - 6a = 5, so -5a = -10 and a = 2.",
+            "Then b = 5 - 4 = 1.",
+            "Check: 2 x [2, 1] + 1 x [1, 3] = [4, 2] + [1, 3] = [5, 5].",
+          ],
+          answer: "a = 2, b = 1",
+        },
+      ],
+    },
+    {
+      concept: "Is it on the span of one vector",
+      worked: {
+        ask: "The span of <strong>[3, 2]</strong> is every multiple of it. Is <strong>[6, 4]</strong> on that line?",
+        figure: {
+          span: [[3, 2]],
+          vectors: [
+            { v: [3, 2], label: "v", kind: "basis", role: "compare" },
+            { v: [6, 4], label: "[6, 4]", kind: "result", role: "subject" },
+          ],
+          range: 7,
+        },
+        solution: [
+          "The span of a single vector is the straight line through it, so the question is whether one number k gives k x [3, 2] = [6, 4].",
+          "From the east number: 3k = 6, so k = 2.",
+          "Now the north number has to agree: 2 x 2 = 4. It does.",
+          "One k works for both, so the point sits on the line.",
+        ],
+        answer: "Yes, it is 2 x [3, 2]",
+      },
+      practice: [
+        {
+          ask: "Is <strong>[4, 3]</strong> on the span of <strong>[2, 1]</strong>?",
+          hint: "Find k from one coordinate, then test it against the other. Both must agree.",
+          solution: [
+            "East: 2k = 4, so k = 2.",
+            "North: 2 x 1 = 2, but we need 3.",
+            "The two coordinates demand different scales, so no single k works.",
+          ],
+          answer: "No",
+        },
+        {
+          ask: "Is <strong>[-9, -6]</strong> on the span of <strong>[3, 2]</strong>?",
+          hint: "A negative scale is allowed. The span is a whole line, not a ray.",
+          solution: [
+            "East: 3k = -9, so k = -3.",
+            "North: -3 x 2 = -6, which is what we need.",
+            "It is on the line, pointing the opposite way from [3, 2].",
+          ],
+          answer: "Yes, it is -3 x [3, 2]",
+        },
+        {
+          ask: "Is the origin <strong>[0, 0]</strong> on the span of <strong>[5, -2]</strong>?",
+          hint: "Is zero an allowed amount to turn the dial?",
+          solution: [
+            "Take k = 0: 0 x [5, -2] = [0, 0].",
+            "Zero is an allowed scale, so the origin is on the span of every vector.",
+            "That is why every span passes through the origin.",
+          ],
+          answer: "Yes, with k = 0",
+        },
+      ],
+    },
+    {
+      concept: "A line or the whole plane",
+      worked: {
+        ask: "Do <strong>[1, 2]</strong> and <strong>[2, 4]</strong> span the whole plane, or only a line?",
+        figure: {
+          span: [[1, 2]],
+          vectors: [
+            { v: [1, 2], label: "v", kind: "basis", role: "compare" },
+            { v: [2, 4], label: "w = 2v", kind: "basis", role: "muted" },
+          ],
+          range: 6,
+        },
+        solution: [
+          "Two vectors reach the whole plane only when they point in genuinely different directions.",
+          "Check whether one is a multiple of the other: 2 x [1, 2] = [2, 4].",
+          "It is, so the second dial does nothing the first could not already do.",
+          "Both dials move you along the same street, so the span is that one line.",
+        ],
+        answer: "Only a line",
+      },
+      practice: [
+        {
+          ask: "Do <strong>[3, 1]</strong> and <strong>[6, 2]</strong> span the plane or a line?",
+          hint: "Try to write the second as a multiple of the first.",
+          solution: [
+            "2 x [3, 1] = [6, 2], so the second is just the first, doubled.",
+            "One direction only.",
+          ],
+          answer: "A line",
+        },
+        {
+          ask: "Do <strong>[1, 2]</strong> and <strong>[2, 1]</strong> span the plane or a line?",
+          hint: "If it were a multiple, the same k would have to work for both coordinates.",
+          solution: [
+            "East would need k = 2, since 1 x 2 = 2.",
+            "North would then give 2 x 2 = 4, but we need 1.",
+            "No single k works, so these point in different directions and the two dials reach everywhere.",
+          ],
+          answer: "The whole plane",
+        },
+        {
+          ask: "Do <strong>[0, 0]</strong> and <strong>[1, 1]</strong> span the plane or a line? Say what the first vector contributes.",
+          hint: "What does turning the first dial actually do?",
+          solution: [
+            "Any amount of [0, 0] is still [0, 0], so the first dial never moves you.",
+            "You are left with multiples of [1, 1] alone.",
+            "The span is the line through [1, 1]. A zero vector adds nothing to a span, whatever it is paired with.",
+          ],
+          answer: "A line, and [0, 0] contributes nothing",
+        },
+      ],
+    },
+  ],
 };
