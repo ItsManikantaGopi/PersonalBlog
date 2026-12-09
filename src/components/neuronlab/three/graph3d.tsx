@@ -333,7 +333,7 @@ function Plot({ scene, box }: { scene: GraphScene; box: [number, number, number,
             onPointerMove={atPointer}
             onPointerOut={() => setHover(null)}
           >
-            {solid(C.subject, { opacity: 0.52 * areaOn })}
+            {solid(C[scene.role ?? "subject"], { opacity: 0.52 * areaOn })}
           </mesh>
         )}
 
@@ -362,7 +362,7 @@ function Plot({ scene, box }: { scene: GraphScene; box: [number, number, number,
 
         {curves.map((g, i) => (
           <mesh key={i} geometry={g}>
-            {solid(C.subject)}
+            {solid(C[scene.role ?? "subject"])}
           </mesh>
         ))}
         {grab.map((g, i) => (
@@ -407,7 +407,10 @@ function Plot({ scene, box }: { scene: GraphScene; box: [number, number, number,
               onPointerOver={() => setHover({ k: "point", i })}
               onPointerOut={() => setHover(null)}
             >
-              {solid(curves.length === 0 ? C.subject : C.neutral)}
+              {/* A point that states its role is taken at its word. The 2D
+                  graph has honoured this since roles landed; without it here
+                  the same dot changes colour when the reader toggles 3D. */}
+              {solid(p.role ? C[p.role] : curves.length === 0 ? C.subject : C.neutral)}
             </mesh>
           );
         })}
