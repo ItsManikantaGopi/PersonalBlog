@@ -108,6 +108,10 @@ type Edge = {
   near: number;
   /** Per-pair brightness: later pairs sit a little closer to the viewer. */
   light: number;
+  /** This strut's weight, when the lesson states one. `undefined` means the
+   *  lesson is talking about the shape of the layer rather than its numbers,
+   *  and every strut is then drawn alike, which is the honest picture. */
+  w?: number | undefined;
   /** Whether this strut lands on the focused neuron. */
   fan: boolean;
 };
@@ -200,6 +204,8 @@ export function Network({ scene }: { scene: NetworkScene }) {
           ai,
           bi,
           ...strut(x1, y1, x2, y2),
+          // weights are [layer][to][from], the order a matrix is written in.
+          w: scene.weights?.[li]?.[bi]?.[ai],
           near: 1 - Math.abs(y2 - y1) / steepest,
           light,
           fan: Boolean(focus) && focus![0] === li + 1 && focus![1] === bi,
@@ -207,6 +213,13 @@ export function Network({ scene }: { scene: NetworkScene }) {
       }
     }
   }
+  // Weights are scaled against the largest in the figure rather than an
+  // absolute number, so a layer of small weights still reads as a layer of
+  // differences instead of a uniform grey.
+  let wScale = 0;
+  for (const e of edges) if (e.w !== undefined) wScale = Math.max(wScale, Math.abs(e.w));
+  if (wScale === 0) wScale = 1;
+
   // Steep struts first: they are the ones that read as passing behind. The
   // order depends only on `layers`, so an edge keeps its index between steps
   // and the eased arrays below refer to the same strut throughout.
@@ -286,11 +299,14 @@ export function Network({ scene }: { scene: NetworkScene }) {
     const a = xy[probe.li]![probe.ai]!;
     const b = xy[probe.li + 1]![probe.bi]!;
     const pair = scene.layers[probe.li]! * scene.layers[probe.li + 1]!;
+    const w = scene.weights?.[probe.li]?.[probe.bi]?.[probe.ai];
     return {
       at: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2],
       lines: [
         `${layerName(probe.li)} ${probe.ai + 1} → ${layerName(probe.li + 1)} ${probe.bi + 1}`,
-        `one of this layer's ${pair} weights`,
+        w === undefined
+          ? `one of this layer's ${pair} weights`
+          : `weight ${w > 0 ? "+" : ""}${w.toFixed(2)}${Math.abs(w) < 0.001 ? "" : w < 0 ? " · pushes down" : " · pushes up"}`,
       ],
       tint: C.subject,
     };
@@ -379,6 +395,13 @@ export function Network({ scene }: { scene: NetworkScene }) {
           lerp(0.34 * (0.45 + 0.55 * e.near), 0.12 * (0.62 + 0.38 * e.near), fade) *
           e.light *
           (1 - f);
+        // A lesson that states its weights gets them drawn: thickness for how
+        // much a connection carries, colour for which way it pushes. Without
+        // this the figure draws a wall of identical struts while the prose
+        // beside it reads out numbers like 1.4 and -0.8, and the reader is
+        // asked to take the difference on trust.
+        const mag = e.w === undefined ? 1 : Math.min(Math.abs(e.w) / wScale, 1);
+        const wide = e.w === undefined ? 1 : 0.4 + 1.5 * mag;
         return (
           <line
             key={e.key}
@@ -386,10 +409,10 @@ export function Network({ scene }: { scene: NetworkScene }) {
             y1={e.y1}
             x2={e.x2}
             y2={e.y2}
-            stroke="currentColor"
-            strokeWidth={0.62 + 0.5 * e.near}
+            stroke={e.w !== undefined && e.w < 0 ? C.compare : "currentColor"}
+            strokeWidth={(0.62 + 0.5 * e.near) * wide}
             strokeLinecap="round"
-            opacity={opacity}
+            opacity={opacity * (e.w === undefined ? 1 : 0.5 + 1.3 * mag)}
           />
         );
       })}
