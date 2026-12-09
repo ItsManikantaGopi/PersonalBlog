@@ -190,6 +190,49 @@ export type Step = {
   note?: Note;
 };
 
+/**
+ * One textbook problem.
+ *
+ * Every problem in the course is sized for paper: the numbers are small enough
+ * to do in your head or in two lines of working, because a problem you cannot
+ * attempt away from the screen is a problem you will not attempt. `solution`
+ * is the working, one move per line, in the order you would write it down.
+ * `answer` is what you should have at the bottom of the page.
+ */
+export type Problem = {
+  /** The question, in plain words, with its numbers stated. */
+  ask: string;
+  /**
+   * An optional figure for the problem itself, drawn with the same machinery
+   * as the lesson's own figures. Use it when the question is about a picture:
+   * "which of these is longer", not "compute 3 x 4".
+   */
+  figure?: Scene;
+  /** A nudge towards the first move, for a reader who is stuck. */
+  hint?: string;
+  /** The working, one move per line. */
+  solution: string[];
+  /** The result, on its own, so it can be checked at a glance. */
+  answer: string;
+};
+
+/**
+ * The problems for one concept.
+ *
+ * A set mirrors a step of the lesson: `worked` is the textbook's example, shown
+ * with its working open, and `practice` are the ones to try first and reveal
+ * after. Keep the worked example and the practice problems the same SHAPE, so
+ * the example is a usable model, and vary the numbers rather than the method.
+ */
+export type PracticeSet = {
+  /** The concept drilled here. Usually a step's label. */
+  concept: string;
+  /** Shown with its working open: this is the model to copy. */
+  worked: Problem;
+  /** Shown with the working hidden behind a reveal. */
+  practice: Problem[];
+};
+
 export type Lesson = {
   id: string;
   title: string;
@@ -200,6 +243,8 @@ export type Lesson = {
   /** The 3Blue1Brown video this lesson pairs with, if there is one. */
   video?: { title: string; href: string };
   steps: Step[];
+  /** Problems to work on paper, one set per concept. */
+  practice?: PracticeSet[];
 };
 
 export type Chapter = {

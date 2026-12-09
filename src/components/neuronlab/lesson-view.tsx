@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { Practice } from "@/components/neuronlab/practice";
 import { SceneView } from "@/components/neuronlab/scene";
 import { Scene3D } from "@/components/neuronlab/three/scene3d";
 import { useViewMode } from "@/components/neuronlab/view-mode";
@@ -204,6 +205,8 @@ export function LessonView({
           </figcaption>
         </figure>
       </div>
+
+      {lesson.practice && lesson.practice.length > 0 && <Practice sets={lesson.practice} />}
 
       <footer className="page-head mt-16 border-b-0 border-t pt-6">
         {lesson.video && (

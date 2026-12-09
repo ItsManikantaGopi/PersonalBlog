@@ -127,6 +127,172 @@ export const vectors: Lesson = {
       },
     },
   ],
+  practice: [
+    {
+      concept: "Adding two vectors",
+      worked: {
+        ask: "Walk <strong>[3, 2]</strong>, then walk <strong>[1, -3]</strong>. Where do you end up?",
+        figure: {
+          vectors: [
+            { v: [3, 2], label: "u", kind: "basis", role: "compare" },
+            { v: [1, -3], label: "v", kind: "basis", role: "muted" },
+            { v: [4, -1], label: "u + v", kind: "result", role: "subject" },
+          ],
+          range: 6,
+        },
+        solution: [
+          "Addition is one walk after the other, so count each direction on its own.",
+          "East: 3 then 1 more, which is 4.",
+          "North: 2, then 3 <em>south</em>, which is 2 - 3 = -1.",
+          "So you finish 4 east and 1 south of where you started.",
+        ],
+        answer: "[4, -1]",
+      },
+      practice: [
+        {
+          ask: "Add <strong>[5, 1]</strong> and <strong>[-2, 4]</strong>.",
+          hint: "Add the easts together, then the norths together. Nothing else happens.",
+          solution: ["East: 5 + (-2) = 3.", "North: 1 + 4 = 5."],
+          answer: "[3, 5]",
+        },
+        {
+          ask: "Add <strong>[2, -6]</strong> and <strong>[-2, 6]</strong>. What does the result tell you about the two vectors?",
+          hint: "Work out the answer first, then ask what kind of walk returns you to your own front door.",
+          solution: [
+            "East: 2 + (-2) = 0.",
+            "North: -6 + 6 = 0.",
+            "You are back at the origin, so the second walk undoes the first exactly.",
+            "That makes them opposites: same length, opposite direction.",
+          ],
+          answer: "[0, 0] — the two vectors are opposites",
+        },
+        {
+          ask: "Add three in a row: <strong>[1, 2] + [3, -1] + [-2, 4]</strong>.",
+          hint: "Three walks is still one column at a time. Order does not matter.",
+          solution: ["East: 1 + 3 - 2 = 2.", "North: 2 - 1 + 4 = 5."],
+          answer: "[2, 5]",
+        },
+      ],
+    },
+    {
+      concept: "Scaling a vector",
+      worked: {
+        ask: "What is <strong>2 x [3, -1]</strong>?",
+        figure: {
+          vectors: [
+            { v: [3, -1], label: "v", kind: "basis", role: "compare" },
+            { v: [6, -2], label: "2v", kind: "result", role: "subject" },
+          ],
+          range: 7,
+        },
+        solution: [
+          "Scaling is walking the same instruction more than once, so both numbers grow by the same factor.",
+          "East: 2 x 3 = 6.",
+          "North: 2 x (-1) = -2.",
+          "The arrow points exactly the same way; it is twice as long.",
+        ],
+        answer: "[6, -2]",
+      },
+      practice: [
+        {
+          ask: "What is <strong>3 x [-2, 1]</strong>?",
+          solution: ["East: 3 x (-2) = -6.", "North: 3 x 1 = 3."],
+          answer: "[-6, 3]",
+        },
+        {
+          ask: "What is <strong>&frac12; x [6, -4]</strong>?",
+          hint: "A scale below 1 shortens the arrow without turning it.",
+          solution: ["East: 6 / 2 = 3.", "North: -4 / 2 = -2.", "Same direction, half the length."],
+          answer: "[3, -2]",
+        },
+        {
+          ask: "What is <strong>-1 x [4, 3]</strong>, and what has the minus sign done to the arrow?",
+          hint: "Negate both numbers, then picture where the arrow now points.",
+          solution: [
+            "East: -1 x 4 = -4.",
+            "North: -1 x 3 = -3.",
+            "Every step of the walk is reversed, so the arrow turns to point the opposite way.",
+            "Its length does not change: a negative scale flips, it does not stretch.",
+          ],
+          answer: "[-4, -3] — same length, opposite direction",
+        },
+      ],
+    },
+    {
+      concept: "Scale and add together",
+      worked: {
+        ask: "Work out <strong>2 x [1, 3] + 4 x [2, -1]</strong>.",
+        solution: [
+          "Do the scaling first, because it changes what you are adding.",
+          "2 x [1, 3] = [2, 6].",
+          "4 x [2, -1] = [8, -4].",
+          "Then add: east 2 + 8 = 10, north 6 - 4 = 2.",
+        ],
+        answer: "[10, 2]",
+      },
+      practice: [
+        {
+          ask: "Work out <strong>3 x [1, 2] - 2 x [2, 1]</strong>.",
+          hint: "Subtracting is adding the negative, so scale the second one by -2.",
+          solution: [
+            "3 x [1, 2] = [3, 6].",
+            "-2 x [2, 1] = [-4, -2].",
+            "Add: east 3 - 4 = -1, north 6 - 2 = 4.",
+          ],
+          answer: "[-1, 4]",
+        },
+        {
+          ask: "Find the number <strong>k</strong> so that <strong>k x [2, 5]</strong> lands on <strong>[6, 15]</strong>.",
+          hint: "One scale has to work for both numbers at once. Check the second after you find it from the first.",
+          solution: [
+            "From the east number: 2k = 6, so k = 3.",
+            "Check the north number: 3 x 5 = 15. It agrees.",
+            "One value of k fits both, which is why [6, 15] sits on the same line as [2, 5].",
+          ],
+          answer: "k = 3",
+        },
+      ],
+    },
+    {
+      concept: "How long is the arrow",
+      worked: {
+        ask: "How far from the origin is <strong>[3, 4]</strong>?",
+        figure: {
+          vectors: [{ v: [3, 4], label: "length 5", kind: "result", role: "subject" }],
+          range: 6,
+        },
+        solution: [
+          "The walk is 3 east then 4 north, and those two legs meet at a right angle.",
+          "So the straight-line distance is the hypotenuse of a 3 by 4 triangle.",
+          "Length = &radic;(3&sup2; + 4&sup2;) = &radic;(9 + 16) = &radic;25.",
+        ],
+        answer: "5",
+      },
+      practice: [
+        {
+          ask: "How long is <strong>[6, 8]</strong>?",
+          hint: "It is the 3-4-5 triangle again, at twice the size.",
+          solution: ["&radic;(36 + 64) = &radic;100.", "Twice [3, 4], so twice the length of 5."],
+          answer: "10",
+        },
+        {
+          ask: "How long is <strong>[-5, 12]</strong>?",
+          hint: "Squaring removes the minus sign, so direction cannot change a length.",
+          solution: ["(-5)&sup2; = 25 and 12&sup2; = 144.", "&radic;(25 + 144) = &radic;169."],
+          answer: "13",
+        },
+        {
+          ask: "How long is <strong>[0, -7]</strong>? Do it without the square root if you can see why.",
+          hint: "Draw it. Does this walk have two legs, or one?",
+          solution: [
+            "There is no east leg at all, so the walk is a straight line 7 units south.",
+            "The length is just 7. The formula agrees: &radic;(0 + 49) = 7.",
+          ],
+          answer: "7",
+        },
+      ],
+    },
+  ],
 };
 
 export const linearCombinations: Lesson = {
