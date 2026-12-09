@@ -886,6 +886,269 @@ export const dotProduct: Lesson = {
       },
     },
   ],
+  practice: [
+    {
+      concept: "Multiply matching coordinates and add",
+      worked: {
+        ask: "Two sticks lie on the table from the same point: <strong>v = [5, 1]</strong> and <strong>w = [2, 3]</strong>. What is v · w?",
+        figure: {
+          projection: { of: [5, 1], onto: [2, 3] },
+          vectors: [
+            { v: [5, 1], label: "v", kind: "primary", role: "subject" },
+            { v: [2, 3], label: "w", kind: "secondary", role: "compare" },
+          ],
+          range: 6,
+        },
+        solution: [
+          "No shadow needs measuring. Pair the coordinates that sit in the same slot: 5 with 2, then 1 with 3.",
+          "Multiply the first pair: 5(2) = 10.",
+          "Multiply the second pair: 1(3) = 3.",
+          "Add the two products, because the dot product is one number and not a vector: 10 + 3 = 13.",
+        ],
+        answer: "v · w = 13",
+      },
+      practice: [
+        {
+          ask: "Compute <strong>[3, 7] · [2, 1]</strong>.",
+          hint: "First coordinate against first coordinate, second against second. Then one addition.",
+          solution: ["3(2) = 6.", "7(1) = 7.", "6 + 7 = 13."],
+          answer: "13",
+        },
+        {
+          ask: "Compute <strong>[6, -2] · [1, 5]</strong>.",
+          hint: "A minus sign in a coordinate is just a minus sign in its product. Nothing else changes.",
+          solution: [
+            "6(1) = 6.",
+            "-2(5) = -10.",
+            "6 + (-10) = -4.",
+            "The answer is negative, so these two sticks are more than a right angle apart.",
+          ],
+          answer: "-4",
+        },
+        {
+          ask: "The rule does not care how many coordinates there are. Compute <strong>[2, 1, 4] · [3, 0, -1]</strong>.",
+          hint: "Three pairs now, still one sum at the end.",
+          solution: [
+            "2(3) = 6.",
+            "1(0) = 0.",
+            "4(-1) = -4.",
+            "6 + 0 + (-4) = 2.",
+            "The table is now three-dimensional, but the shadow story and the arithmetic are unchanged.",
+          ],
+          answer: "2",
+        },
+        {
+          ask: "An attention score is a dot product of a query against a key. A query <strong>q = [2, 3]</strong> is scored against two keys, <strong>k1 = [4, 1]</strong> and <strong>k2 = [1, 4]</strong>. Which token gets attended to more?",
+          hint: "Two dot products, then compare. You are not asked for an angle.",
+          solution: [
+            "Score against k1: 2(4) = 8 and 3(1) = 3, so 8 + 3 = 11.",
+            "Score against k2: 2(1) = 2 and 3(4) = 12, so 2 + 12 = 14.",
+            "14 is the larger score, and a larger score means the query and that key point more nearly the same way.",
+          ],
+          answer: "k2, with a score of 14 against 11",
+        },
+      ],
+    },
+    {
+      concept: "What the sign is telling you",
+      worked: {
+        ask: "<strong>v = [2, 6]</strong> and <strong>w = [3, -1]</strong>. Without drawing anything, say how the two sticks lie relative to each other.",
+        figure: {
+          projection: { of: [2, 6], onto: [3, -1] },
+          vectors: [
+            { v: [2, 6], label: "v", kind: "primary", role: "subject" },
+            { v: [3, -1], label: "w", kind: "secondary", role: "compare" },
+          ],
+          range: 7,
+        },
+        solution: [
+          "The sign of the dot product is the whole answer, so compute the number and then read it.",
+          "2(3) = 6.",
+          "6(-1) = -6.",
+          "6 + (-6) = 0.",
+          "Zero means the shadow of v on w has shrunk all the way back to the shared starting point, with no length left to measure.",
+          "That happens at exactly a right angle, and at no other angle.",
+        ],
+        answer: "Perpendicular: v · w = 0",
+      },
+      practice: [
+        {
+          ask: "<strong>v = [5, 2]</strong>, <strong>w = [-1, 4]</strong>. Are these two sticks less than a right angle apart, exactly a right angle apart, or more?",
+          hint: "You want the sign, not the size. Work out the number and then stop.",
+          solution: [
+            "5(-1) = -5.",
+            "2(4) = 8.",
+            "-5 + 8 = 3.",
+            "A positive number means the shadow falls on the same side as w, so the two have not yet reached a right angle.",
+          ],
+          answer: "Less than a right angle apart (v · w = 3)",
+        },
+        {
+          ask: "<strong>v = [-3, 1]</strong>, <strong>w = [6, 1]</strong>. Same question: how do the sticks lie?",
+          hint: "One large negative product can outweigh a small positive one. Do both before you judge.",
+          solution: [
+            "-3(6) = -18.",
+            "1(1) = 1.",
+            "-18 + 1 = -17.",
+            "Negative, so the shadow has crossed to the far side of the shared starting point: v has swung past perpendicular.",
+          ],
+          answer: "More than a right angle apart (v · w = -17)",
+        },
+        {
+          ask: "One stick <strong>w = [2, 1]</strong> stays put. Sort <strong>a = [1, -2]</strong>, <strong>b = [3, 1]</strong> and <strong>c = [-2, -3]</strong> into the ones that agree with w, the one at a right angle, and the ones that oppose it.",
+          figure: {
+            vectors: [
+              { v: [2, 1], label: "w", kind: "secondary", role: "compare" },
+              { v: [1, -2], label: "a", kind: "primary", role: "subject" },
+              { v: [3, 1], label: "b", kind: "primary", role: "subject" },
+              { v: [-2, -3], label: "c", kind: "primary", role: "subject" },
+            ],
+            range: 5,
+          },
+          hint: "Three dot products against the same w. Sort by sign afterwards, not while you go.",
+          solution: [
+            "a · w: 1(2) = 2 and -2(1) = -2, so 2 + (-2) = 0.",
+            "b · w: 3(2) = 6 and 1(1) = 1, so 6 + 1 = 7.",
+            "c · w: -2(2) = -4 and -3(1) = -3, so -4 + (-3) = -7.",
+            "Zero is the right angle, the positive one agrees, the negative one opposes.",
+          ],
+          answer: "a is perpendicular, b agrees, c opposes",
+        },
+        {
+          ask: "A reader claims that <em>if v · w = 0 then one of the two sticks must have no length at all</em>. Is the claim right?",
+          hint: "A claim like this falls to a single counterexample. Try the two shortest sticks you can name that are obviously at a right angle.",
+          solution: [
+            "Take v = [1, 0] and w = [0, 1]: one stick lies east, the other north.",
+            "1(0) = 0 and 0(1) = 0, so the dot product is 0 + 0 = 0.",
+            "Yet each stick is one unit long, so neither has vanished.",
+            "The claim confuses two different ways of reaching zero. A dot product of zero says the shadow has no length, which happens whenever the sticks are at a right angle.",
+          ],
+          answer: "No. [1, 0] · [0, 1] = 0 and both sticks have length 1",
+        },
+      ],
+    },
+    {
+      concept: "Finding the coordinate that makes a right angle",
+      worked: {
+        ask: "<strong>w = [3, 4]</strong>. Find <strong>k</strong> so that <strong>[k, 6]</strong> lies at a right angle to w.",
+        solution: [
+          "A right angle is exactly the case where the dot product is zero, so write that down as an equation rather than hunting for an angle.",
+          "[k, 6] · [3, 4] means k(3) + 6(4), which is 3k + 24.",
+          "The second term is fixed: 6(4) = 24.",
+          "Set the whole thing to zero: 3k + 24 = 0, so 3k = -24 and k = -8.",
+          "Check by putting it back: 3(-8) + 4(6) = -24 + 24 = 0.",
+        ],
+        answer: "k = -8",
+      },
+      practice: [
+        {
+          ask: "<strong>v = [2, 5]</strong>. Find <strong>t</strong> so that <strong>[t, -4]</strong> is perpendicular to v.",
+          hint: "Write the dot product with t left in it, then set it to zero. One equation, one unknown.",
+          solution: [
+            "The dot product is t(2) + (-4)(5), that is 2t - 20.",
+            "The fixed part: -4(5) = -20.",
+            "Set it to zero: 2t - 20 = 0, so 2t = 20 and t = 10.",
+            "Check: 2(10) + 5(-4) = 20 - 20 = 0.",
+          ],
+          answer: "t = 10",
+        },
+        {
+          ask: "<strong>v = [6, -3]</strong>. Find <strong>t</strong> so that <strong>[4, t]</strong> is perpendicular to v.",
+          hint: "The unknown is in the second slot this time. The method does not change.",
+          solution: [
+            "The dot product is 4(6) + t(-3), that is 24 - 3t.",
+            "The fixed part: 4(6) = 24.",
+            "Set it to zero: 24 - 3t = 0, so 3t = 24 and t = 8.",
+            "Check: 6(4) + (-3)(8) = 24 - 24 = 0.",
+          ],
+          answer: "t = 8",
+        },
+        {
+          ask: "In three dimensions: find <strong>t</strong> so that <strong>[2, t, -2]</strong> is perpendicular to <strong>[1, 2, 3]</strong>.",
+          hint: "Two of the three products are already numbers. Add them first, then there is one term left holding t.",
+          solution: [
+            "First pair: 2(1) = 2.",
+            "Third pair: -2(3) = -6.",
+            "Middle pair: t(2), which is 2t.",
+            "The whole dot product is 2 + 2t - 6, and 2 - 6 = -4, so it is 2t - 4.",
+            "Set it to zero: 2t - 4 = 0, so t = 2.",
+            "Check: 1(2) + 2(2) + 3(-2) = 2 + 4 - 6 = 0.",
+          ],
+          answer: "t = 2",
+        },
+        {
+          ask: "Describe <em>every</em> stick that lies at a right angle to <strong>w = [3, 1]</strong>.",
+          hint: "Call the unknown stick [x, y], write the perpendicularity condition, and notice that one equation in two unknowns cannot pin down a single answer.",
+          solution: [
+            "Let the stick be [x, y]. Perpendicular means [x, y] · [3, 1] = 0, that is 3x + y = 0.",
+            "So y = -3x: one equation, two unknowns, which leaves a free choice.",
+            "Take x = 1 and the stick is [1, -3]. Check: 3(1) + 1(-3) = 3 - 3 = 0.",
+            "Take x = 2 and the stick is [2, -6]. Check: 3(2) + 1(-6) = 6 - 6 = 0.",
+            "Every answer is a multiple of [1, -3], so the perpendicular sticks fill one line through the shared starting point.",
+          ],
+          answer: "Every multiple of [1, -3]",
+        },
+      ],
+    },
+    {
+      concept: "Length, and taking the lengths out",
+      worked: {
+        ask: "Take the dot product of <strong>v = [6, 8]</strong> with itself, and use it to find how long the stick is.",
+        solution: [
+          "A stick's shadow on itself is the whole stick, so v · v is the length multiplied by the length.",
+          "6(6) = 36.",
+          "8(8) = 64.",
+          "36 + 64 = 100, so v · v = 100.",
+          "The length is therefore the number whose square is 100, and 10(10) = 100.",
+        ],
+        answer: "v · v = 100, so v is 10 long",
+      },
+      practice: [
+        {
+          ask: "How long is <strong>v = [3, 4]</strong>?",
+          hint: "Dot the stick with itself first. Only then look for the square root.",
+          solution: ["3(3) = 9.", "4(4) = 16.", "9 + 16 = 25.", "5(5) = 25, so the length is 5."],
+          answer: "5",
+        },
+        {
+          ask: "How long is <strong>v = [5, 12]</strong>?",
+          hint: "Same two moves. The square will be larger than you expect and still comes out whole.",
+          solution: [
+            "5(5) = 25.",
+            "12(12) = 144.",
+            "25 + 144 = 169.",
+            "13(13) = 169, so the length is 13.",
+          ],
+          answer: "13",
+        },
+        {
+          ask: "Find the cosine similarity of <strong>v = [3, 4]</strong> and <strong>w = [4, 3]</strong>.",
+          hint: "Three numbers go into the answer: the dot product and the two lengths. Work out all three before dividing once.",
+          solution: [
+            "Dot product: 3(4) = 12 and 4(3) = 12, so 12 + 12 = 24.",
+            "Length of v: 3(3) + 4(4) = 9 + 16 = 25, and 5(5) = 25, so |v| = 5.",
+            "Length of w: 4(4) + 3(3) = 16 + 9 = 25, so |w| = 5 as well.",
+            "Divide the dot product by both lengths: 24 / (5 x 5) = 0.96.",
+            "Close to 1, so the two sticks point almost the same way, which the coordinates already suggest.",
+          ],
+          answer: "0.96",
+        },
+        {
+          ask: "<strong>w = [6, 8]</strong> is exactly twice <strong>v = [3, 4]</strong>. Compute v · w and the cosine similarity of v and w, then say what the pair of numbers tells you.",
+          hint: "The two sticks lie along one line. Predict the cosine before you compute it, then see whether the dot product tells the same story.",
+          solution: [
+            "Dot product: 3(6) = 18 and 4(8) = 32, so 18 + 32 = 50.",
+            "Length of v: 9 + 16 = 25, so |v| = 5.",
+            "Length of w: 36 + 64 = 100, so |w| = 10.",
+            "Cosine similarity: 50 / (5 x 10) = 1.",
+            "The cosine is 1, the largest it can be, because the sticks point in exactly the same direction.",
+            "The dot product of 50 is larger than v · v = 25 only because w is the longer stick. That length is what the division removes.",
+          ],
+          answer: "v · w = 50, cosine similarity 1: same direction, w merely longer",
+        },
+      ],
+    },
+  ],
 };
 
 export const changeOfBasis: Lesson = {
@@ -1030,6 +1293,282 @@ export const changeOfBasis: Lesson = {
           { v: [3, 2], label: "the library, still", kind: "result", role: "subject" },
         ],
       },
+    },
+  ],
+  practice: [
+    {
+      concept: "Their numbers into our streets",
+      worked: {
+        ask: "A second person counts paces along two lanes: <strong>b1 runs 3 east and 1 north</strong>, <strong>b2 runs 1 east and 1 north</strong>. They say the fountain is at <strong>[2, 3]</strong>. Where is it in streets?",
+        figure: {
+          vectors: [
+            { v: [3, 1], label: "b1", kind: "basis" },
+            { v: [1, 1], label: "b2", kind: "basis" },
+            { v: [9, 5], label: "the fountain", kind: "result", role: "subject" },
+          ],
+          range: 10,
+        },
+        solution: [
+          "Their numbers are a count of paces: 2 paces along b1, then 3 paces along b2. So this direction is nothing but a linear combination.",
+          "Two paces of b1 in our streets: 2 x [3, 1] = [6, 2].",
+          "Three paces of b2 in our streets: 3 x [1, 1] = [3, 3].",
+          "Add the two, coordinate by coordinate, because walking one lane then the other is the same as adding the moves.",
+          "East: 6 + 3 = 9. North: 2 + 3 = 5.",
+          "The fountain has not moved. Only the language describing it has.",
+        ],
+        answer: "[9, 5] in streets",
+      },
+      practice: [
+        {
+          ask: "Same lanes, <strong>b1 = [3, 1]</strong> and <strong>b2 = [1, 1]</strong>. They say the bridge is at <strong>[4, -1]</strong>. Where is it in streets?",
+          hint: "A negative count just means pacing backwards along that lane. Scale each lane first, then add.",
+          solution: [
+            "4 x [3, 1] = [12, 4].",
+            "-1 x [1, 1] = [-1, -1].",
+            "East: 12 + (-1) = 11. North: 4 + (-1) = 3.",
+          ],
+          answer: "[11, 3] in streets",
+        },
+        {
+          ask: "A different pair of lanes: <strong>b1 = [1, 2]</strong> and <strong>b2 = [2, 1]</strong>. Their coordinates for the depot are <strong>[3, 1]</strong>. Give ours.",
+          hint: "The first of their numbers always multiplies the first lane, however the lanes happen to be tilted.",
+          solution: [
+            "3 x [1, 2] = [3, 6].",
+            "1 x [2, 1] = [2, 1].",
+            "East: 3 + 2 = 5. North: 6 + 1 = 7.",
+          ],
+          answer: "[5, 7] in streets",
+        },
+        {
+          ask: "With lanes <strong>b1 = [3, 1]</strong> and <strong>b2 = [1, 1]</strong>, they say a cafe is at <strong>[1, 0]</strong>. Where is it in streets, and why is the answer worth noticing?",
+          hint: "Read their numbers out loud as paces before you reach for arithmetic.",
+          solution: [
+            "1 x [3, 1] = [3, 1].",
+            "0 x [1, 1] = [0, 0].",
+            "East: 3 + 0 = 3. North: 1 + 0 = 1.",
+            "Their [1, 0] is one plain pace along b1 and nothing along b2, so it lands on b1 itself.",
+            "That is the thing to notice: in their language each lane is one unit long, which is exactly what ours says about east and north.",
+          ],
+          answer: "[3, 1] in streets, which is b1 itself",
+        },
+        {
+          ask: "Write the lanes <strong>b1 = [3, 1]</strong> and <strong>b2 = [1, 1]</strong> as the columns of a matrix B, then multiply B by their coordinates <strong>[2, 3]</strong>. Compare with the worked example.",
+          hint: "Columns, not rows. Then a row of B meets the whole of their vector to give one of our coordinates.",
+          solution: [
+            "b1 is the first column and b2 is the second, so B = [3 1; 1 1].",
+            "Top row against [2, 3]: 3(2) + 1(3) = 6 + 3 = 9.",
+            "Bottom row against [2, 3]: 1(2) + 1(3) = 2 + 3 = 5.",
+            "That is [9, 5], the same answer the linear combination gave.",
+            "It has to be: a matrix sends i to its first column and j to its second, so B turns their lanes into ours.",
+          ],
+          answer: "B = [3 1; 1 1] and B[2, 3] = [9, 5], matching the worked example",
+        },
+      ],
+    },
+    {
+      concept: "Our streets into their numbers",
+      worked: {
+        ask: "The lanes are <strong>b1 = [3, 1]</strong> and <strong>b2 = [1, 1]</strong>. The library is at <strong>[7, 3]</strong> in streets. How many paces of each lane reaches it?",
+        solution: [
+          "This is the harder direction, so set it up as a question rather than a calculation: find a and b with a x [3, 1] + b x [1, 1] = [7, 3].",
+          "The east coordinates must match: 3a + b = 7.",
+          "The north coordinates must match: a + b = 3.",
+          "Subtract the second equation from the first. The b terms cancel, leaving 2a on the left, and on the right 7 - 3 = 4. So 2a = 4 and a = 2.",
+          "Put a back into a + b = 3: b = 3 - 2 = 1.",
+          "Check by walking it: 2 x [3, 1] = [6, 2] and 1 x [1, 1] = [1, 1], and 6 + 1 = 7, 2 + 1 = 3.",
+        ],
+        answer: "[2, 1] in their paces",
+      },
+      practice: [
+        {
+          ask: "Same lanes, <strong>b1 = [3, 1]</strong> and <strong>b2 = [1, 1]</strong>. The school is at <strong>[5, 3]</strong> in streets. Give their coordinates.",
+          hint: "Both lanes carry one unit of north each, so subtracting the two equations kills b straight away.",
+          solution: [
+            "East: 3a + b = 5. North: a + b = 3.",
+            "Subtract: 2a = 5 - 3 = 2, so a = 1.",
+            "Then b = 3 - 1 = 2.",
+            "Check: 1 x [3, 1] = [3, 1] and 2 x [1, 1] = [2, 2], and 3 + 2 = 5, 1 + 2 = 3.",
+          ],
+          answer: "[1, 2] in their paces",
+        },
+        {
+          ask: "New lanes: <strong>b1 = [2, 1]</strong>, <strong>b2 = [1, 1]</strong>. The market is at <strong>[7, 4]</strong> in streets. Give their coordinates.",
+          hint: "Set up one equation per direction, east and north, then eliminate whichever unknown is easier.",
+          solution: [
+            "East: 2a + b = 7. North: a + b = 4.",
+            "Subtract: a = 7 - 4 = 3.",
+            "Then b = 4 - 3 = 1.",
+            "Check: 3 x [2, 1] = [6, 3] and 1 x [1, 1] = [1, 1], and 6 + 1 = 7, 3 + 1 = 4.",
+          ],
+          answer: "[3, 1] in their paces",
+        },
+        {
+          ask: "Do the worked example again by the other route: build <strong>B = [3 1; 1 1]</strong>, invert it, and apply the inverse to <strong>[7, 3]</strong>.",
+          hint: "For a 2 x 2, swap the diagonal, flip the signs of the other two, and divide by the determinant.",
+          solution: [
+            "Determinant: 3(1) - 1(1) = 3 - 1 = 2.",
+            "Swap the diagonal entries and negate the other two: [1 -1; -1 3], all of it still to be divided by 2.",
+            "Apply the unscaled matrix to [7, 3] first, to keep the arithmetic whole.",
+            "Top row: 1(7) + (-1)(3) = 7 - 3 = 4.",
+            "Bottom row: -1(7) + 3(3) = -7 + 9 = 2.",
+            "Now divide each by the determinant: 4 / 2 = 2 and 2 / 2 = 1.",
+            "B takes their numbers to ours, so its inverse takes ours to theirs, which is the direction asked for.",
+          ],
+          answer: "[2, 1], the same as solving the two equations",
+        },
+        {
+          ask: "Someone reports that the library at <strong>[7, 3]</strong> in streets is <strong>[3, 2]</strong> in the lanes <strong>b1 = [3, 1]</strong>, <strong>b2 = [1, 1]</strong>. Show the report is wrong without solving anything.",
+          hint: "Checking is the easy direction. Walk the paces they claim and see where you end up.",
+          solution: [
+            "Walk their claim: 3 x [3, 1] = [9, 3] and 2 x [1, 1] = [2, 2].",
+            "East: 9 + 2 = 11. North: 3 + 2 = 5.",
+            "That is [11, 5], not [7, 3], so the report names a different place entirely.",
+            "The correct answer is [2, 1], as the worked example found.",
+          ],
+          answer: "Wrong: [3, 2] in their paces is [11, 5] in streets, not [7, 3]",
+        },
+      ],
+    },
+    {
+      concept: "One arrow, several descriptions",
+      worked: {
+        ask: "An arrow runs from the corner to the bakery. In streets it is <strong>[4, 2]</strong>. Describe the same arrow in the lanes <strong>b1 = [1, 1]</strong> and <strong>b2 = [1, -1]</strong>.",
+        figure: {
+          vectors: [
+            { v: [1, 1], label: "b1", kind: "basis" },
+            { v: [1, -1], label: "b2", kind: "basis" },
+            { v: [4, 2], label: "the bakery", kind: "result", role: "subject" },
+          ],
+          range: 6,
+        },
+        solution: [
+          "Find a and b with a x [1, 1] + b x [1, -1] = [4, 2].",
+          "East: a + b = 4.",
+          "North: a - b = 2.",
+          "Add the two equations, because b cancels: 2a = 4 + 2 = 6, so a = 3.",
+          "Then b = 4 - 3 = 1.",
+          "Check: 3 x [1, 1] = [3, 3] and 1 x [1, -1] = [1, -1], and 3 + 1 = 4, 3 + (-1) = 2.",
+          "Two descriptions now exist, [4, 2] and [3, 1], and the bakery stayed where it was for both of them.",
+        ],
+        answer: "[3, 1] in the lanes; the same arrow as [4, 2] in streets",
+      },
+      practice: [
+        {
+          ask: "The war memorial is at <strong>[6, 2]</strong> in streets. Describe it in the lanes <strong>b1 = [1, 1]</strong>, <strong>b2 = [1, -1]</strong>, and again in a third pair <strong>c1 = [2, 0]</strong>, <strong>c2 = [0, 1]</strong>. Then say which of the three descriptions is the arrow.",
+          hint: "Three descriptions, two of them needing a pair of equations. The last question is not a calculation.",
+          solution: [
+            "In the b lanes: a + b = 6 and a - b = 2. Adding gives 2a = 6 + 2 = 8, so a = 4, and then b = 6 - 4 = 2.",
+            "Check: 4 x [1, 1] = [4, 4] and 2 x [1, -1] = [2, -2], and 4 + 2 = 6, 4 + (-2) = 2.",
+            "In the c lanes: c1 carries only east, so 2a = 6 and a = 3; c2 carries only north, so b = 2.",
+            "Check: 3 x [2, 0] = [6, 0] and 2 x [0, 1] = [0, 2], and 6 + 0 = 6, 0 + 2 = 2.",
+            "None of the three is the arrow. Each is an answer to a different question about one arrow that never moved.",
+          ],
+          answer: "[4, 2] in the b lanes, [3, 2] in the c lanes; none of them is the arrow",
+        },
+        {
+          ask: "The park is at <strong>[1, 3]</strong> in the lanes <strong>b1 = [1, 1]</strong>, <strong>b2 = [1, -1]</strong>. Give it in streets, then in the lanes <strong>c1 = [2, 0]</strong>, <strong>c2 = [0, 1]</strong>.",
+          hint: "Go through streets. There is no shortcut from one set of lanes straight to another that does not pass through a shared language.",
+          solution: [
+            "Their numbers into streets: 1 x [1, 1] = [1, 1] and 3 x [1, -1] = [3, -3].",
+            "East: 1 + 3 = 4. North: 1 + (-3) = -2. So the park is [4, -2] in streets.",
+            "Now into the c lanes: 2a = 4 gives a = 2, and b = -2.",
+            "Check: 2 x [2, 0] = [4, 0] and -2 x [0, 1] = [0, -2], and 4 + 0 = 4, 0 + (-2) = -2.",
+          ],
+          answer: "[4, -2] in streets and [2, -2] in the c lanes",
+        },
+        {
+          ask: "Two people both say the depot is at <strong>[2, 1]</strong>. One is counting streets; the other is counting paces along <strong>b1 = [1, 1]</strong> and <strong>b2 = [1, -1]</strong>. Are they standing in front of the same building?",
+          hint: "Put both answers into the same language before comparing them. Identical numbers are not evidence of anything on their own.",
+          solution: [
+            "The street counter means [2, 1]: two east, one north.",
+            "The pace counter means 2 x [1, 1] + 1 x [1, -1].",
+            "2 x [1, 1] = [2, 2] and 1 x [1, -1] = [1, -1].",
+            "East: 2 + 1 = 3. North: 2 + (-1) = 1. So they mean [3, 1] in streets.",
+            "[3, 1] is not [2, 1], so the two are a block apart.",
+            "The same numbers in two languages name two different places, just as different numbers can name one place.",
+          ],
+          answer: "No. The second person's [2, 1] is [3, 1] in streets",
+        },
+        {
+          ask: "Is there any arrow that reads the same in both languages, streets and the lanes <strong>b1 = [1, 1]</strong>, <strong>b2 = [1, -1]</strong>?",
+          hint: "Suppose its description in their lanes is [a, b]. Write what that is in streets, and then demand that it also be [a, b].",
+          solution: [
+            "In their lanes the arrow is [a, b]. In streets that is a x [1, 1] + b x [1, -1] = [a + b, a - b].",
+            "For the two descriptions to agree, we need a + b = a and a - b = b.",
+            "The first says b = 0.",
+            "The second says a = 2b, and with b = 0 that gives a = 0.",
+            "So the only arrow is [0, 0]: the corner the two people are standing on, which has no length to describe.",
+          ],
+          answer: "Only the corner itself, [0, 0]",
+        },
+      ],
+    },
+    {
+      concept: "Can this pair serve as lanes?",
+      worked: {
+        ask: "Could <strong>b1 = [2, 4]</strong> and <strong>b2 = [1, 2]</strong> be used as a pair of lanes for describing the town?",
+        figure: {
+          span: [[1, 2]],
+          vectors: [
+            { v: [2, 4], label: "b1", kind: "basis", role: "subject" },
+            { v: [1, 2], label: "b2", kind: "basis", role: "compare" },
+          ],
+          range: 6,
+        },
+        solution: [
+          "A pair works only if the two lanes genuinely head in different directions, so test whether one is a multiple of the other.",
+          "Double b2: 2 x [1, 2] = [2, 4], which is b1 exactly.",
+          "The determinant says the same thing. With the lanes as columns the matrix is [2 1; 4 2], and 2(2) - 1(4) = 4 - 4 = 0.",
+          "So both lanes run along one line. Every place off that line has no description at all, and places on it have infinitely many.",
+        ],
+        answer: "No: b1 = 2 x b2, so they are one lane and not two",
+      },
+      practice: [
+        {
+          ask: "Can <strong>b1 = [3, 1]</strong> and <strong>b2 = [1, 1]</strong> serve as lanes?",
+          hint: "Ask whether one is a multiple of the other. The determinant answers the same question in one line.",
+          solution: [
+            "If b1 were a multiple of b2, the multiple would have to be 3 from the east coordinates, but 3 x [1, 1] = [3, 3], not [3, 1].",
+            "Determinant of [3 1; 1 1]: 3(1) - 1(1) = 3 - 1 = 2.",
+            "Not zero, so the two lanes head in different directions and every place gets exactly one description.",
+          ],
+          answer: "Yes",
+        },
+        {
+          ask: "Can <strong>b1 = [-2, 6]</strong> and <strong>b2 = [1, -3]</strong> serve as lanes?",
+          hint: "Negative multiples count as multiples. Try scaling b2 by -2.",
+          solution: [
+            "-2 x [1, -3] = [-2, 6], which is b1 exactly.",
+            "Determinant of [-2 1; 6 -3]: (-2)(-3) - 1(6) = 6 - 6 = 0.",
+            "Both lanes lie on one line through the corner, pointing opposite ways along it.",
+          ],
+          answer: "No",
+        },
+        {
+          ask: "Find the <strong>k</strong> that makes <strong>[4, k]</strong> and <strong>[6, 9]</strong> fail as a pair of lanes.",
+          hint: "Failure is exactly the determinant being zero. Write it with k left in and solve.",
+          solution: [
+            "With the two as columns the matrix is [4 6; k 9].",
+            "Determinant: 4(9) - 6k = 36 - 6k.",
+            "Set it to zero: 36 - 6k = 0, so 6k = 36 and k = 6.",
+            "Check directly: [4, 6] is two thirds of [6, 9], since 6 x 2 / 3 = 4 and 9 x 2 / 3 = 6.",
+          ],
+          answer: "k = 6",
+        },
+        {
+          ask: "A third person offers three lanes in a two-street town: <strong>b1 = [1, 0]</strong>, <strong>b2 = [1, 1]</strong> and <strong>b3 = [3, 2]</strong>. Can all three together be a basis?",
+          hint: "Nothing here is a multiple of anything else, so the usual test is not the one to run. Ask instead whether b3 is already reachable from the first two.",
+          solution: [
+            "Try writing b3 from the other two: a x [1, 0] + b x [1, 1] = [3, 2].",
+            "North: b = 2, because b1 carries no north at all.",
+            "East: a + b = 3, so a = 3 - 2 = 1.",
+            "Check: 1 x [1, 0] = [1, 0] and 2 x [1, 1] = [2, 2], and 1 + 2 = 3, 0 + 2 = 2.",
+            "So b3 is 1 pace of b1 plus 2 of b2, and it adds no new direction.",
+            "Worse, the third person could now call the same place [3, 2, 0] or [0, 0, 1] in their three numbers, and a description that is not unique is no description at all.",
+          ],
+          answer: "No: b3 = b1 + 2 x b2, so descriptions stop being unique",
+        },
+      ],
     },
   ],
 };
