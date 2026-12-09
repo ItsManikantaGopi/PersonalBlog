@@ -145,6 +145,11 @@ export function Network({ scene }: { scene: NetworkScene }) {
   });
 
   const focus = scene.focus;
+  // A backward step draws the same neurons and the same struts as a forward
+  // one. Without this the figure for backpropagation is pixel-identical to
+  // the figure for the forward pass, which is the single most confusing thing
+  // the course could do on its hardest page.
+  const back = scene.direction === "backward";
   const isActive = (li: number, ni: number) =>
     scene.active?.some(([a, b]) => a === li && b === ni) ?? false;
 
@@ -164,7 +169,11 @@ export function Network({ scene }: { scene: NetworkScene }) {
     for (let ni = 0; ni < count; ni++) {
       const on = isActive(li, ni);
       const lit = Boolean(focus && focus[0] === li && focus[1] === ni);
-      const feeds = Boolean(focus) && li === focus![0] - 1;
+      // Which side feeds the focused neuron depends on which way the step
+      // runs. On the backward pass the blame arrives from the layer AFTER
+      // this one, so lighting the layer before it would point the reader at
+      // the wrong half of the figure.
+      const feeds = Boolean(focus) && li === focus![0] + (back ? 1 : -1);
       subjectTarget.push(lit ? (on ? 1 : FOCUS_LEVEL) : !focus && on ? 1 : 0);
       compareTarget.push(lit ? 0 : on && focus ? 1 : feeds ? SOURCE_LEVEL : 0);
       dimTarget.push(Boolean(focus) && !on && !lit && !feeds ? 1 : 0);
@@ -540,6 +549,40 @@ export function Network({ scene }: { scene: NetworkScene }) {
           </g>
         );
       })}
+
+      {/* Which way the step runs, when the lesson says. It lives in the empty
+          band above the panels: the strip under them already carries the layer
+          names, and an arrow drawn there crossed them. The label sits above
+          its own rule rather than on it, for the same reason. */}
+      {scene.direction !== undefined && (
+        <g style={{ pointerEvents: "none" }}>
+          <line
+            x1={back ? W - PAD : PAD}
+            y1={30}
+            x2={back ? PAD + 7 : W - PAD - 7}
+            y2={30}
+            stroke={back ? C.compare : C.subject}
+            strokeWidth="1.1"
+            opacity="0.42"
+          />
+          <path
+            d={back ? `M${PAD} 30 l9 -4.2 v8.4 z` : `M${W - PAD} 30 l-9 -4.2 v8.4 z`}
+            fill={back ? C.compare : C.subject}
+            opacity="0.66"
+          />
+          <text
+            x={back ? PAD + 12 : W - PAD - 12}
+            y={22}
+            textAnchor={back ? "start" : "end"}
+            fontFamily={MONO}
+            fontSize="10.5"
+            fill={back ? C.compare : C.subject}
+            opacity="0.72"
+          >
+            {back ? "blame travels back" : "signal travels forward"}
+          </text>
+        </g>
+      )}
 
       {/* Hit areas, invisible and on top. Struts first so that a sphere always
           wins where the two overlap. Leaving is handled once on the <svg>, so
