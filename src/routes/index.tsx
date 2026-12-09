@@ -60,6 +60,7 @@ const nav = [
   { href: "#expertise", label: "Expertise" },
   { href: "#research", label: "Research" },
   { href: "#contact", label: "Contact" },
+  { href: "/neuronlab", label: "NeuronLab" },
   { href: "/engineering", label: "Engineering profile" },
 ];
 

@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { SceneView } from "@/components/neuronlab/scene";
+import { Scene3D } from "@/components/neuronlab/three/scene3d";
+import { useViewMode } from "@/components/neuronlab/view-mode";
+import { ViewToggle } from "@/components/neuronlab/view-toggle";
 import type { Lesson, Step } from "@/data/neuronlab/types";
 
 export function LessonView({
@@ -18,6 +21,7 @@ export function LessonView({
 }) {
   const total = lesson.steps.length;
   const current = lesson.steps[step]!;
+  const { mode } = useViewMode();
 
   /**
    * Which way the last move went, so the new step can come in from the side it
@@ -176,10 +180,17 @@ export function LessonView({
             survives and keeps its own state. */}
         <figure className="panel-raised p-4 lg:sticky lg:top-24 lg:self-start">
           <div ref={figRef}>
-            <SceneView scene={current.state} />
+            {mode === "3d" ? (
+              <Scene3D scene={current.state} />
+            ) : (
+              <SceneView scene={current.state} />
+            )}
           </div>
-          <figcaption className="fig-label mt-3">
-            Fig. {step + 1} — {current.label}
+          <figcaption className="fig-label mt-3 flex items-center justify-between gap-4">
+            <span>
+              Fig. {step + 1} — {current.label}
+            </span>
+            <ViewToggle />
           </figcaption>
         </figure>
       </div>
