@@ -307,12 +307,28 @@ export function Flow({ scene }: { scene: FlowScene }) {
   // path, and off the main path is sometimes a mistake and sometimes only a
   // road not taken; the figure cannot tell you which unless it says so.
   const nodeTone = (n: Node): Tone => {
+    // A card that states its role is taken at its word, and the word lists
+    // below are only for the lessons that state nothing.
+    //
+    // The lists were always a stand-in. They read the English on the card and
+    // guess, so they are both deaf and over-eager: tool-calling step 5 names
+    // four failures and the list fires on two of them ("wrong tool", "invented
+    // arg") while missing "same call, x5" and "error text", so a figure about
+    // four ways of failing drew two of them as ordinary steps. No word list
+    // fixes that in general, because the next lesson will word it differently
+    // again. A lesson saying which card is the failure is the only thing that
+    // can be right every time.
+    if (n.role) return C[n.role];
     if (says(words(n), FAILS)) return C.bad;
     if (failing && says(words(n), KEPT)) return C.good;
     return n.dashed ? C.muted : null;
   };
 
   const edgeTone = (e: Edge, r: Route): Tone => {
+    // An edge that states its own role outranks all of this, including the
+    // loop rule: a lesson that bothers to say what an arrow means knows more
+    // than the shape of the arrow does.
+    if (e.role) return C[e.role];
     // A loop is the one relationship that is not "and then": the figure went
     // to the trouble of drawing a way back, which is what the step is about.
     if (r.back) return C.subject;
