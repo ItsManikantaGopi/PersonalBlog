@@ -11,10 +11,16 @@ export const Route = createFileRoute("/neuronlab/$lessonId")({
     const raw = Number(search["step"]);
     return Number.isFinite(raw) && raw > 0 ? { step: Math.floor(raw) } : {};
   },
+  /**
+   * Returns only the serialisable fields. Loader data is serialised from the
+   * server to the client, and a GraphScene carries `f: (x) => number`, which
+   * cannot cross that boundary. The component reads the whole lesson out of
+   * the static registry by id instead.
+   */
   loader: ({ params }) => {
     const lesson = lessonById.get(params.lessonId);
     if (!lesson || lesson.draft) throw notFound();
-    return lesson;
+    return { id: lesson.id, title: lesson.title, summary: lesson.summary };
   },
   head: ({ loaderData }) => {
     if (!loaderData) return {};
@@ -42,7 +48,7 @@ const navItems = [
 const shell = "mx-auto w-full max-w-6xl px-6 md:px-10 2xl:max-w-[88rem]";
 
 function LessonPage() {
-  const lesson = Route.useLoaderData()!;
+  const lesson = lessonById.get(Route.useLoaderData().id)!;
   const { step } = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
 
