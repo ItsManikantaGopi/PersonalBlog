@@ -98,7 +98,7 @@ export function LessonView({
             </aside>
           )}
 
-          <div className="mt-8 flex items-center gap-3">
+          <div className="mt-8 flex select-none items-center gap-3">
             <button
               onClick={() => go(-1)}
               disabled={step === 0}
@@ -113,7 +113,14 @@ export function LessonView({
             >
               Next →
             </button>
-            <span className="fig-label hidden sm:inline">← → keys work too</span>
+            <span
+              className="fig-label pointer-events-none hidden select-none items-center gap-1.5 sm:inline-flex"
+              aria-hidden="true"
+            >
+              <kbd className="keycap">←</kbd>
+              <kbd className="keycap">→</kbd>
+              <span className="ml-0.5">to move</span>
+            </span>
           </div>
         </div>
 
