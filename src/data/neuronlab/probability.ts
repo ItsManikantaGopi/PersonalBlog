@@ -12,9 +12,9 @@ export const randomVariables: Lesson = {
       label: "A number you do not know yet",
       kind: "Concept",
       body: [
-        "Pick up a die. Before you throw it, the result is not a number you can name, but it is not a mystery either: it will be one of six faces, and no face is favoured.",
-        "That is a <strong>random variable</strong> — a quantity with a known set of possible values and a known weight on each.",
-        "The chart is the complete description. There is nothing else to know about the throw.",
+        "Hold a die. Before you throw it the result is not a number you can name, and it is not a mystery either: six faces, none of them favoured.",
+        "That is a <strong>random variable</strong>: a known list of possible values with a known weight on each.",
+        "The chart is the whole of it. There is nothing else to know about the throw.",
       ],
       state: {
         kind: "bars",
@@ -40,8 +40,8 @@ export const randomVariables: Lesson = {
       label: "Someone has to pick the number",
       kind: "Step",
       body: [
-        "A coin does not land on a number. It lands on heads or tails, and you decide what number that is worth.",
-        "Score heads as 1 and tails as 0 and the coin becomes a random variable with mean 0.5. Score heads as 100 and the mean is 50. The coin did not change.",
+        "A coin has no number printed on it. It lands heads or tails, and you decide what each face is worth.",
+        "Score heads as 1 and tails as 0 and the average is 0.5. Score heads as 100 and the average is 50. The coin did not change. The scoring did.",
       ],
       state: {
         kind: "bars",
@@ -58,7 +58,7 @@ export const randomVariables: Lesson = {
       kind: "Step",
       body: [
         "Flip two coins and count the heads. Four sequences are equally likely: TT, TH, HT, HH.",
-        "One of them gives zero heads, two give one head, one gives two. So the counts are not equally likely even though the sequences are.",
+        "One of them gives zero heads, two give one head, one gives two. Equally likely sequences, unequal counts.",
       ],
       state: {
         kind: "bars",
@@ -82,18 +82,25 @@ export const randomVariables: Lesson = {
       label: "The bars add to 1",
       kind: "Result",
       body: [
-        "0.25 + 0.5 + 0.25 = 1. That is not a coincidence about coins; it is the one rule every chart in this track obeys.",
-        "Probability is a fixed amount of stuff spread over the possible values. Giving more to one value takes it from another.",
+        "Bend both coins so each lands heads 6 times in 10. The bars move: 0.16, 0.48, 0.36. They still add to 1.",
+        "Probability is a fixed amount of stuff spread over the possible values. Giving more to one value takes it from another, and no bending of any coin gets you more than 1 to spread.",
       ],
       state: {
         kind: "bars",
         bars: [
-          { label: "0 heads", value: 0.25 },
-          { label: "1 head", value: 0.5 },
-          { label: "2 heads", value: 0.25 },
+          { label: "0 heads", value: 0.16 },
+          { label: "1 head", value: 0.48 },
+          { label: "2 heads", value: 0.36 },
         ],
         yMax: 0.7,
         yLabel: "probability",
+      },
+      facts: {
+        rows: [
+          ["0 heads", "0.4 x 0.4 = 0.16"],
+          ["1 head", "2 x 0.6 x 0.4 = 0.48"],
+          ["2 heads", "0.6 x 0.6 = 0.36"],
+        ],
       },
       note: {
         title: "Two rules, and that is all",
@@ -104,8 +111,8 @@ export const randomVariables: Lesson = {
       label: "When there is nothing to count",
       kind: "Variation",
       body: [
-        "Response latency is also a random variable, but it has no list of faces. It can be 103 ms, or 103.4, or 103.41.",
-        "There is no bar to put on any single value, because the probability of landing on exactly 103.400000 ms is zero. Probability lives in the shaded region instead: the chance of landing between two numbers.",
+        "Time a page load and you get a random variable with no list of faces. It can be 103 ms, or 103.4, or 103.41.",
+        "No bar can stand on a single value, because the chance of landing on exactly 103.400000 ms is zero. Probability lives in the shaded region instead: the chance of landing between two numbers.",
       ],
       state: {
         kind: "graph",
@@ -128,7 +135,7 @@ export const randomVariables: Lesson = {
       label: "One throw is not the chart",
       kind: "Limit",
       body: [
-        "Here are 60 actual throws of a fair die. The flat chart from the first step predicts 10 of each. Not one face came out at 10.",
+        "Sixty actual throws of a fair die. The flat chart from the first step predicts ten of each. Not one face came out at ten.",
         "The distribution describes the generator, not the sample. Confusing the two is the most common mistake in applied statistics, and it survives into machine learning as reading too much into a single evaluation run.",
       ],
       state: {
@@ -150,8 +157,8 @@ export const randomVariables: Lesson = {
       label: "Why this matters",
       kind: "Result",
       body: [
-        "A language model does not output a token. It outputs a random variable over the whole vocabulary, often 50,000 values wide, and something downstream draws from it.",
-        "Every quantity in training is one too: the loss on a batch, the gradient, the activation at a neuron. They have values you do not know in advance and weights you can reason about.",
+        "A language model does not output a word. It outputs a random variable over the whole vocabulary, often 50,000 values wide, and something downstream draws from it.",
+        "Every quantity in training is one too: the loss on a batch, the gradient, the activation at a neuron. Values you do not know in advance, with weights you can reason about.",
       ],
       state: {
         kind: "bars",
@@ -178,8 +185,8 @@ export const distributions: Lesson = {
       label: "Flat",
       kind: "Concept",
       body: [
-        "A fair die spreads its mass evenly: six values, 1/6 each. This is the <strong>uniform</strong> distribution, and it is the shape of knowing nothing.",
-        "Flat does not mean uninformative about the throw. It is a strong claim: it says face 6 is exactly as likely as face 1.",
+        "A fair die spreads its weight evenly: six faces, 1/6 each. This is the <strong>uniform</strong> distribution, and it is the shape of knowing nothing.",
+        "Flat is not the same as saying nothing. It is a strong claim: face 6 is exactly as likely as face 1, and a die with a chip in it would prove it wrong.",
       ],
       state: {
         kind: "bars",
@@ -199,7 +206,7 @@ export const distributions: Lesson = {
       label: "Loaded",
       kind: "Variation",
       body: [
-        "Drill out the pips on the 1 face and the die stops being fair. Say it now lands on 6 half the time and on each other face a tenth of the time.",
+        "Drill lead into the 1 face and the die stops being fair. Say it now lands on 6 half the time, and on each other face a tenth of the time.",
         "0.1 five times plus 0.5 is 1. Any list of non-negative numbers adding to 1 is a distribution, however lopsided it looks.",
       ],
       state: {
@@ -220,8 +227,8 @@ export const distributions: Lesson = {
       label: "One yes-or-no",
       kind: "Concept",
       body: [
-        "The smallest interesting distribution has two values. An email is spam or it is not; a click happens or it does not.",
-        "One number fixes the whole thing: the probability of the yes. That is the <strong>Bernoulli</strong> distribution, and a binary classifier outputs one per example.",
+        "Plenty of things have exactly two outcomes. A part coming off a line passes or fails; an email is spam or it is not.",
+        "One number fixes the whole chart: the probability of the yes. That is the <strong>Bernoulli</strong> distribution, and a classifier sorting things into two bins outputs one per item.",
       ],
       state: {
         kind: "bars",
@@ -244,8 +251,8 @@ export const distributions: Lesson = {
       label: "Count the yeses",
       kind: "Step",
       body: [
-        "Repeat a yes-or-no ten times and count the yeses. Ten flips of a fair coin give the chart below, and it is already a hump rather than a flat line.",
-        "Five heads is the most likely single count at 0.246, but it happens less than a quarter of the time. Ten heads happens about once in a thousand runs.",
+        "Repeat a yes-or-no ten times and count the yeses. Ten flips of a fair coin give this, and it is already a hump rather than a flat line.",
+        "Five heads is the most likely single count at 0.246, and it still happens less than a quarter of the time. Ten heads happens about once in a thousand runs.",
       ],
       state: {
         kind: "bars",
@@ -277,7 +284,7 @@ export const distributions: Lesson = {
       label: "The hump becomes a curve",
       kind: "Variation",
       body: [
-        "Add more flips and the bars get thinner and more numerous until counting them stops being the point. The outline is the bell curve.",
+        "Add more flips and the bars get thinner and more numerous until counting them stops being the point. The outline left behind is the bell curve.",
         "It shows up whenever many small independent effects add together, which is why measurement error, test scores and batch-average losses all wear roughly this shape.",
       ],
       state: {
@@ -297,8 +304,8 @@ export const distributions: Lesson = {
       label: "Area is the answer",
       kind: "Result",
       body: [
-        "Shade from one standard deviation below the mean to one above and the area is 0.683. Two deviations out it is 0.954.",
-        "Those two numbers are worth memorising. They turn a vague curve into a working rule: about two thirds of the mass sits within one deviation, and almost all of it within two.",
+        "The shaded band runs two standard deviations either side of the middle, and holds 0.954 of the area. Pull it in to one deviation and it holds 0.683.",
+        "A standard deviation is the curve's own unit of width, set in the next lesson. Those two numbers are worth memorising: about two thirds of the weight sits within one deviation, almost all of it within two.",
       ],
       state: {
         kind: "graph",
@@ -321,8 +328,8 @@ export const distributions: Lesson = {
       label: "Why this matters",
       kind: "Result",
       body: [
-        "The last layer of a classifier produces arbitrary real numbers. Softmax exponentiates them and divides by the total, which forces them to be non-negative and to add to 1.",
-        "That is the entire job of softmax: turn a vector of scores into a distribution, so the rest of probability applies to the output.",
+        "The last layer of a classifier produces arbitrary numbers, positive or negative, that add to nothing in particular. Softmax raises each to a power of e and divides by the total.",
+        "That forces them to be non-negative and to add to 1. It is the entire job of softmax: turn a list of scores into a distribution, so the rest of probability applies to the output.",
       ],
       state: {
         kind: "bars",
@@ -349,21 +356,21 @@ export const expectation: Lesson = {
       label: "The average of what happened",
       kind: "Concept",
       body: [
-        "Six requests came back in 80, 95, 100, 110, 120 and 155 ms. Add them and divide by six: 660 over 6 is 110.",
-        "The dashed line is that average. Note that no single request took 110 ms. The mean is a summary of the set, not a member of it.",
+        "Six page loads took 80, 95, 100, 110, 120 and 155 milliseconds. Add them and divide by six: 660 over 6 is 110.",
+        "The dashed line is that average. No single load took 110 ms. The mean summarises the set; it does not have to be a member of it.",
       ],
       state: {
         kind: "bars",
         bars: [
-          { label: "r1", value: 80 },
-          { label: "r2", value: 95 },
-          { label: "r3", value: 100 },
-          { label: "r4", value: 110 },
-          { label: "r5", value: 120 },
-          { label: "r6", value: 155 },
+          { label: "1", value: 80 },
+          { label: "2", value: 95 },
+          { label: "3", value: 100 },
+          { label: "4", value: 110 },
+          { label: "5", value: 120 },
+          { label: "6", value: 155 },
         ],
         yMax: 180,
-        yLabel: "latency, ms",
+        yLabel: "page load, ms",
         rule: { at: 110, label: "mean 110 ms" },
       },
     },
@@ -371,8 +378,8 @@ export const expectation: Lesson = {
       label: "The average of what will happen",
       kind: "Concept",
       body: [
-        "Do the same for a die before you throw it. The faces are 1 through 6 and each carries the same weight, so the average is 21 over 6, which is 3.5.",
-        "That number is the <strong>expectation</strong>: every value multiplied by its probability, all added up. It is what the long-run average of many throws converges to.",
+        "Now do it for a die you have not thrown yet. The faces are 1 to 6 and each carries the same weight, so the average is 21 over 6, which is 3.5.",
+        "That is the <strong>expectation</strong>: every value multiplied by its weight, all added up. Throw the die a thousand times and the running average walks towards this line.",
       ],
       state: {
         kind: "bars",
@@ -390,28 +397,29 @@ export const expectation: Lesson = {
       },
       note: {
         title: "An impossible average",
-        text: "A die never shows 3.5. The expectation is where the mass balances, and the balance point need not be a value the variable can take.",
+        text: "A die never shows 3.5. The expectation is where the weights balance, and the balance point need not be a value the variable can take.",
       },
     },
     {
       label: "Uneven weights",
       kind: "Step",
       body: [
-        "Take the loaded die: 0.1 on each of faces 1 to 5, and 0.5 on face 6. Faces now pull with different strength.",
-        "0.1 x (1+2+3+4+5) is 1.5, and 0.5 x 6 is 3. The expectation is 4.5, dragged up a full point by the one heavy face.",
+        "Swap in the loaded die: a tenth each on faces 1 to 5, and a half on face 6. The faces are unchanged, so the bars are unchanged. Only the weights moved.",
+        "0.1 x (1+2+3+4+5) is 1.5, and 0.5 x 6 is 3. Watch the line climb to 4.5, dragged up a full point by the one heavy face.",
       ],
       state: {
         kind: "bars",
         bars: [
-          { label: "1", value: 0.1 },
-          { label: "2", value: 0.1 },
-          { label: "3", value: 0.1 },
-          { label: "4", value: 0.1 },
-          { label: "5", value: 0.1 },
-          { label: "6", value: 0.5 },
+          { label: "1", value: 1 },
+          { label: "2", value: 2 },
+          { label: "3", value: 3 },
+          { label: "4", value: 4 },
+          { label: "5", value: 5 },
+          { label: "6", value: 6 },
         ],
-        yMax: 0.6,
-        yLabel: "probability",
+        yMax: 7,
+        yLabel: "face value",
+        rule: { at: 4.5, label: "E[X] = 4.5" },
       },
       facts: {
         rows: [
@@ -422,27 +430,27 @@ export const expectation: Lesson = {
       },
     },
     {
-      label: "Same mean, narrow",
+      label: "Same mean, tight",
       kind: "Step",
       body: [
-        "This variable takes the values 1 to 5 with weights 0.05, 0.2, 0.5, 0.2, 0.05. Its expectation is exactly 3.",
-        "Half the mass sits on 3 itself, and the tails are thin. Draw from this and you will almost always get something close to the mean.",
+        "Courier A delivers in 1 to 5 days, with weights 0.05, 0.2, 0.5, 0.2, 0.05. Its expectation is exactly 3 days.",
+        "Half the weight sits on day 3 and the tails are thin. Order from this one and you will almost always get your parcel close to day 3.",
       ],
       state: {
         kind: "bars",
         bars: [
-          { label: "1", value: 0.05 },
-          { label: "2", value: 0.2 },
-          { label: "3", value: 0.5 },
-          { label: "4", value: 0.2 },
-          { label: "5", value: 0.05 },
+          { label: "1 day", value: 0.05 },
+          { label: "2 days", value: 0.2 },
+          { label: "3 days", value: 0.5 },
+          { label: "4 days", value: 0.2 },
+          { label: "5 days", value: 0.05 },
         ],
         yMax: 0.6,
         yLabel: "probability",
       },
       facts: {
         rows: [
-          ["E[X]", "3.0"],
+          ["E[X]", "3.0 days"],
           ["Variance", "0.8"],
           ["Standard deviation", "0.89"],
         ],
@@ -452,24 +460,24 @@ export const expectation: Lesson = {
       label: "Same mean, wide",
       kind: "Step",
       body: [
-        "Now weights 0.3, 0.1, 0.2, 0.1, 0.3 over the same values. The expectation is still exactly 3.",
-        "The mean has not moved and the picture is unrecognisable. Most of the mass now sits at the extremes, so a draw near 3 is the unusual case.",
+        "Courier B, same five days, weights 0.3, 0.1, 0.2, 0.1, 0.3. The expectation is still exactly 3 days.",
+        "The average has not moved and the picture is unrecognisable. Most of the weight now sits at the extremes, so day 3 is the unusual outcome. Both couriers quote you three days.",
       ],
       state: {
         kind: "bars",
         bars: [
-          { label: "1", value: 0.3 },
-          { label: "2", value: 0.1 },
-          { label: "3", value: 0.2 },
-          { label: "4", value: 0.1 },
-          { label: "5", value: 0.3 },
+          { label: "1 day", value: 0.3 },
+          { label: "2 days", value: 0.1 },
+          { label: "3 days", value: 0.2 },
+          { label: "4 days", value: 0.1 },
+          { label: "5 days", value: 0.3 },
         ],
         yMax: 0.6,
         yLabel: "probability",
       },
       facts: {
         rows: [
-          ["E[X]", "3.0"],
+          ["E[X]", "3.0 days"],
           ["Variance", "2.6"],
           ["Standard deviation", "1.61"],
         ],
@@ -479,9 +487,8 @@ export const expectation: Lesson = {
       label: "Measuring the spread",
       kind: "Result",
       body: [
-        "Take the distance of each value from the mean, square it, and average those with the same weights. That is the <strong>variance</strong>.",
-        "For the narrow chart it is 0.8; for the wide one, 2.6. Squaring is what makes a value two steps out count four times as much as one step out.",
-        "The square root puts you back in the original units and is called the standard deviation: 0.89 against 1.61.",
+        "Take each value's distance from the mean, square it, and average those with the same weights. That is the <strong>variance</strong>: 0.8 for courier A, 2.6 for courier B.",
+        "Squaring is what makes a delivery two days out count four times as much as one day out. The square root puts you back in days and is called the standard deviation: 0.89 against 1.61.",
       ],
       state: {
         kind: "graph",
@@ -489,7 +496,7 @@ export const expectation: Lesson = {
         g: normal(0, 1.61),
         domain: [-5, 5],
         yRange: [0, 0.55],
-        xLabel: "value",
+        xLabel: "days from the mean",
         yLabel: "density",
       },
     },
@@ -497,8 +504,8 @@ export const expectation: Lesson = {
       label: "Why this matters",
       kind: "Result",
       body: [
-        "Training loss is an expectation over the data distribution, and you never get to compute it. You compute the average over a batch, which is an estimate.",
-        "Here are eight batch losses from one unchanged model: they range from 2.05 to 2.55 around a true value of 2.30. Larger batches shrink that spread, which is the whole argument for them.",
+        "Training loss is an expectation over the data distribution, and you never get to compute it. You compute the average over one batch, which is an estimate of it.",
+        "Eight batch losses from one unchanged model: they range from 2.05 to 2.55 around a true value of 2.30. Larger batches shrink that spread, which is the whole argument for them.",
       ],
       state: {
         kind: "bars",
@@ -530,7 +537,7 @@ export const conditional: Lesson = {
       kind: "Concept",
       body: [
         "A die has been thrown behind a screen. Six faces, 1/6 each, and you cannot see the result.",
-        "This chart is your belief about the hidden number. It is the starting point for everything that follows.",
+        "This chart is your belief about the hidden number. Everything that follows is this chart being edited.",
       ],
       state: {
         kind: "bars",
@@ -551,7 +558,7 @@ export const conditional: Lesson = {
       kind: "Step",
       body: [
         "The thrower says the face is at least 5. Four of the six outcomes are now impossible and go grey.",
-        "The surviving outcomes keep their relative weights: 5 and 6 were equally likely before, so they are equally likely now. Together they carried 2/6, which is 0.333.",
+        "The survivors keep their relative weights: 5 and 6 were equally likely before, so they are equally likely now. Together they carried 2/6, which is 0.333.",
       ],
       state: {
         kind: "bars",
@@ -571,8 +578,8 @@ export const conditional: Lesson = {
       label: "Fill the gap",
       kind: "Step",
       body: [
-        "A distribution has to add to 1, and the survivors add to 0.333. So divide each by 0.333.",
-        "One sixth divided by two sixths is one half. Both bars rise to 0.5, and the chart is a distribution again.",
+        "A distribution has to add to 1, and the survivors add to 0.333. So divide each of them by 0.333.",
+        "One sixth divided by two sixths is one half. Both bars rise to 0.5 and the chart is a distribution again.",
       ],
       state: {
         kind: "bars",
@@ -599,28 +606,29 @@ export const conditional: Lesson = {
       label: "The rule, written down",
       kind: "Concept",
       body: [
-        "Keep the outcomes consistent with the evidence, then divide by how much mass they held. That is <strong>conditional probability</strong>: P(A given B) = P(A and B) / P(B).",
-        "The division is the whole content of the formula. Ruling things out is the easy half; remembering to rescale is the half people drop.",
+        "Those two moves are the whole of <strong>conditional probability</strong>: keep the outcomes the evidence allows, then divide by how much weight they held.",
+        "In symbols, P(A given B) = P(A and B) / P(B). The division is the content. Ruling things out is the easy half; remembering to rescale is the half people drop.",
       ],
       state: {
         kind: "bars",
         bars: [
-          { label: "the", value: 0.4 },
-          { label: "an", value: 0.25 },
-          { label: "my", value: 0.2 },
-          { label: "its", value: 0.1 },
-          { label: "our", value: 0.05 },
+          { label: "1", value: 0, muted: true },
+          { label: "2", value: 0, muted: true },
+          { label: "3", value: 0, muted: true },
+          { label: "4", value: 0, muted: true },
+          { label: "5", value: 0.5 },
+          { label: "6", value: 0.5 },
         ],
         yMax: 0.6,
-        yLabel: "probability of next word",
+        yLabel: "probability given the face is at least 5",
       },
     },
     {
       label: "Uneven survivors",
       kind: "Step",
       body: [
-        "A grammar constraint forbids two of these five words. The remaining three held 0.40, 0.20 and 0.10, which is 0.70 between them.",
-        "They were not equally likely to begin with, so they do not come out equally likely. Their ratios survive the conditioning untouched.",
+        "Same two moves on a chart that was never flat. A grammar rule forbids two of these five words.",
+        "The three left standing held 0.40, 0.20 and 0.10, which is 0.70 between them.",
       ],
       state: {
         kind: "bars",
@@ -640,7 +648,7 @@ export const conditional: Lesson = {
       kind: "Result",
       body: [
         "Divide each survivor by 0.70. The three become 0.571, 0.286 and 0.143, and those add to 1.",
-        "The first survivor was four times as likely as the last before the constraint, and it is four times as likely after. Conditioning moved the levels, not the ratios.",
+        "'the' was four times as likely as 'its' before the constraint and it is four times as likely after. Conditioning moved the levels, not the ratios.",
       ],
       state: {
         kind: "bars",
@@ -666,8 +674,8 @@ export const conditional: Lesson = {
       label: "Evidence that changes nothing",
       kind: "Limit",
       body: [
-        "Throw two dice. You are told the first one came up 6. The chart for the second die is below, after the news.",
-        "It is identical to the chart before the news. When conditioning leaves a distribution unchanged, the two events are <strong>independent</strong>, and that is the definition rather than a consequence.",
+        "Throw two dice. You are told the first one came up 6. Here is the chart for the second die, after the news.",
+        "It is the chart from before the news. When conditioning leaves a distribution unchanged, the two events are <strong>independent</strong>, and that is the definition rather than a consequence of one.",
       ],
       state: {
         kind: "bars",
@@ -692,7 +700,7 @@ export const conditional: Lesson = {
       kind: "Result",
       body: [
         "A language model computes exactly one thing: the distribution of the next token given everything before it. The prompt is the condition.",
-        "Unconditioned, the token ' Paris' is rare in English text. Conditioned on 'The capital of France is', it carries 0.72. Prompting is the act of choosing what to condition on.",
+        "Unconditioned, the word 'Paris' is rare in English text. Conditioned on 'The capital of France is', it carries 0.72. Prompting is the act of choosing what to condition on.",
       ],
       state: {
         kind: "bars",
@@ -720,83 +728,83 @@ export const bayes: Lesson = {
       label: "An accurate test",
       kind: "Concept",
       body: [
-        "A screening test for a disease catches 99 of every 100 people who have it. Among healthy people it raises a false alarm 5% of the time.",
-        "By any ordinary standard this is a good test. Hold on to both numbers: 0.99 and 0.05.",
+        "A screening test for a disease. Of every 100 people who have it, the test flags 99. Of every 100 who do not, it raises a false alarm in 5.",
+        "By any ordinary standard this is a good test. Hold on to both numbers.",
       ],
       state: {
         kind: "bars",
         bars: [
-          { label: "positive | sick", value: 0.99 },
-          { label: "positive | healthy", value: 0.05 },
+          { label: "flags the sick", value: 0.99, role: "good" },
+          { label: "false alarm", value: 0.05, role: "bad" },
         ],
         yMax: 1.1,
-        yLabel: "probability of a positive result",
+        yLabel: "chance of a positive result",
       },
     },
     {
-      label: "The population",
+      label: "Who gets screened",
       kind: "Step",
       body: [
-        "The disease affects 1 person in 100. Screen 10,000 people and about 100 of them have it; 9,900 do not.",
-        "This number has nothing to do with the test, and it is the one everybody forgets. It is called the <strong>base rate</strong>.",
+        "Screen 10,000 people. The disease affects 1 person in 100, so about 100 of them have it and 9,900 do not.",
+        "That split is a fact about the crowd, not about the test. It is called the <strong>base rate</strong>, and it is the number everybody drops.",
       ],
       state: {
         kind: "bars",
         bars: [
-          { label: "sick", value: 100 },
-          { label: "healthy", value: 9900 },
+          { label: "have it", value: 100 },
+          { label: "do not", value: 9900 },
         ],
         yMax: 11000,
         yLabel: "people out of 10,000",
       },
     },
     {
-      label: "The sick group",
+      label: "The 100 who have it",
       kind: "Step",
       body: [
-        "Of the 100 people who have the disease, the test flags 99 and misses 1.",
-        "That is the test working as advertised. These 99 are the results you want the screen to produce.",
+        "Run the test on those 100. It flags 99 of them and misses 1.",
+        "Those 99 are what the screen exists for.",
       ],
       state: {
         kind: "bars",
         bars: [
-          { label: "sick, positive", value: 99 },
-          { label: "sick, negative", value: 1 },
+          { label: "flagged", value: 99, role: "good" },
+          { label: "missed", value: 1, role: "bad" },
         ],
         yMax: 120,
-        yLabel: "people",
+        yLabel: "of the 100 who have the disease",
       },
     },
     {
-      label: "The healthy group",
+      label: "The 9,900 who do not",
       kind: "Step",
       body: [
-        "Of the 9,900 healthy people, 5% test positive anyway. 5% of 9,900 is 495.",
-        "A small error rate on a large group produces a large number of errors. 495 healthy people are about to get bad news.",
+        "Run the same test on the other 9,900. Five in every hundred come back positive anyway: 5% of 9,900 is 495.",
+        "Against a group that size, 495 is a sliver. It is also nearly five times the number of people in the whole screen who actually have the disease.",
       ],
       state: {
         kind: "bars",
         bars: [
-          { label: "healthy, positive", value: 495 },
-          { label: "healthy, negative", value: 9405 },
+          { label: "cleared", value: 9405, muted: true },
+          { label: "false alarm", value: 495, role: "bad" },
         ],
         yMax: 11000,
-        yLabel: "people",
+        yLabel: "of the 9,900 who do not",
       },
     },
     {
       label: "Count the positives",
       kind: "Result",
       body: [
-        "99 positives came from sick people and 495 came from healthy people. That is 594 positive results in all.",
-        "Pick one of those 594 at random and the chance they are actually sick is 99 / 594, which is exactly 1/6, or 16.7%.",
-        "The test was 99% accurate on the sick and wrong 5% of the time on the healthy, and a positive result still leaves you five to one in favour of being fine.",
+        "Put every positive result in one pile: 99 from sick people, 495 from healthy ones, 594 in all. Same 495 as the last step, on a scale that fits it.",
+        "Pick one of those 594 at random and the chance that person is really sick is 99 / 594, which is exactly 1/6.",
+        "A test that catches 99 of every 100 sick people, and a positive result still leaves five to one that you are fine.",
       ],
       state: {
         kind: "bars",
         bars: [
-          { label: "true positives", value: 99 },
-          { label: "false positives", value: 495 },
+          { label: "really sick", value: 99, role: "good" },
+          { label: "false alarm", value: 495, role: "bad" },
         ],
         yMax: 600,
         yLabel: "positive results out of 594",
@@ -814,14 +822,14 @@ export const bayes: Lesson = {
       label: "The same thing in symbols",
       kind: "Concept",
       body: [
-        "Multiply the base rate by how likely the evidence was under that hypothesis, then divide by how likely the evidence was overall. That is <strong>Bayes' rule</strong>.",
-        "Here: 0.01 x 0.99 is 0.0099, and the chance of a positive at all is 0.0099 + 0.0495 = 0.0594. Dividing gives 0.167, the same answer the headcount gave.",
+        "Take the base rate, multiply by how likely the evidence was if the hypothesis holds, divide by how likely the evidence was at all. That is <strong>Bayes' rule</strong>.",
+        "0.01 x 0.99 is 0.0099. A positive happens at all with chance 0.0099 + 0.0495 = 0.0594. Dividing gives 0.167, the answer the headcount already gave.",
       ],
       state: {
         kind: "bars",
         bars: [
-          { label: "before the test", value: 0.01 },
-          { label: "after a positive", value: 0.167 },
+          { label: "before the test", value: 0.01, role: "compare" },
+          { label: "after a positive", value: 0.167, role: "subject" },
         ],
         yMax: 0.25,
         yLabel: "P(sick)",
@@ -835,7 +843,7 @@ export const bayes: Lesson = {
       label: "Test again",
       kind: "Variation",
       body: [
-        "Run an independent second test on the same person. The belief after the first test, 0.167, becomes the base rate for the second.",
+        "Run a second, independent test on the same person. Your belief after the first test, 0.167, is the base rate going into the second.",
         "0.167 x 0.99 is 0.165, and 0.833 x 0.05 is 0.042. Dividing 0.165 by 0.207 gives 0.798. Two positives and the odds have flipped.",
       ],
       state: {
@@ -843,7 +851,7 @@ export const bayes: Lesson = {
         bars: [
           { label: "no test", value: 0.01 },
           { label: "one positive", value: 0.167 },
-          { label: "two positives", value: 0.798 },
+          { label: "two positives", value: 0.798, role: "subject" },
         ],
         yMax: 1,
         yLabel: "P(sick)",
@@ -861,8 +869,8 @@ export const bayes: Lesson = {
       label: "Why this matters",
       kind: "Result",
       body: [
-        "Hold the test fixed and vary only how common the disease is. At a base rate of 0.1% a positive means 1.9%; at 1% it means 16.7%; at 10% it means 68.8%.",
-        "This is precisely what happens to a fraud detector or an anomaly alarm. A classifier with excellent recall and a 5% false positive rate will still drown its operators in false alarms when the positive class is rare, and no amount of tuning the model changes the base rate.",
+        "Hold the test fixed and change only how common the disease is. At a base rate of 0.1% a positive means 1.9%; at 1% it means 16.7%; at 10% it means 68.8%.",
+        "This is what happens to a fraud detector or an anomaly alarm. A classifier that catches almost everything, with a 5% false alarm rate, still drowns its operators when the thing it hunts is rare, and no amount of tuning the model changes the base rate.",
       ],
       state: {
         kind: "bars",
@@ -887,8 +895,8 @@ export const maximumLikelihood: Lesson = {
       label: "A coin you did not make",
       kind: "Concept",
       body: [
-        "Someone hands you a bent coin. Its bias p, the probability of heads, is unknown and could be anything from 0 to 1.",
-        "You flip it ten times and get seven heads. The data is fixed now. The only thing still free is the guess.",
+        "Someone hands you a bent coin. How often it lands heads is unknown. Call that number p and think of it as a dial that could sit anywhere from 0 to 1.",
+        "You flip it ten times and get seven heads. The data is fixed now. The dial is the only thing still free.",
       ],
       state: {
         kind: "bars",
@@ -901,12 +909,12 @@ export const maximumLikelihood: Lesson = {
       },
     },
     {
-      label: "Score a guess",
+      label: "Score a setting",
       kind: "Step",
       body: [
-        "Every candidate p can be graded by one question: how probable would this exact run of flips be, if that were the true bias?",
-        "For p = 0.5 the answer is 0.5 to the tenth, 0.00098. For p = 0.7 it is 0.7 to the seventh times 0.3 cubed, 0.00222. The second guess makes the data about 2.3 times more probable.",
-        "That number is the <strong>likelihood</strong>. It is a function of the parameter, not of the data.",
+        "Put the dial somewhere and ask one question: if that were the truth, how probable would this exact run of flips be?",
+        "At p = 0.5 the answer is 0.5 to the tenth, 0.00098. At p = 0.7 it is 0.7 to the seventh times 0.3 cubed, 0.00222. The second setting makes the run you actually saw about 2.3 times more probable.",
+        "That score is the <strong>likelihood</strong>. It is a function of the dial, not of the data.",
       ],
       state: {
         kind: "bars",
@@ -925,10 +933,10 @@ export const maximumLikelihood: Lesson = {
       },
     },
     {
-      label: "Grade every guess at once",
+      label: "Grade every setting at once",
       kind: "Step",
       body: [
-        "Sweep p across its whole range instead of testing four values. The curve is the likelihood of seven heads in ten flips, for every possible bias.",
+        "Sweep the dial across its whole range instead of testing four spots. The curve is the likelihood of seven heads in ten flips, for every possible bias.",
         "It is zero at both ends, which is right: a coin that never lands heads cannot produce seven of them, and neither can one that never lands tails.",
       ],
       state: {
@@ -946,7 +954,7 @@ export const maximumLikelihood: Lesson = {
       kind: "Result",
       body: [
         "The peak sits at p = 0.7, which is 7 divided by 10. The estimate is just the fraction of heads you saw.",
-        "That is the <strong>maximum likelihood estimate</strong>. For many models the answer turns out to be the obvious summary of the data, and the machinery exists to tell you what the obvious summary is when the model is not simple.",
+        "That is the <strong>maximum likelihood estimate</strong>. For simple models the answer turns out to be the obvious summary of the data; the machinery exists to tell you what the obvious summary is when the model is not simple.",
       ],
       state: {
         kind: "graph",
@@ -962,8 +970,8 @@ export const maximumLikelihood: Lesson = {
       label: "Flip it into a loss",
       kind: "Step",
       body: [
-        "Likelihoods are products of many small numbers and underflow quickly. Take the logarithm and the product becomes a sum: 7 log 0.7 + 3 log 0.3 = -6.11.",
-        "Negate it and the hill becomes a valley. Maximising likelihood and minimising negative log-likelihood are the same operation, and the second is what an optimiser is built to do.",
+        "Likelihoods are products of many small numbers and a computer runs out of digits for them fast. Take the logarithm and the product becomes a sum: 7 log 0.7 + 3 log 0.3 = -6.11.",
+        "Negate it and the hill becomes a valley. Maximising likelihood and minimising negative log-likelihood are the same move, and the second is what an optimiser is built to do.",
       ],
       state: {
         kind: "graph",
@@ -986,25 +994,16 @@ export const maximumLikelihood: Lesson = {
       label: "Ten flips prove little",
       kind: "Limit",
       body: [
-        "The estimate 0.7 is the best guess available, and it is not strong evidence of bias. A perfectly fair coin produces 7 or more heads in 10 flips 17.2% of the time.",
-        "The highlighted bars are those runs. Roughly one fair coin in six would have handed you this data and fooled you the same way.",
+        "0.7 is the best guess available, and it is not evidence that the coin is bent. A perfectly fair coin gives 7 or more heads in 10 flips 17.2% of the time.",
+        "That is the lit bar. Roughly one fair coin in six would have handed you this data and fooled you the same way.",
       ],
       state: {
         kind: "bars",
         bars: [
-          { label: "0", value: 0.001, muted: true },
-          { label: "1", value: 0.01, muted: true },
-          { label: "2", value: 0.044, muted: true },
-          { label: "3", value: 0.117, muted: true },
-          { label: "4", value: 0.205, muted: true },
-          { label: "5", value: 0.246, muted: true },
-          { label: "6", value: 0.205, muted: true },
-          { label: "7", value: 0.117 },
-          { label: "8", value: 0.044 },
-          { label: "9", value: 0.01 },
-          { label: "10", value: 0.001 },
+          { label: "0 to 6 heads", value: 0.828, muted: true },
+          { label: "7 to 10 heads", value: 0.172 },
         ],
-        yMax: 0.32,
+        yMax: 1,
         yLabel: "P(heads count) if the coin is fair",
       },
     },
@@ -1012,8 +1011,8 @@ export const maximumLikelihood: Lesson = {
       label: "More data, sharper peak",
       kind: "Variation",
       body: [
-        "Flip 100 times and get 70 heads. The estimate is still 0.7, but the curve around it has collapsed inwards. The faint curve is the ten-flip version, scaled to the same height.",
-        "With 10 flips the estimate wobbles by about 0.145; with 100 flips, by about 0.046. Ten times the data bought three times the precision, because the spread falls with the square root of the count.",
+        "Flip 100 times and get 70 heads. The estimate is still 0.7, and the curve around it has collapsed inwards. The faint curve is the ten-flip version, scaled to the same height.",
+        "With 10 flips the estimate wobbles by about 0.145; with 100 flips, by about 0.046. Ten times the data bought three times the precision, because the wobble falls with the square root of the count.",
       ],
       state: {
         kind: "graph",
@@ -1037,8 +1036,8 @@ export const maximumLikelihood: Lesson = {
       label: "Why this matters",
       kind: "Result",
       body: [
-        "Training a model is this procedure with billions of parameters instead of one. The weights play the role of p, the training set plays the role of the seven heads.",
-        "Gradient descent is how the peak gets found when there is no formula for it. The loss being minimised is the negative log-likelihood, which for a classifier has a name of its own.",
+        "Training a model is this procedure with billions of dials instead of one. The weights play the part of p; the training set plays the part of the seven heads.",
+        "Gradient descent is how the bottom gets found when there is no formula for it. The loss being minimised is the negative log-likelihood, which for a classifier has a name of its own.",
       ],
       state: {
         kind: "graph",
@@ -1062,8 +1061,8 @@ export const crossEntropy: Lesson = {
       label: "The model hedges",
       kind: "Concept",
       body: [
-        "A classifier shown a photograph does not answer 'cat'. It answers with a distribution over all four classes: 0.60, 0.25, 0.10, 0.05.",
-        "The photograph is in fact a cat. The question is how much to penalise this answer.",
+        "Phones sort photographs by what is in them. Shown this one, the sorter does not answer 'cat'. It answers with weights over four classes: 0.60, 0.25, 0.10, 0.05.",
+        "The photograph is in fact a cat. The question is what that answer should cost.",
       ],
       state: {
         kind: "bars",
@@ -1081,8 +1080,8 @@ export const crossEntropy: Lesson = {
       label: "Only one bar is read",
       kind: "Step",
       body: [
-        "The loss looks at exactly one number: the probability the model put on the true class. Here that is 0.60. The other three bars are ignored.",
-        "They are not really ignored, of course. They had to come out of the same total of 1, so pushing 0.60 up forces them down. One number is enough to control all four.",
+        "The cost reads exactly one number: the weight on the true class. Here that is 0.60. The other three go grey.",
+        "They are not really ignored. All four came out of the same total of 1, so pushing 0.60 up forces them down. One number controls the lot.",
       ],
       state: {
         kind: "bars",
@@ -1100,8 +1099,8 @@ export const crossEntropy: Lesson = {
       label: "Negative log of that number",
       kind: "Result",
       body: [
-        "The loss is -log p, where p is the probability on the correct class. For 0.60 that is 0.51.",
-        "The shape is the point. At p = 1 the loss is 0. It climbs gently as p falls to 0.5, then turns and runs to infinity as p approaches 0.",
+        "The cost is -log p, where p is the weight on the correct class. For 0.60 that is 0.51.",
+        "The shape is the point. At p = 1 the cost is 0. It climbs gently as p falls to 0.5, then turns and runs off the top as p approaches 0.",
         "This is <strong>cross-entropy</strong>, and nearly every classifier and language model in use is trained on it.",
       ],
       state: {
@@ -1109,7 +1108,7 @@ export const crossEntropy: Lesson = {
         f: (p: number) => -Math.log(p),
         domain: [0.01, 1],
         yRange: [0, 5],
-        points: [{ x: 0.6, label: "p = 0.6, loss 0.51" }],
+        points: [{ x: 0.6, label: "p = 0.6, cost 0.51" }],
         xLabel: "probability on the correct class",
         yLabel: "loss",
       },
@@ -1126,13 +1125,13 @@ export const crossEntropy: Lesson = {
       label: "Confident and wrong",
       kind: "Limit",
       body: [
-        "Now the model answers 'dog' with 0.97 and leaves 0.01 on cat. The photograph is still a cat.",
-        "The loss is -log 0.01 = 4.61, nine times the penalty for the hedged answer. Confidence in the wrong direction is punished far harder than uncertainty.",
+        "Now the sorter says 'dog' with 0.97 and leaves 0.01 on cat. The photograph is still a cat.",
+        "-log 0.01 = 4.61, nine times the cost of the hedge. Being sure and wrong is punished far harder than being unsure.",
       ],
       state: {
         kind: "bars",
         bars: [
-          { label: "cat", value: 0.01 },
+          { label: "cat", value: 0.01, role: "bad" },
           { label: "dog", value: 0.97, muted: true },
           { label: "fox", value: 0.01, muted: true },
           { label: "owl", value: 0.01, muted: true },
@@ -1149,13 +1148,13 @@ export const crossEntropy: Lesson = {
       label: "Confident and right",
       kind: "Variation",
       body: [
-        "Swap the labels: 0.97 on cat, and the photograph is a cat. The loss is -log 0.97 = 0.03.",
-        "0.03 against 4.61. The same model architecture, the same four numbers, differing only in which class got the mass, and the penalty differs by a factor of 150.",
+        "Swap the two: 0.97 on cat, and the photograph is a cat. -log 0.97 = 0.03.",
+        "0.03 against 4.61. The same four numbers, differing only in which class got the weight, and the cost differs by a factor of 150.",
       ],
       state: {
         kind: "bars",
         bars: [
-          { label: "cat", value: 0.97 },
+          { label: "cat", value: 0.97, role: "good" },
           { label: "dog", value: 0.01, muted: true },
           { label: "fox", value: 0.01, muted: true },
           { label: "owl", value: 0.01, muted: true },
@@ -1175,8 +1174,8 @@ export const crossEntropy: Lesson = {
       label: "One batch",
       kind: "Step",
       body: [
-        "Five examples, with probabilities 0.90, 0.60, 0.30, 0.95 and 0.02 on their correct classes. Their losses are 0.11, 0.51, 1.20, 0.05 and 3.91.",
-        "The average is 1.16, and the single worst example contributes 68% of it. A batch loss is usually dominated by the handful of examples the model is confidently wrong about.",
+        "Five photographs. The sorter put 0.90, 0.60, 0.30, 0.95 and 0.02 on their correct classes, so the costs are 0.11, 0.51, 1.20, 0.05 and 3.91.",
+        "The average is 1.16, and the single worst photograph contributes 68% of it. A batch loss is usually dominated by the handful of examples the model is confidently wrong about.",
       ],
       state: {
         kind: "bars",
@@ -1185,7 +1184,7 @@ export const crossEntropy: Lesson = {
           { label: "0.60", value: 0.51 },
           { label: "0.30", value: 1.2 },
           { label: "0.95", value: 0.05 },
-          { label: "0.02", value: 3.91 },
+          { label: "0.02", value: 3.91, role: "bad" },
         ],
         yMax: 4.5,
         yLabel: "loss per example",
@@ -1196,8 +1195,8 @@ export const crossEntropy: Lesson = {
       label: "Where the name comes from",
       kind: "Concept",
       body: [
-        "In general cross-entropy compares two distributions: the target and the prediction. It sums the target's probability times the negative log of the model's, across all classes.",
-        "When the target is a one-hot label, every term but one is multiplied by zero, and the sum collapses to -log p on the true class. The general formula and the simple rule are the same thing.",
+        "In general cross-entropy compares two lists: the target and the prediction. Multiply the target's weight by the negative log of the model's, then add across the classes.",
+        "A real label puts 1 on one class and 0 on the rest, so every term but one is multiplied by zero and the sum collapses to -log p on the true class. The general formula and the simple rule are the same thing.",
       ],
       state: {
         kind: "graph",
@@ -1205,9 +1204,9 @@ export const crossEntropy: Lesson = {
         domain: [0.01, 1],
         yRange: [0, 5],
         points: [
-          { x: 0.97, label: "0.03" },
-          { x: 0.6, label: "0.51" },
-          { x: 0.1, label: "2.30" },
+          { x: 0.97, label: "right, 0.03", role: "good" },
+          { x: 0.6, label: "hedged, 0.51" },
+          { x: 0.01, label: "wrong, 4.61", role: "bad" },
         ],
         xLabel: "probability on the correct class",
         yLabel: "loss",
@@ -1217,8 +1216,8 @@ export const crossEntropy: Lesson = {
       label: "Why this matters",
       kind: "Result",
       body: [
-        "A language model's loss is cross-entropy over the vocabulary at every position. Exponentiate it and you get perplexity, which is the headline number in every model card.",
-        "A loss of 2.0 means perplexity 7.4: the model is as uncertain as it would be choosing uniformly among 7.4 tokens. Dropping the loss to 1.0 cuts that to 2.7, which is why a difference of 0.1 in loss is treated as significant.",
+        "A language model's loss is cross-entropy over the vocabulary at every position. Raise e to that number and you get perplexity, the headline figure on every model card.",
+        "A loss of 2.0 means perplexity 7.4: the model is as uncertain as it would be picking evenly among 7.4 words. Dropping the loss to 1.0 cuts that to 2.7, which is why a difference of 0.1 in loss is treated as significant.",
       ],
       state: {
         kind: "bars",
@@ -1244,8 +1243,8 @@ export const sampling: Lesson = {
       label: "The model stops here",
       kind: "Concept",
       body: [
-        "After 'The cat sat on the', the model produces a distribution over the vocabulary. Six tokens carry essentially all of it; everything else rounds to zero.",
-        "The model's job ends at this chart. Turning it into a single token is a separate decision, made outside the network, by code you control.",
+        "After 'The cat sat on the', the model produces a weight for every word it knows. Six carry essentially all of it; everything else rounds to zero.",
+        "The model's job ends at this chart. Turning it into a single word is a separate decision, made outside the network, by code you control.",
       ],
       state: {
         kind: "bars",
@@ -1265,8 +1264,8 @@ export const sampling: Lesson = {
       label: "Take the tallest bar",
       kind: "Step",
       body: [
-        "The simplest rule is to pick the most likely token every time. This is <strong>greedy</strong> decoding, and it is deterministic: the same prompt gives the same output forever.",
-        "It throws away 36% of the distribution at this step alone, and it tends to fall into loops, because the token that makes a phrase likely also makes repeating that phrase likely.",
+        "The simplest rule is to take the tallest bar every time. This is <strong>greedy</strong> decoding, and it is deterministic: the same prompt gives the same output forever.",
+        "It throws away 36% of the chart at this one word, and it tends to fall into loops, because the word that makes a phrase likely also makes repeating that phrase likely.",
       ],
       state: {
         kind: "bars",
@@ -1283,11 +1282,11 @@ export const sampling: Lesson = {
       },
     },
     {
-      label: "Draw in proportion",
+      label: "Draw from a bag",
       kind: "Step",
       body: [
-        "The alternative is to draw a token at random with exactly these weights. Across 100 generations, 'mat' comes up about 64 times, 'floor' about 16, 'grass' about twice.",
-        "Nothing is discarded and nothing is invented. Rare tokens stay rare, which is both the appeal and the risk.",
+        "The alternative is a bag of 100 tickets: 64 say 'mat', 16 say 'floor', 2 say 'grass'. Reach in without looking and read one.",
+        "Nothing is thrown away and nothing is invented. Rare words stay exactly as rare as the model made them, which is both the appeal and the risk.",
       ],
       state: {
         kind: "bars",
@@ -1300,15 +1299,15 @@ export const sampling: Lesson = {
           { label: "grass", value: 2 },
         ],
         yMax: 80,
-        yLabel: "draws per 100",
+        yLabel: "tickets in the bag",
       },
     },
     {
       label: "Temperature below 1",
       kind: "Variation",
       body: [
-        "Before the softmax, divide every logit by a number T. At T = 0.5 the gaps between scores double, and the softmax exaggerates them.",
-        "'mat' climbs from 0.64 to 0.916 and 'grass' falls from 0.02 to 0.001. The ranking has not changed; only the contrast has.",
+        "Before the softmax, divide every score by a number T. Nothing is added or removed; the gaps between scores are stretched or squeezed. It works like a contrast dial.",
+        "At T = 0.5 the gaps double. 'mat' climbs from 0.64 to 0.916 and 'grass' falls from 0.02 to 0.001. The order of the bars has not changed; only the contrast has.",
       ],
       state: {
         kind: "bars",
@@ -1335,8 +1334,8 @@ export const sampling: Lesson = {
       label: "Temperature above 1",
       kind: "Variation",
       body: [
-        "At T = 2 the logits are halved, the gaps shrink, and the distribution flattens. 'mat' drops to 0.387 while 'grass' rises to 0.068.",
-        "Raising the temperature does not make a model more creative in any useful sense. It moves mass towards tokens the model scored lower, which is sometimes an interesting word and sometimes a broken one.",
+        "Turn the dial the other way. At T = 2 the gaps halve and the chart flattens: 'mat' drops to 0.387 while 'grass' rises to 0.068.",
+        "Raising the temperature does not make a model more creative in any useful sense. It moves weight towards words the model scored lower, which is sometimes an interesting word and sometimes a broken one.",
       ],
       state: {
         kind: "bars",
@@ -1356,8 +1355,8 @@ export const sampling: Lesson = {
       label: "Cut the tail at k",
       kind: "Step",
       body: [
-        "<strong>Top-k</strong> keeps the k highest tokens and deletes the rest. With k = 3 the last three go, taking 0.12 of the mass with them.",
-        "What survives is rescaled by dividing by 0.88, exactly as in conditional probability: 0.727, 0.182 and 0.091. The ratios among the survivors are untouched.",
+        "<strong>Top-k</strong> takes tickets out of the bag: keep the k highest words, bin the rest. With k = 3 the last three go, taking 0.12 of the weight with them.",
+        "What survives is divided by 0.88, exactly the rescaling from conditional probability: 0.727, 0.182 and 0.091. The ratios among the survivors are untouched.",
       ],
       state: {
         kind: "bars",
@@ -1374,18 +1373,18 @@ export const sampling: Lesson = {
       },
       facts: {
         rows: [
-          ["Kept mass", "0.64 + 0.16 + 0.08 = 0.88"],
-          ["Cut mass", "0.12"],
+          ["Kept weight", "0.64 + 0.16 + 0.08 = 0.88"],
+          ["Cut weight", "0.12"],
           ["mat after rescaling", "0.64 / 0.88 = 0.727"],
         ],
       },
     },
     {
-      label: "Cut by mass instead",
+      label: "Cut by weight instead",
       kind: "Variation",
       body: [
-        "A fixed k is clumsy, because some positions have one plausible token and others have forty. <strong>Top-p</strong> fixes the mass instead of the count.",
-        "With p = 0.9, take tokens from the top until the running total passes 0.9. Here 0.64, 0.80, 0.88 and then 0.94 crosses it, so four tokens survive and are divided by 0.94.",
+        "A fixed k is clumsy, because some positions have one plausible word and others have forty. <strong>Top-p</strong> fixes the weight kept instead of the count.",
+        "With p = 0.9, take words from the top until the running total passes 0.9. Here 0.64, 0.80, 0.88, then 0.94 crosses it. Four words survive and are divided by 0.94.",
       ],
       state: {
         kind: "bars",
@@ -1409,8 +1408,8 @@ export const sampling: Lesson = {
       label: "Why this matters",
       kind: "Result",
       body: [
-        "Each bar is the mass left on the top token as temperature rises. At T = 0.5 it holds 0.916; at T = 4 it holds 0.265 and the chart is close to the flat line at 0.167.",
-        "This is the knob behind the advice in the AI Engineering track. Use temperature 0 for extraction, classification and tool arguments, where you want the same answer twice. Raise it when you want a different draft each time, and remember that every sample was always available at every setting.",
+        "Each bar is the weight left on the top word as the temperature rises. At T = 0.5 it holds 0.916; at T = 4 it holds 0.265 and the chart is closing on the flat line at 0.167.",
+        "Use temperature 0 for extraction, classification and tool arguments, where you want the same answer twice. Raise it when you want a different draft each time, and remember that every one of those drafts was available at every setting.",
       ],
       state: {
         kind: "bars",
@@ -1421,7 +1420,7 @@ export const sampling: Lesson = {
           { label: "T = 4", value: 0.265 },
         ],
         yMax: 1.1,
-        yLabel: "mass on the top token",
+        yLabel: "weight on the top word",
         rule: { at: 0.167, label: "uniform, 0.167" },
       },
     },
