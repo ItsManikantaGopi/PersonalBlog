@@ -87,7 +87,11 @@ export function Bars3D({ scene }: { scene: BarsScene }) {
         return (
           <mesh key={b.label} position={[x0 + i * slot, bh / 2, 0]}>
             <boxGeometry args={[w, bh, DEPTH]} />
-            {solid(b.muted ? pal.dim : C.subject, { opacity: b.muted ? 0.38 : 1 })}
+            {/* Stated role wins over muted, and over the flat default, so the
+                colour agrees with what the lesson's own words claim. */}
+            {solid(b.role ? C[b.role] : b.muted ? pal.dim : C.subject, {
+              opacity: b.muted && !b.role ? 0.38 : 1,
+            })}
           </mesh>
         );
       })}

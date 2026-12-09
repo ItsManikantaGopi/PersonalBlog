@@ -179,13 +179,24 @@ function roleOf(vectors: PlaneVector[]): string[] {
 
   for (const v of vectors) {
     const kind = v.kind ?? "primary";
-    if (kind === "ghost" || colour.has(key(v))) continue;
+    // A vector that states its role is not inferred about, and must not eat a
+    // support colour either, or the arrows that ARE inferred shift along.
+    if (v.role || kind === "ghost" || colour.has(key(v))) continue;
     if (LEADS.has(kind)) colour.set(key(v), C.subject);
     else colour.set(key(v), support[Math.min(next++, support.length - 1)]!);
   }
 
+  // A lesson that says what an arrow is for is taken at its word. The
+  // inference below is the fallback for the lessons that say nothing, which is
+  // still most of them. It is also what makes the 2D and 3D views agree: they
+  // infer differently, so a stated role is the only way the same arrow is the
+  // same colour in both.
   return vectors.map((v) =>
-    (v.kind ?? "primary") === "ghost" ? C.muted : (colour.get(key(v)) ?? C.neutral),
+    v.role
+      ? C[v.role]
+      : (v.kind ?? "primary") === "ghost"
+        ? C.muted
+        : (colour.get(key(v)) ?? C.neutral),
   );
 }
 
