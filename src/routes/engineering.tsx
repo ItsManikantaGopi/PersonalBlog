@@ -9,8 +9,6 @@ import {
   skillGroups,
   education,
   serviceOffer,
-  problems,
-  engagementSteps,
 } from "@/data/portfolio";
 
 const siteUrl = profile.site;
@@ -54,7 +52,6 @@ export const Route = createFileRoute("/engineering")({
 
 const nav = [
   { href: "#results", label: "Results" },
-  { href: "#problems", label: "Problems" },
   { href: "#work", label: "Work" },
   { href: "#consulting", label: "Services" },
   { href: "#experience", label: "Experience" },
@@ -199,22 +196,7 @@ function EngineeringProfile() {
           </dl>
         </Section>
 
-        <Section id="problems" index="02" title="Problems I solve">
-          <ol className="border-t border-border">
-            {problems.map((p) => (
-              <li key={p.title} className="border-b border-border py-6">
-                <h3 className="text-xl font-normal tracking-tight">{p.title}</h3>
-                <p className="mt-2 leading-relaxed text-muted-foreground">{p.summary}</p>
-                <p className="mt-3 border-l border-border pl-4 text-sm leading-relaxed text-muted-foreground">
-                  <span className="fig-label">Proof · </span>
-                  {p.evidence}
-                </p>
-              </li>
-            ))}
-          </ol>
-        </Section>
-
-        <Section id="work" index="03" title="Work">
+        <Section id="work" index="02" title="Work">
           <ol className="border-t border-border">
             {projects.map((p) => (
               <li key={p.slug} className="border-b border-border py-6">
@@ -242,16 +224,12 @@ function EngineeringProfile() {
           </ol>
         </Section>
 
-        <Section id="consulting" index="04" title="Services">
+        <Section id="consulting" index="03" title="Services">
           <ol className="border-t border-border">
             {serviceOffer.map((s) => (
               <li key={s.title} className="border-b border-border py-6">
                 <h3 className="text-xl font-normal tracking-tight">{s.title}</h3>
                 <p className="mt-2 leading-relaxed text-muted-foreground">{s.summary}</p>
-                <p className="mt-3 text-sm text-muted-foreground">
-                  <span className="fig-label">Fit · </span>
-                  {s.fit}
-                </p>
                 <p className="mt-1.5 text-sm text-muted-foreground">
                   <span className="fig-label">You get · </span>
                   {s.deliverable}
@@ -259,26 +237,6 @@ function EngineeringProfile() {
               </li>
             ))}
           </ol>
-
-          <div className="mt-10">
-            <p className="rule-label">How an engagement works</p>
-            <ol className="mt-4 border-t border-border">
-              {engagementSteps.map((s) => (
-                <li
-                  key={s.step}
-                  className="grid gap-1 border-b border-border py-5 md:grid-cols-[40px_1fr] md:gap-6"
-                >
-                  <span className="font-mono text-sm text-muted-foreground">{s.step}</span>
-                  <div>
-                    <h4 className="text-base">{s.title}</h4>
-                    <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                      {s.detail}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
 
           <div className="mt-8 flex flex-wrap gap-3">
             <a {...bookingProps} className={primaryCtaClass}>
@@ -290,7 +248,7 @@ function EngineeringProfile() {
           </div>
         </Section>
 
-        <Section id="experience" index="05" title="Experience">
+        <Section id="experience" index="04" title="Experience">
           <ol className="border-t border-border">
             {roles.map((r) => (
               <li key={r.title + r.period} className="border-b border-border py-7">
@@ -300,26 +258,25 @@ function EngineeringProfile() {
                 </div>
                 <p className="mt-1 font-mono text-[11px] text-muted-foreground">{r.company}</p>
                 <p className="mt-3 leading-relaxed text-muted-foreground">{r.summary}</p>
-                <ul className="mt-4 space-y-2">
-                  {r.highlights.map((h) => (
-                    <li
-                      key={h}
-                      className="flex gap-3 text-sm leading-relaxed text-muted-foreground"
-                    >
-                      <span className="mt-2 h-px w-3 shrink-0 bg-border" aria-hidden="true" />
-                      <span>{h}</span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-4 font-mono text-[11px] text-muted-foreground">
-                  {r.stack.join(" · ")}
-                </p>
+                {r.highlights.length ? (
+                  <ul className="mt-4 space-y-2">
+                    {r.highlights.map((h) => (
+                      <li
+                        key={h}
+                        className="flex gap-3 text-sm leading-relaxed text-muted-foreground"
+                      >
+                        <span className="mt-2 h-px w-3 shrink-0 bg-border" aria-hidden="true" />
+                        <span>{h}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
               </li>
             ))}
           </ol>
         </Section>
 
-        <Section id="skills" index="06" title="Toolkit">
+        <Section id="skills" index="05" title="Toolkit">
           <dl className="border-t border-border">
             {skillGroups.map((g) => (
               <div
@@ -344,7 +301,7 @@ function EngineeringProfile() {
           </dl>
         </Section>
 
-        <Section id="contact" index="07" title="Contact">
+        <Section id="contact" index="06" title="Contact">
           <div className="flex flex-wrap gap-3">
             <a {...bookingProps} className={primaryCtaClass}>
               Book a free call ↗

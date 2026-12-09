@@ -234,10 +234,6 @@ function Home() {
                 </dd>
               </div>
             ))}
-            <div className="grid gap-1 border-b border-border py-4 md:grid-cols-[88px_minmax(0,1fr)] md:gap-6">
-              <dt className="fig-label md:pt-1">Location</dt>
-              <dd className="font-mono text-sm text-muted-foreground">{profile.location}</dd>
-            </div>
           </dl>
         </Section>
       </main>
