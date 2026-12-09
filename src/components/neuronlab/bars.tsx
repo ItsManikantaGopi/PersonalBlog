@@ -45,7 +45,12 @@ const span = (text: string, size: number) => text.length * size * ADVANCE;
 const RECEDE = 0.4;
 
 export function Bars({ scene }: { scene: BarsScene }) {
-  const max = (scene.yMax ?? Math.max(...scene.bars.map((b) => b.value)) * 1.15) || 1;
+  const values = scene.bars.map((b) => b.value);
+  const hi = (scene.yMax ?? Math.max(...values) * 1.15) || 1;
+  // The axis floor. 0 unless the lesson says otherwise or a value is negative,
+  // so every figure that was right before is unchanged.
+  const lo = scene.yMin ?? Math.min(0, ...values);
+  const range = hi - lo || 1;
   const n = scene.bars.length;
   const slot = (W - PAD * 2) / n;
   // `slot - DX - 12` keeps the side face inside the gap; the rest is the old
@@ -55,16 +60,29 @@ export function Bars({ scene }: { scene: BarsScene }) {
   const base = H - PAD - 18;
   // Headroom above the tallest bar for its top face (DY) and its value.
   const ceiling = PAD + 24;
-  const sy = (v: number) => base - Math.min(Math.max(v / max, 0), 1) * (base - ceiling);
+  const sy = (v: number) => base - Math.min(Math.max((v - lo) / range, 0), 1) * (base - ceiling);
+  // Where a bar stands. The zero line when it is on the axis, the floor
+  // otherwise, which is what keeps a cut axis standing on the ground.
+  const zero = sy(Math.min(Math.max(0, lo), hi));
 
   // Eased in screen units rather than in the data: a step often changes the
   // scale as well as the numbers, and what the reader is watching is the bar,
   // so each one travels from where it was drawn to where it now belongs.
-  const heights = useEased(scene.bars.map((b) => base - sy(b.value)));
+  // The TOP of each bar is what travels, not its height: a bar that crosses
+  // zero changes which end is anchored, and easing the height would make it
+  // grow downward out of its own baseline on the way.
+  const tops = useEased(scene.bars.map((b) => sy(b.value)));
+  const zeroY = useEasedValue(zero);
   // The threshold travels with the bars, or it would cut them at the wrong
   // height for the length of the transition.
   const ruleY = useEasedValue(scene.rule ? sy(scene.rule.at) : base);
-  const barH = (i: number) => Math.max(MIN_H, heights[i] ?? MIN_H);
+  /** True when the value hangs below zero rather than rising from it. */
+  const below = (i: number) => (tops[i] ?? zeroY) > zeroY + 0.5;
+  // Derived from the DRAWN height, not the raw one. A value too small to see
+  // is still drawn MIN_H tall, and a top taken straight from the data would
+  // put that bar's label inside it.
+  const barTop = (i: number) => (below(i) ? zeroY : zeroY - barH(i));
+  const barH = (i: number) => Math.max(MIN_H, Math.abs(zeroY - (tops[i] ?? zeroY)));
 
   // Which bar the reader is pointing at or has tabbed to, if any.
   const [active, setActive] = useState<number | null>(null);
@@ -86,7 +104,7 @@ export function Bars({ scene }: { scene: BarsScene }) {
   const recede = (i: number) => (chosen === null || active === i ? 1 : RECEDE);
   const readout = chosen ? `${chosen.label}  ${chosen.value}` : "";
   const readoutHalf = span(readout, 13) / 2 + 6;
-  const readoutY = active === null ? 0 : base - barH(active) + DY - 10;
+  const readoutY = active === null ? 0 : barTop(active) + DY - 10;
   const readoutX = Math.min(
     Math.max(active === null ? 0 : mid(active), gx0 + readoutHalf),
     gx1 + DX - readoutHalf,
@@ -97,7 +115,7 @@ export function Bars({ scene }: { scene: BarsScene }) {
   // pointer moves on, and nothing else in the figure moves meanwhile.
   const covered = (i: number) => {
     if (!chosen || i === active) return false;
-    if (Math.abs(base - barH(i) + DY - 10 - readoutY) > 15) return false;
+    if (Math.abs(barTop(i) + DY - 10 - readoutY) > 15) return false;
     return Math.abs(mid(i) - readoutX) < readoutHalf + span(String(scene.bars[i]!.value), 13) / 2;
   };
 
@@ -175,10 +193,14 @@ export function Bars({ scene }: { scene: BarsScene }) {
         const reach = 0.5 + 0.5 * Math.min(1, h / 44);
         return (
           <g key={`bar-${b.label}-${i}`}>
-            <Contact cx={x + bw / 2 + DX / 2} cy={base + 1} rx={(bw / 2 + DX / 2 + 2) * reach} />
+            <Contact
+              cx={x + bw / 2 + DX / 2}
+              cy={(below(i) ? barTop(i) + h : zeroY) + 1}
+              rx={(bw / 2 + DX / 2 + 2) * reach}
+            />
             <Prism
               x={x}
-              y={base - h}
+              y={barTop(i)}
               w={bw}
               h={h}
               colour={tone(b)}
@@ -206,13 +228,28 @@ export function Bars({ scene }: { scene: BarsScene }) {
       {/* The front edge of the ground: the baseline every bar stands on. */}
       <line
         x1={gx0}
-        y1={base}
+        y1={zeroY}
         x2={gx1}
-        y2={base}
+        y2={zeroY}
         stroke="currentColor"
         strokeWidth="1.2"
         opacity="0.8"
       />
+
+      {/* A cut axis makes small differences look large, so the figure admits
+          it rather than letting the reader assume the bars start at nothing. */}
+      {lo > 0 && (
+        <text
+          x={gx0}
+          y={base + 34}
+          fontFamily={MONO}
+          fontSize="10.5"
+          fill="currentColor"
+          opacity="0.5"
+        >
+          {`axis starts at ${lo}, not 0`}
+        </text>
+      )}
 
       {/* Every piece of text last, so no extrusion can sit on top of it. */}
       {scene.bars.map((b, i) => {
@@ -225,17 +262,33 @@ export function Bars({ scene }: { scene: BarsScene }) {
               // bar, so it carries the card's colour behind it.
               <Readout x={readoutX} y={readoutY} text={readout} />
             ) : covered(i) ? null : (
-              <text
-                x={mid(i)}
-                y={base - h + DY - 10}
-                textAnchor="middle"
-                fontFamily={MONO}
-                fontSize="13"
-                fill="currentColor"
-                opacity={b.muted ? 0.5 : 1}
-              >
-                {b.value}
-              </text>
+              <>
+                {/* A bar whose top lands on the threshold had its value struck
+                    through by the dashed line. The plate is only drawn when
+                    that actually happens, so no other figure gains a box. */}
+                {scene.rule !== undefined &&
+                  Math.abs((below(i) ? barTop(i) + h + 16 : barTop(i) + DY - 10) - ruleY) < 11 && (
+                    <rect
+                      x={mid(i) - span(String(b.value), 13) / 2 - 4}
+                      y={(below(i) ? barTop(i) + h + 16 : barTop(i) + DY - 10) - 12}
+                      width={span(String(b.value), 13) + 8}
+                      height={16}
+                      rx="2"
+                      fill={PLATE}
+                    />
+                  )}
+                <text
+                  x={mid(i)}
+                  y={below(i) ? barTop(i) + h + 16 : barTop(i) + DY - 10}
+                  textAnchor="middle"
+                  fontFamily={MONO}
+                  fontSize="13"
+                  fill="currentColor"
+                  opacity={b.muted ? 0.5 : 1}
+                >
+                  {b.value}
+                </text>
+              </>
             )}
             <text
               x={mid(i)}
