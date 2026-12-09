@@ -2,7 +2,10 @@
 
 Professional portfolio and engineering writing site for Manikanta Gopi.
 
-The site is positioned around production backend systems, platform engineering, infrastructure cost optimization, Kubernetes, cloud migrations, reliability, and focused technical consulting.
+Two pages, one monochrome theme — white type and white-stroke diagrams on a black page, serif for prose and mono for structure.
+
+- `/` — research notes: expertise, the research notes themselves (question, method, finding, figure), and contact. Nothing else.
+- `/engineering` — the software engineering profile: results, problems, work, services, experience and toolkit.
 
 ## Development
 
@@ -21,13 +24,13 @@ npm run build
 
 ## Content
 
-Portfolio content is centralized in `src/data/portfolio.ts`.
+All content is centralized in `src/data/portfolio.ts`.
 
 - Profile and contact details
-- Consulting services
-- Engineering problems and evidence
-- Results and production outcomes
-- Experience and skills
-- Writing links
+- `expertise` and `research` — the homepage
+- Consulting services, problems, results, projects, experience and skills — `/engineering`
+
+Diagrams live in `src/components/diagram.tsx`: hand-drawn SVG in a single ink
+colour, inherited through `currentColor`, so figures stay white-on-black.
 
 Professional static assets live under `public/`.

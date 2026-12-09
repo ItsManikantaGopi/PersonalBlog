@@ -5,17 +5,20 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Design system: engineering-desk dark theme.
- * Ink background, warm amber accent, mono for structure, grotesk for prose.
+ * Design system: research notebook.
+ * Pure black page, white ink, hairline rules. No colour anywhere —
+ * emphasis comes from weight, rules and figures, not hue.
+ * Serif for prose, mono for structure, labels and diagrams.
  */
 
 @theme inline {
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: 0px;
+  --radius-md: 1px;
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
-  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --radius-xl: calc(var(--radius) + 2px);
+  --radius-2xl: calc(var(--radius) + 4px);
+  --font-sans: "Newsreader", ui-serif, Georgia, "Times New Roman", serif;
+  --font-serif: "Newsreader", ui-serif, Georgia, "Times New Roman", serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -42,35 +45,29 @@
 }
 
 :root {
-  --radius: 0.5rem;
-  --background: oklch(0.17 0.012 250);
-  --foreground: oklch(0.94 0.008 250);
-  --surface: oklch(0.21 0.014 252);
-  --surface-raised: oklch(0.25 0.016 254);
-  --card: oklch(0.21 0.014 252);
-  --card-foreground: oklch(0.94 0.008 250);
-  --popover: oklch(0.21 0.014 252);
-  --popover-foreground: oklch(0.94 0.008 250);
-  --primary: oklch(0.78 0.15 68);
-  --primary-foreground: oklch(0.18 0.02 60);
-  --secondary: oklch(0.27 0.016 254);
-  --secondary-foreground: oklch(0.94 0.008 250);
-  --muted: oklch(0.25 0.014 252);
-  --muted-foreground: oklch(0.68 0.012 252);
-  --accent: oklch(0.72 0.11 195);
-  --accent-foreground: oklch(0.18 0.02 200);
-  --destructive: oklch(0.62 0.2 27);
-  --destructive-foreground: oklch(0.97 0.01 250);
-  --border: oklch(0.3 0.014 252);
-  --input: oklch(0.3 0.014 252);
-  --ring: oklch(0.78 0.15 68);
-  --signal: oklch(0.75 0.16 145);
-  --gradient-hero: radial-gradient(
-    120% 90% at 12% 0%,
-    color-mix(in oklab, var(--primary) 16%, transparent) 0%,
-    transparent 60%
-  );
-  --shadow-panel: 0 20px 50px -30px oklch(0 0 0 / 0.85);
+  --radius: 0.125rem;
+  --background: oklch(0 0 0);
+  --foreground: oklch(1 0 0);
+  --surface: oklch(0.16 0 0);
+  --surface-raised: oklch(0.22 0 0);
+  --card: oklch(0.16 0 0);
+  --card-foreground: oklch(1 0 0);
+  --popover: oklch(0.12 0 0);
+  --popover-foreground: oklch(1 0 0);
+  --primary: oklch(1 0 0);
+  --primary-foreground: oklch(0 0 0);
+  --secondary: oklch(0.22 0 0);
+  --secondary-foreground: oklch(1 0 0);
+  --muted: oklch(0.18 0 0);
+  --muted-foreground: oklch(0.73 0 0);
+  --accent: oklch(1 0 0);
+  --accent-foreground: oklch(0 0 0);
+  --destructive: oklch(0.75 0 0);
+  --destructive-foreground: oklch(0 0 0);
+  --border: oklch(0.32 0 0);
+  --input: oklch(0.32 0 0);
+  --ring: oklch(1 0 0);
+  --signal: oklch(0.85 0 0);
 }
 
 @layer base {
@@ -85,31 +82,39 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
-    font-family: var(--font-sans);
+    font-family: var(--font-serif);
     -webkit-font-smoothing: antialiased;
   }
 
   ::selection {
-    background: color-mix(in oklab, var(--primary) 35%, transparent);
+    background: var(--color-foreground);
+    color: var(--color-background);
   }
 }
 
-@utility hero-glow {
-  background-image: var(--gradient-hero);
+/* A plain hairline-ruled page head — no gradients, no glow. */
+@utility page-head {
   border-bottom: 1px solid var(--color-border);
 }
 
 @utility panel {
-  background-color: var(--color-surface);
+  background-color: var(--color-background);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-panel);
+  border-radius: var(--radius);
 }
 
 @utility rule-label {
   font-family: var(--font-mono);
   font-size: 0.6875rem;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-muted-foreground);
+}
+
+@utility fig-label {
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--color-muted-foreground);
 }
@@ -121,9 +126,9 @@
   flex: 0 0 auto;
   place-items: center;
   border: 1px solid var(--color-border);
-  border-radius: 0.75rem;
-  background: var(--color-surface-raised);
-  color: var(--color-primary);
+  border-radius: var(--radius);
+  background: var(--color-background);
+  color: var(--color-foreground);
   font-family: var(--font-mono);
   font-size: 1rem;
 }
