@@ -57,7 +57,7 @@ import { Box3D, Card3D, DEPTH, FILL, Node3D, SceneDefs, SKEW } from "@/component
 import { useEased, useEasedValue } from "@/components/neuronlab/ease";
 import { H, MONO, PAD, svgProps, W } from "@/components/neuronlab/frame";
 import { C, PLATE } from "@/components/neuronlab/palette";
-import type { GraphScene } from "@/data/neuronlab/types";
+import type { GraphScene, Role } from "@/data/neuronlab/types";
 
 /**
  * Screen coordinates are rounded before they are written out. `Math.exp` and
@@ -398,8 +398,11 @@ export function Graph({ scene }: { scene: GraphScene }) {
   const lastRects = useRef<[number, number, number]>([dx0, dx1, 1]);
   if (scene.rects) lastRects.current = [scene.rects.from, scene.rects.to, scene.rects.count];
 
+  // A point whose value is undefined drops out, so the label and the stated
+  // role travel alongside rather than being looked up by the scene's index.
   const dotTarget: number[] = [];
   const dotLabels: (string | undefined)[] = [];
+  const dotRoles: (Role | undefined)[] = [];
   for (const p of scene.points ?? []) {
     // The scene's own dot at the secant's far end travels with it when held.
     const px = held && farX !== undefined && Math.abs(p.x - farX) < 1e-9 ? grab : p.x;
@@ -407,6 +410,7 @@ export function Graph({ scene }: { scene: GraphScene }) {
     if (!Number.isFinite(y)) continue;
     dotTarget.push(px, y);
     dotLabels.push(p.label);
+    dotRoles.push(p.role);
   }
 
   // Dragging has to track the pointer, so the same easing runs short.
@@ -444,14 +448,28 @@ export function Graph({ scene }: { scene: GraphScene }) {
   const gPts = unpack(gTrace);
 
   /**
+   * What the curve means. A lesson may now say so outright; where it has not,
+   * the curve is what the step is about, which is true of every graph scene
+   * in the course today.
+   */
+  const fColour = C[scene.role ?? "subject"];
+
+  /**
    * Whether `f` draws a line at all. Where it does not, the figure is a
    * scatter and the dots are the measurements. A named dot on a scatter is
    * then not a measurement. It is something laid over the data, such as a
    * cluster centre, so it takes the colour of the thing being compared to
    * the data rather than the colour of the data itself.
+   *
+   * A point that states its own role is taken at its word; the inference is
+   * only the fallback for the points that do not.
    */
   const joined = fPts.some((p, k) => k > 0 && p.i - fPts[k - 1]!.i <= 1.0001);
-  const dotColour = (label?: string) => (!joined && label ? C.compare : C.subject);
+  const dotColour = (i: number) => {
+    const stated = dotRoles[i];
+    if (stated) return C[stated];
+    return !joined && dotLabels[i] ? C.compare : fColour;
+  };
 
   /** The pen lifts wherever a sample index was skipped. */
   const line = (pts: { i: number; x: number; y: number }[]) => {
@@ -737,17 +755,16 @@ export function Graph({ scene }: { scene: GraphScene }) {
     }
     // Every corner was occupied. Walk the best one away from the pile until
     // it stands alone, even at the cost of sitting further from its point.
+    // Both axes, because a column of labels can block every row above and
+    // below a point while the space beside it is empty.
     const best = fallback!;
     if (clear(best.box)) return best;
     for (let n = 1; n <= 10; n++) {
       const dy = 19 * Math.ceil(n / 2) * (n % 2 ? 1 : -1);
-      const moved = tagBox(
-        best.anchor === "end" ? best.box.x + best.box.w : best.box.x,
-        best.box.y + dy,
-        text,
-        best.anchor,
-      );
-      if (clear(moved)) return { box: moved, anchor: best.anchor };
+      for (const anchor of [best.anchor, best.anchor === "end" ? "start" : "end"] as const) {
+        const moved = tagBox(anchor === "end" ? cx - 11 : cx + 11, best.box.y + dy, text, anchor);
+        if (clear(moved)) return { box: moved, anchor };
+      }
     }
     return best;
   };
@@ -807,8 +824,8 @@ export function Graph({ scene }: { scene: GraphScene }) {
         {/* The region belongs to the curve above it, so it is shaded in the
             curve's own colour rather than in neutral glass. */}
         <linearGradient id="nl-graph-area" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={C.subject} stopOpacity="0.34" />
-          <stop offset="100%" stopColor={C.subject} stopOpacity="0.03" />
+          <stop offset="0%" stopColor={fColour} stopOpacity="0.34" />
+          <stop offset="100%" stopColor={fColour} stopOpacity="0.03" />
         </linearGradient>
       </defs>
 
@@ -833,7 +850,7 @@ export function Graph({ scene }: { scene: GraphScene }) {
         <g opacity={areaOn}>
           <path
             d={areaPath}
-            fill={C.subject}
+            fill={fColour}
             opacity="0.1"
             transform={`translate(${slab.dx.toFixed(2)} ${slab.dy.toFixed(2)})`}
           />
@@ -841,7 +858,7 @@ export function Graph({ scene }: { scene: GraphScene }) {
           <path
             d={areaPath}
             fill="none"
-            stroke={C.subject}
+            stroke={fColour}
             strokeWidth="1"
             opacity="0.5"
             strokeLinejoin="round"
@@ -921,7 +938,7 @@ export function Graph({ scene }: { scene: GraphScene }) {
       </g>
 
       {gPts.length > 0 && curve(line(gPts), C.compare, { dashed: true })}
-      {curve(line(fPts), C.subject)}
+      {curve(line(fPts), fColour)}
 
       {/* The reader's own reading: a guide down the plot and the point it
           lands on. Drawn under the labels so it never breaks one up. */}
@@ -940,7 +957,7 @@ export function Graph({ scene }: { scene: GraphScene }) {
           {probeY !== null && hoverDot < 0 && (
             <>
               <circle cx={probeScreenX} cy={sy(probeY)} r="5.5" fill={PLATE} />
-              <circle cx={probeScreenX} cy={sy(probeY)} r="3.5" fill={C.subject} />
+              <circle cx={probeScreenX} cy={sy(probeY)} r="3.5" fill={fColour} />
             </>
           )}
         </g>
@@ -983,7 +1000,7 @@ export function Graph({ scene }: { scene: GraphScene }) {
             cx={q(sx(px))}
             cy={q(sy(py))}
             r={hoverDot === i ? 6 : 5}
-            colour={dotColour(label)}
+            colour={dotColour(i)}
             active={hoverDot === i}
           />
         );
@@ -1057,7 +1074,7 @@ export function Graph({ scene }: { scene: GraphScene }) {
             box={spot.box}
             anchor={spot.anchor}
             text={label}
-            colour={dotColour(label)}
+            colour={dotColour(i)}
             plate={onSolid(spot.box)}
           />
         );
@@ -1088,7 +1105,7 @@ export function Graph({ scene }: { scene: GraphScene }) {
               x={x}
               y={y}
               text={readout}
-              colour={hoverBlock >= 0 ? C.compare : C.subject}
+              colour={hoverBlock >= 0 ? C.compare : fColour}
               size={13}
             />
           );
