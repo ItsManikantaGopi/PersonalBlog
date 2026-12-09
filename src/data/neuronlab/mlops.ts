@@ -643,7 +643,7 @@ export const serving: Lesson = {
       ],
       state: {
         kind: "bars",
-        yLabel: "percent, same decode workload",
+        yLabel: "percent on the same decode loop (illustrative)",
         yMax: 100,
         bars: [
           { label: "reported util", value: 92 },
