@@ -81,30 +81,34 @@ const primaryCtaClass =
 const secondaryCtaClass =
   "inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-sm border border-border px-5 py-2.5 font-mono text-sm transition-colors hover:border-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
+/** One container, used by every band on the page, so the rhythm never breaks. */
+const shell = "mx-auto w-full max-w-6xl px-6 md:px-10 2xl:max-w-[88rem]";
+
+/**
+ * Sections run as a two-column spread on large screens: the heading sits in a
+ * sticky left rail, the material fills the rest. Below `lg` it stacks.
+ */
 function Section({
   id,
   index,
   title,
-  lead,
   children,
 }: {
   id: string;
   index: string;
   title: string;
-  lead?: string;
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} className="scroll-mt-20 border-t border-border py-16 md:py-20">
-      <div className="mx-auto w-full max-w-3xl px-6">
-        <div className="mb-9 flex flex-col gap-3">
-          <span className="rule-label">
-            {index} / {title}
-          </span>
-          <h2 className="text-3xl font-normal tracking-tight md:text-4xl">{title}</h2>
-          {lead ? <p className="text-muted-foreground">{lead}</p> : null}
+    <section id={id} className="scroll-mt-20 border-t border-border py-12 md:py-16">
+      <div className={shell}>
+        <div className="grid gap-6 lg:grid-cols-[180px_minmax(0,1fr)] lg:gap-14">
+          <div className="lg:sticky lg:top-24 lg:self-start">
+            <span className="rule-label">{index}</span>
+            <h2 className="mt-1.5 text-2xl font-normal tracking-tight md:text-3xl">{title}</h2>
+          </div>
+          <div>{children}</div>
         </div>
-        {children}
       </div>
     </section>
   );
@@ -114,7 +118,7 @@ function EngineeringProfile() {
   return (
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur">
-        <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-4 px-6 py-4">
+        <div className={`${shell} flex items-center justify-between gap-4 py-4`}>
           <a
             href="/"
             className="shrink-0 font-mono text-sm tracking-tight text-muted-foreground transition-colors hover:text-foreground"
@@ -146,7 +150,7 @@ function EngineeringProfile() {
 
       <main id="top">
         <section className="page-head">
-          <div className="mx-auto w-full max-w-3xl px-6 pb-14 pt-14 md:pb-16 md:pt-20">
+          <div className={`${shell} pb-12 pt-12 md:pb-16 md:pt-16`}>
             <span className="rule-label">Software engineering profile</span>
             <h1 className="mt-5 text-4xl font-normal leading-[1.1] tracking-tight md:text-5xl">
               {profile.name}
@@ -181,12 +185,7 @@ function EngineeringProfile() {
           </div>
         </section>
 
-        <Section
-          id="results"
-          index="01"
-          title="Results"
-          lead="What changed after the work — cost, reliability, capacity or operational control."
-        >
+        <Section id="results" index="01" title="Results">
           <dl className="border-t border-border">
             {results.map((r) => (
               <div key={r.label} className="border-b border-border py-5">
@@ -200,12 +199,7 @@ function EngineeringProfile() {
           </dl>
         </Section>
 
-        <Section
-          id="problems"
-          index="02"
-          title="Problems I solve"
-          lead="Not which tools I know — which engineering problem I can help make clearer."
-        >
+        <Section id="problems" index="02" title="Problems I solve">
           <ol className="border-t border-border">
             {problems.map((p) => (
               <li key={p.title} className="border-b border-border py-6">
@@ -220,12 +214,7 @@ function EngineeringProfile() {
           </ol>
         </Section>
 
-        <Section
-          id="work"
-          index="03"
-          title="Work"
-          lead="Systems designed, owned or rebuilt — at the architecture level, not as a list of technologies."
-        >
+        <Section id="work" index="03" title="Work">
           <ol className="border-t border-border">
             {projects.map((p) => (
               <li key={p.slug} className="border-b border-border py-6">
@@ -253,12 +242,7 @@ function EngineeringProfile() {
           </ol>
         </Section>
 
-        <Section
-          id="consulting"
-          index="04"
-          title="Services"
-          lead="Fixed-scope engagements — from a focused review of an expensive or unreliable system to a complete product build."
-        >
+        <Section id="consulting" index="04" title="Services">
           <ol className="border-t border-border">
             {serviceOffer.map((s) => (
               <li key={s.title} className="border-b border-border py-6">
@@ -335,12 +319,7 @@ function EngineeringProfile() {
           </ol>
         </Section>
 
-        <Section
-          id="skills"
-          index="06"
-          title="Toolkit"
-          lead="The result of solving the problems above, not the product itself."
-        >
+        <Section id="skills" index="06" title="Toolkit">
           <dl className="border-t border-border">
             {skillGroups.map((g) => (
               <div
@@ -365,12 +344,7 @@ function EngineeringProfile() {
           </dl>
         </Section>
 
-        <Section
-          id="contact"
-          index="07"
-          title="Contact"
-          lead="Tell me what is expensive, slow, unreliable or hard to reason about. A short description is enough to start."
-        >
+        <Section id="contact" index="07" title="Contact">
           <div className="flex flex-wrap gap-3">
             <a {...bookingProps} className={primaryCtaClass}>
               Book a free call ↗
@@ -409,7 +383,7 @@ function EngineeringProfile() {
       </main>
 
       <footer className="border-t border-border py-8">
-        <div className="mx-auto flex w-full max-w-3xl flex-wrap items-center justify-between gap-3 px-6">
+        <div className={`${shell} flex flex-wrap items-center justify-between gap-3`}>
           <p className="font-mono text-[11px] text-muted-foreground">
             © {new Date().getFullYear()} {profile.name}
           </p>

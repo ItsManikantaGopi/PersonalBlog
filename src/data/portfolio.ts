@@ -533,51 +533,37 @@ export const education = [
  * ------------------------------------------------------------------ */
 
 export const researchStatement = [
-  "I work on production backend systems, and I treat the hard parts of them as questions rather than opinions: what is actually expensive, what is actually slow, and what the smallest change is that moves it.",
-  "Each note below is one of those questions — what I measured, what the measurement said, and what shipped because of it.",
+  "I treat the hard parts of production systems as questions rather than opinions: what is actually expensive, what is actually slow, and what the smallest change is that moves it.",
 ];
 
 export type Expertise = {
   area: string;
-  summary: string;
   keywords: string[];
 };
 
 export const expertise: Expertise[] = [
   {
     area: "Distributed backend systems",
-    summary:
-      "Service boundaries, queues and asynchronous workflows — including real-time fan-out across instances, and the operational cost of each choice.",
     keywords: ["Ruby on Rails", "NestJS", "Go", "Sidekiq", "Socket.IO", "Redis"],
   },
   {
     area: "Kubernetes & cloud platform",
-    summary:
-      "A production fleet described in Git: Helm charts, per-environment values, autoscaling, and migrations done service by service without a maintenance window.",
     keywords: ["Kubernetes", "Helm", "Terraform", "GitOps", "KEDA", "Karpenter"],
   },
   {
     area: "Cost & capacity engineering",
-    summary:
-      "Finding the workload, storage lifecycle or capacity decision behind a cloud bill, then verifying each change against billing data rather than intuition.",
     keywords: ["FinOps", "EC2 Spot", "Cost Explorer", "Storage lifecycle"],
   },
   {
     area: "Media & rendering pipelines",
-    summary:
-      "Image and video generation at festival-day volumes: compositing, format conversion at the edge, and rendering without a browser in the loop.",
     keywords: ["sharp / libvips", "FFmpeg", "WebP", "CloudFront", "Takumi"],
   },
   {
     area: "Applied vision & ML infrastructure",
-    summary:
-      "Taking a model capability from a vendor API to an owned service, and deciding by measurement where a model is needed at all.",
     keywords: ["ONNX Runtime", "Vision models", "WCAG contrast", "GPU nodes"],
   },
   {
     area: "Search & information retrieval",
-    summary:
-      "Index structures and ranking from first principles — written out in full so each part can be read, measured and deliberately broken.",
     keywords: ["Inverted index", "BM25", "FSTs", "BKD trees"],
   },
 ];
@@ -587,7 +573,6 @@ export type ResearchNote = {
   figure: string;
   title: string;
   question: string;
-  method: string;
   finding: string;
   status: string;
   href?: string;
@@ -599,9 +584,7 @@ export const research: ResearchNote[] = [
     figure: "01",
     title: "Rendering posters without a browser",
     question:
-      "Does a personalized poster have to be rendered ahead of time by a farm of headless browsers, or can it be rendered when it is asked for?",
-    method:
-      "Built an on-demand renderer behind JWT-signed CDN URLs and compared a native Takumi + sharp path against headless Chrome on the same designs, then load-tested the result on pre-production.",
+      "Must a personalized poster be rendered ahead of time by a farm of headless browsers, or can it be rendered when it is asked for?",
     finding:
       "~9\u201315 ms per poster against ~114\u2013300 ms in headless Chrome; 75,000 posters at ~57\u201371/s with 100% success. Projected cost ~$91 \u2192 ~$5 per million posters.",
     status: "In review",
@@ -611,9 +594,7 @@ export const research: ResearchNote[] = [
     figure: "02",
     title: "Measuring contrast before asking a model",
     question:
-      "A vision model was choosing readable font and colour combinations for every creative. How much of that judgement is measurement rather than judgement?",
-    method:
-      "Computed exact WCAG contrast on the real pixels behind the text, used it to build a diverse 24-candidate shortlist, and replaced the per-creative model call with a single batched one at the end.",
+      "How much of a vision model\u2019s judgement about readable colour is actually just measurement?",
     finding:
       "~$0.074 \u2192 ~$0.0007 per creative \u2014 roughly 100\u00d7 cheaper \u2014 and 40\u2013120 s \u2192 5\u20137 s, with more readable picks and more colour variety than the model chose on its own.",
     status: "Shipped, 2026",
@@ -623,9 +604,7 @@ export const research: ResearchNote[] = [
     figure: "03",
     title: "Converting images on request instead of backfilling",
     question:
-      "Serving ~6.4M images a day in a smaller format: convert the whole archive up front, or convert each image the first time someone asks for it?",
-    method:
-      "The image service converts the S3 original to WebP per request and CloudFront keeps the result; no backfill and no second copy. Rolled out internal \u2192 10% \u2192 100% with cohort analytics at each step.",
+      "Serve 6.4M images a day in a smaller format: convert the archive up front, or convert each one the first time it is asked for?",
     finding:
       "Images ~72% smaller (\u2248200 KB \u2192 \u224855 KB), CDN transfer down 60\u201373%, ~$700\u2013760/month saved at our rate \u2014 with the original files untouched.",
     status: "Shipped, 2026",
@@ -636,8 +615,6 @@ export const research: ResearchNote[] = [
     title: "Buying capacity by the signal, not the guess",
     question:
       "After a 192-vCPU on-demand burst, what should decide how much compute a cluster is allowed to buy?",
-    method:
-      "Let queue depth drive worker count through KEDA, moved node capacity to spot-first Karpenter pools with an explicit vCPU cap, right-sized the rest, and audited GitOps drift across 60 Helm releases.",
     finding:
       "\u2248$600/day \u2192 \u2248$405\u2013435/day across the account, with EC2 compute down from \u2248$120/day to $35\u201360/day. Every change checked against Cost Explorer and Savings Plan coverage.",
     status: "Shipped, 2026",
@@ -648,8 +625,6 @@ export const research: ResearchNote[] = [
     title: "A search engine from first principles",
     question:
       "What is actually inside a search engine, once you stop treating the index as a library call?",
-    method:
-      "Wrote one: an inverted index, BM25 scoring, Levenshtein automata and FSTs for fuzzy terms, BKD trees, a byte-level segment format, and a small cluster that can be broken on purpose.",
     finding:
       "~20,000 lines of TypeScript and a 43-chapter book explaining each part \u2014 the reference I now reason from when a retrieval system misbehaves.",
     status: "Open source, 2026",

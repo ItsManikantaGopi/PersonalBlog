@@ -79,44 +79,39 @@ const figureCaptions: Record<string, string> = {
   search: "The parts of a search engine, written out so each one can be measured.",
 };
 
+/** One container, used by every band on the page, so the rhythm never breaks. */
+const shell = "mx-auto w-full max-w-6xl px-6 md:px-10 2xl:max-w-[88rem]";
+
 const linkClass =
   "font-mono text-sm underline decoration-border underline-offset-4 transition-colors hover:decoration-foreground";
 
+/**
+ * Sections run as a two-column spread on large screens: the heading sits in a
+ * sticky left rail, the material fills the rest. Below `lg` it stacks.
+ */
 function Section({
   id,
   index,
   title,
-  lead,
   children,
 }: {
   id: string;
   index: string;
   title: string;
-  lead?: string;
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} className="scroll-mt-20 border-t border-border py-16 md:py-24">
-      <div className="mx-auto w-full max-w-3xl px-6">
-        <div className="mb-10 flex flex-col gap-3">
-          <span className="rule-label">
-            {index} / {title}
-          </span>
-          <h2 className="text-3xl font-normal tracking-tight md:text-4xl">{title}</h2>
-          {lead ? <p className="text-muted-foreground">{lead}</p> : null}
+    <section id={id} className="scroll-mt-20 border-t border-border py-12 md:py-16">
+      <div className={shell}>
+        <div className="grid gap-6 lg:grid-cols-[180px_minmax(0,1fr)] lg:gap-14">
+          <div className="lg:sticky lg:top-24 lg:self-start">
+            <span className="rule-label">{index}</span>
+            <h2 className="mt-1.5 text-2xl font-normal tracking-tight md:text-3xl">{title}</h2>
+          </div>
+          <div>{children}</div>
         </div>
-        {children}
       </div>
     </section>
-  );
-}
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="mt-5 grid gap-1.5 md:grid-cols-[96px_1fr] md:gap-6">
-      <p className="fig-label md:pt-1.5">{label}</p>
-      <p className="leading-relaxed text-muted-foreground">{children}</p>
-    </div>
   );
 }
 
@@ -124,7 +119,7 @@ function Home() {
   return (
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur">
-        <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-4 px-6 py-4">
+        <div className={`${shell} flex items-center justify-between gap-4 py-4`}>
           <a href="#top" className="shrink-0 font-mono text-sm tracking-tight">
             {profile.name}
           </a>
@@ -145,18 +140,21 @@ function Home() {
 
       <main id="top">
         <section className="page-head">
-          <div className="mx-auto w-full max-w-3xl px-6 pb-16 pt-14 md:pb-20 md:pt-20">
+          <div className={`${shell} pb-12 pt-12 md:pb-16 md:pt-16`}>
             <span className="rule-label">
               {profile.role} · {profile.location}
             </span>
-            <h1 className="mt-5 text-4xl font-normal leading-[1.1] tracking-tight md:text-5xl">
+            <h1 className="mt-4 max-w-4xl text-4xl font-normal leading-[1.08] tracking-tight md:text-6xl">
               Research notes on production backend systems
             </h1>
-            <div className="mt-7 space-y-4 text-lg leading-relaxed text-muted-foreground">
-              {researchStatement.map((p) => (
-                <p key={p.slice(0, 24)}>{p}</p>
-              ))}
-            </div>
+            {researchStatement.map((p) => (
+              <p
+                key={p.slice(0, 24)}
+                className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground"
+              >
+                {p}
+              </p>
+            ))}
 
             <Figure n="00" caption="How a question here gets answered.">
               <MethodDiagram />
@@ -164,18 +162,15 @@ function Home() {
           </div>
         </section>
 
-        <Section
-          id="expertise"
-          index="01"
-          title="Expertise"
-          lead="Where the questions come from — the areas I work in day to day."
-        >
+        <Section id="expertise" index="01" title="Expertise">
           <ol className="border-t border-border">
             {expertise.map((e) => (
-              <li key={e.area} className="border-b border-border py-6">
-                <h3 className="text-xl font-normal tracking-tight">{e.area}</h3>
-                <p className="mt-2 leading-relaxed text-muted-foreground">{e.summary}</p>
-                <p className="mt-3 font-mono text-[11px] text-muted-foreground">
+              <li
+                key={e.area}
+                className="grid gap-1 border-b border-border py-4 md:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] md:items-baseline md:gap-8"
+              >
+                <h3 className="text-lg font-normal tracking-tight">{e.area}</h3>
+                <p className="font-mono text-[11px] text-muted-foreground">
                   {e.keywords.join(" · ")}
                 </p>
               </li>
@@ -183,27 +178,25 @@ function Home() {
           </ol>
         </Section>
 
-        <Section
-          id="research"
-          index="02"
-          title="Research"
-          lead="A question, how it was measured, and what the measurement said."
-        >
-          <div className="space-y-16">
+        <Section id="research" index="02" title="Research">
+          <div className="space-y-12">
             {research.map((note) => {
               const Diagram = figures[note.id];
               return (
-                <article key={note.id} className="border-t border-border pt-8">
-                  <div className="flex items-baseline justify-between gap-4">
-                    <span className="fig-label">Note {note.figure}</span>
-                    <span className="fig-label">{note.status}</span>
+                <article key={note.id} className="border-t border-border pt-6">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+                    <h3 className="max-w-2xl text-xl font-normal leading-snug tracking-tight md:text-2xl">
+                      {note.title}
+                    </h3>
+                    <span className="fig-label shrink-0">{note.status}</span>
                   </div>
-                  <h3 className="mt-4 text-2xl font-normal leading-snug tracking-tight">
-                    {note.title}
-                  </h3>
-                  <Field label="Question">{note.question}</Field>
-                  <Field label="Method">{note.method}</Field>
-                  <Field label="Finding">{note.finding}</Field>
+                  <p className="mt-3 max-w-3xl leading-relaxed text-muted-foreground">
+                    {note.question}
+                  </p>
+                  <p className="mt-4 max-w-3xl leading-relaxed">
+                    <span className="fig-label">Finding · </span>
+                    {note.finding}
+                  </p>
                   {Diagram ? (
                     <Figure n={note.figure} caption={figureCaptions[note.id] ?? ""}>
                       <Diagram />
@@ -215,54 +208,33 @@ function Home() {
           </div>
         </Section>
 
-        <Section
-          id="contact"
-          index="03"
-          title="Contact"
-          lead="Bring a question with evidence attached — a bill, a trace, a graph that does not make sense."
-        >
-          <dl className="border-t border-border">
-            <div className="grid gap-1 border-b border-border py-5 md:grid-cols-[120px_1fr] md:gap-6">
-              <dt className="fig-label md:pt-1">Email</dt>
-              <dd>
-                <a href={`mailto:${profile.email}`} className={linkClass}>
-                  {profile.email}
-                </a>
-              </dd>
-            </div>
-            <div className="grid gap-1 border-b border-border py-5 md:grid-cols-[120px_1fr] md:gap-6">
-              <dt className="fig-label md:pt-1">Call</dt>
-              <dd>
-                <a href={profile.booking} target="_blank" rel="noreferrer" className={linkClass}>
-                  Book a free 15-minute slot ↗
-                </a>
-              </dd>
-            </div>
-            <div className="grid gap-1 border-b border-border py-5 md:grid-cols-[120px_1fr] md:gap-6">
-              <dt className="fig-label md:pt-1">Writing</dt>
-              <dd>
-                <a href={profile.medium} target="_blank" rel="noreferrer" className={linkClass}>
-                  Medium ↗
-                </a>
-              </dd>
-            </div>
-            <div className="grid gap-1 border-b border-border py-5 md:grid-cols-[120px_1fr] md:gap-6">
-              <dt className="fig-label md:pt-1">Code</dt>
-              <dd>
-                <a href={profile.github} target="_blank" rel="noreferrer" className={linkClass}>
-                  GitHub ↗
-                </a>
-              </dd>
-            </div>
-            <div className="grid gap-1 border-b border-border py-5 md:grid-cols-[120px_1fr] md:gap-6">
-              <dt className="fig-label md:pt-1">Profile</dt>
-              <dd>
-                <a href={profile.linkedin} target="_blank" rel="noreferrer" className={linkClass}>
-                  LinkedIn ↗
-                </a>
-              </dd>
-            </div>
-            <div className="grid gap-1 py-5 md:grid-cols-[120px_1fr] md:gap-6">
+        <Section id="contact" index="03" title="Contact">
+          <dl className="grid border-t border-border sm:grid-cols-2 sm:gap-x-12">
+            {[
+              { label: "Email", href: `mailto:${profile.email}`, text: profile.email },
+              { label: "Call", href: profile.booking, text: "Book a free slot ↗" },
+              { label: "Code", href: profile.github, text: "GitHub ↗" },
+              { label: "Profile", href: profile.linkedin, text: "LinkedIn ↗" },
+              { label: "Writing", href: profile.medium, text: "Medium ↗" },
+            ].map((l) => (
+              <div
+                key={l.label}
+                className="grid gap-1 border-b border-border py-4 md:grid-cols-[88px_minmax(0,1fr)] md:gap-6"
+              >
+                <dt className="fig-label md:pt-1">{l.label}</dt>
+                <dd>
+                  <a
+                    href={l.href}
+                    target={l.href.startsWith("mailto:") ? undefined : "_blank"}
+                    rel="noreferrer"
+                    className={linkClass}
+                  >
+                    {l.text}
+                  </a>
+                </dd>
+              </div>
+            ))}
+            <div className="grid gap-1 border-b border-border py-4 md:grid-cols-[88px_minmax(0,1fr)] md:gap-6">
               <dt className="fig-label md:pt-1">Location</dt>
               <dd className="font-mono text-sm text-muted-foreground">{profile.location}</dd>
             </div>
@@ -270,8 +242,8 @@ function Home() {
         </Section>
       </main>
 
-      <footer className="border-t border-border py-8">
-        <div className="mx-auto flex w-full max-w-3xl flex-wrap items-center justify-between gap-3 px-6">
+      <footer className="border-t border-border py-7">
+        <div className={`${shell} flex flex-wrap items-center justify-between gap-3`}>
           <p className="font-mono text-[11px] text-muted-foreground">
             © {new Date().getFullYear()} {profile.name}
           </p>
