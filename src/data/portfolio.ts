@@ -30,17 +30,20 @@ export const results = [
   {
     value: "~30% / ~$5.5–6k/mo",
     label: "AWS bill reduction",
-    detail: "≈$600/day → ≈$405–435/day with Karpenter spot-first pools and caps, right-sizing and GitOps drift fixes. EC2 compute fell from ≈$120/day to $35–60/day.",
+    detail:
+      "≈$600/day → ≈$405–435/day with Karpenter spot-first pools and caps, right-sizing and GitOps drift fixes. EC2 compute fell from ≈$120/day to $35–60/day.",
   },
   {
     value: "~72% smaller images",
     label: "WebP delivery at ~6.4M requests/day",
-    detail: "≈200 KB → ≈55 KB per image; CDN transfer down 60–73%; ~$700–760/month saved at our CloudFront rate.",
+    detail:
+      "≈200 KB → ≈55 KB per image; CDN transfer down 60–73%; ~$700–760/month saved at our CloudFront rate.",
   },
   {
     value: "~100× cheaper",
     label: "AI poster ranking (o3 → JEV)",
-    detail: "~$0.074 → ~$0.0007 per creative and 40–120 s → 5–7 s, with better WCAG readability and colour variety.",
+    detail:
+      "~$0.074 → ~$0.0007 per creative and 40–120 s → 5–7 s, with better WCAG readability and colour variety.",
   },
   {
     value: "~$18k → ~$1.8k/mo",
@@ -70,28 +73,32 @@ export const serviceOffer = [
     summary:
       "Find the workloads, storage, database usage and capacity decisions driving an unexpectedly high AWS, GCP or Azure bill — then fix the ones that matter.",
     fit: "For startups whose cloud spend is growing faster than traffic or revenue.",
-    deliverable: "Written findings, a ranked savings plan with estimates, and hands-on fixes if you want them.",
+    deliverable:
+      "Written findings, a ranked savings plan with estimates, and hands-on fixes if you want them.",
   },
   {
     title: "Backend architecture & bottleneck review",
     summary:
       "Trace a slow or unreliable workflow through services, queues, storage and infrastructure to identify the constraint that actually matters.",
     fit: "Before a major build, migration or scaling decision — or when dashboards show symptoms but not the root cause.",
-    deliverable: "Architecture notes, the root cause with evidence, and a prioritised remediation plan.",
+    deliverable:
+      "Architecture notes, the root cause with evidence, and a prioritised remediation plan.",
   },
   {
     title: "Kubernetes, AWS & migrations",
     summary:
       "Review or set up deployment, autoscaling (KEDA, Karpenter), GitOps, observability and cloud migrations without a maintenance window.",
     fit: "For teams that grew quickly and want a reliable, understandable platform without a rewrite.",
-    deliverable: "A working, documented setup in your repositories — Terraform, Helm and runbooks your team can own.",
+    deliverable:
+      "A working, documented setup in your repositories — Terraform, Helm and runbooks your team can own.",
   },
   {
     title: "MVP & product builds",
     summary:
       "Design and ship a production-ready product end to end: mobile or web client, API, data model, background jobs, infrastructure and launch.",
     fit: "For founders who need a working product — not a prototype that has to be rebuilt after the first customers arrive.",
-    deliverable: "A deployed product, source code you own, and a handover so your next engineer can take it forward.",
+    deliverable:
+      "A deployed product, source code you own, and a handover so your next engineer can take it forward.",
   },
   {
     title: "WhatsApp API integrations",
@@ -106,17 +113,20 @@ export const engagementSteps = [
   {
     step: "01",
     title: "Free 15-minute intro call",
-    detail: "Book a slot on Topmate and describe the problem. I tell you honestly whether I can help and what a first step would look like.",
+    detail:
+      "Book a slot on Topmate and describe the problem. I tell you honestly whether I can help and what a first step would look like.",
   },
   {
     step: "02",
     title: "Fixed-scope proposal",
-    detail: "A written scope, timeline and fixed price before any work starts — no open-ended hourly billing surprises.",
+    detail:
+      "A written scope, timeline and fixed price before any work starts — no open-ended hourly billing surprises.",
   },
   {
     step: "03",
     title: "Delivery & handover",
-    detail: "Regular written updates, work in your repositories, and documentation so your team owns the result.",
+    detail:
+      "Regular written updates, work in your repositories, and documentation so your team owns the result.",
   },
 ];
 
@@ -160,38 +170,50 @@ export type Problem = {
 export const problems: Problem[] = [
   {
     title: "Infrastructure costs are too high",
-    summary: "Find the expensive workload, storage lifecycle or capacity decision instead of cutting infrastructure blindly.",
-    evidence: "Cut the AWS bill ~30% (≈$600/day → ≈$405–435/day) and video-processing infrastructure from roughly $18k/month to ~$1.8k/month, plus WebP delivery that cut CDN transfer 60–73%.",
+    summary:
+      "Find the expensive workload, storage lifecycle or capacity decision instead of cutting infrastructure blindly.",
+    evidence:
+      "Cut the AWS bill ~30% (≈$600/day → ≈$405–435/day) and video-processing infrastructure from roughly $18k/month to ~$1.8k/month, plus WebP delivery that cut CDN transfer 60–73%.",
     href: "#results",
   },
   {
     title: "Scaling backend workloads",
-    summary: "Move capacity decisions from guesswork to the signal that actually represents work in the system.",
-    evidence: "KEDA-scaled media workers driven by queue depth, plus seasonal capacity planning for festival-day peaks.",
+    summary:
+      "Move capacity decisions from guesswork to the signal that actually represents work in the system.",
+    evidence:
+      "KEDA-scaled media workers driven by queue depth, plus seasonal capacity planning for festival-day peaks.",
     href: "#work",
   },
   {
     title: "Distributed systems",
-    summary: "Design boundaries, fan-out paths and asynchronous workflows without hiding the operational cost.",
-    evidence: "Real-time messaging with Socket.IO and Redis pub/sub, plus separate Go and NestJS services around the core platform.",
+    summary:
+      "Design boundaries, fan-out paths and asynchronous workflows without hiding the operational cost.",
+    evidence:
+      "Real-time messaging with Socket.IO and Redis pub/sub, plus separate Go and NestJS services around the core platform.",
     href: "#work",
   },
   {
     title: "Infrastructure and migrations",
-    summary: "Change the underlying platform while keeping the product moving and the blast radius controlled.",
-    evidence: "Production migration from Azure AKS to AWS EKS with Terraform, service-by-service cutover, DNS/CDN moves and deliberate decommissioning.",
+    summary:
+      "Change the underlying platform while keeping the product moving and the blast radius controlled.",
+    evidence:
+      "Production migration from Azure AKS to AWS EKS with Terraform, service-by-service cutover, DNS/CDN moves and deliberate decommissioning.",
     href: "#work",
   },
   {
     title: "Performance and observability",
-    summary: "Measure the slow path, make it legible, and verify that the fix improved the right thing.",
-    evidence: "Rails and Sidekiq workload tuning, OpenSearch-backed systems, CI timing splits, and New Relic / Prometheus / Grafana / Loki instrumentation.",
+    summary:
+      "Measure the slow path, make it legible, and verify that the fix improved the right thing.",
+    evidence:
+      "Rails and Sidekiq workload tuning, OpenSearch-backed systems, CI timing splits, and New Relic / Prometheus / Grafana / Loki instrumentation.",
     href: "#work",
   },
   {
     title: "Applied ML infrastructure",
-    summary: "Take an ML capability from an external black box to an operationally owned service when the economics or control justify it.",
-    evidence: "Background removal moved from a hosted vision API to a self-hosted ONNX GPU service in the Kubernetes cluster.",
+    summary:
+      "Take an ML capability from an external black box to an operationally owned service when the economics or control justify it.",
+    evidence:
+      "Background removal moved from a hosted vision API to a self-hosted ONNX GPU service in the Kubernetes cluster.",
     href: "#work",
   },
 ];
@@ -365,7 +387,19 @@ export const roles = [
       "Migrated queueing infrastructure from Redis to Dragonfly without downtime.",
       "Took background removal from a hosted vendor API to a self-hosted ONNX GPU service in-cluster.",
     ],
-    stack: ["Kubernetes", "Helm", "Flux", "Terraform", "AWS", "CloudFront", "KEDA", "Karpenter", "Rails", "NestJS", "Go"],
+    stack: [
+      "Kubernetes",
+      "Helm",
+      "Flux",
+      "Terraform",
+      "AWS",
+      "CloudFront",
+      "KEDA",
+      "Karpenter",
+      "Rails",
+      "NestJS",
+      "Go",
+    ],
   },
   {
     company: "Circleapp Online Services (Praja)",
@@ -380,7 +414,17 @@ export const roles = [
       "Wrote the poster and video generation pipeline the paid tier is built on.",
       "Published sidekiq-assured-jobs.",
     ],
-    stack: ["Ruby on Rails", "NestJS", "Socket.IO", "Redis", "MySQL", "MongoDB", "Sidekiq", "Terraform", "Flutter"],
+    stack: [
+      "Ruby on Rails",
+      "NestJS",
+      "Socket.IO",
+      "Redis",
+      "MySQL",
+      "MongoDB",
+      "Sidekiq",
+      "Terraform",
+      "Flutter",
+    ],
   },
   {
     company: "Circleapp Online Services (Praja)",
@@ -413,7 +457,16 @@ export const skillGroups = [
   },
   {
     name: "Backend",
-    items: ["Ruby on Rails", "NestJS", "Sidekiq", "BullMQ", "Socket.IO", "Asynq", "Gin + GORM", "REST API design"],
+    items: [
+      "Ruby on Rails",
+      "NestJS",
+      "Sidekiq",
+      "BullMQ",
+      "Socket.IO",
+      "Asynq",
+      "Gin + GORM",
+      "REST API design",
+    ],
   },
   {
     name: "Data & storage",
@@ -421,7 +474,18 @@ export const skillGroups = [
   },
   {
     name: "Infrastructure",
-    items: ["Kubernetes", "Helm", "Terraform", "Docker", "KEDA", "Karpenter", "HPA", "Flux / ArgoCD", "CloudFront", "FinOps"],
+    items: [
+      "Kubernetes",
+      "Helm",
+      "Terraform",
+      "Docker",
+      "KEDA",
+      "Karpenter",
+      "HPA",
+      "Flux / ArgoCD",
+      "CloudFront",
+      "FinOps",
+    ],
   },
   {
     name: "Cloud",
@@ -429,11 +493,27 @@ export const skillGroups = [
   },
   {
     name: "Media & applied AI",
-    items: ["sharp / libvips", "Puppeteer", "WebP / JPEG / PNG", "OpenAI API", "Vision models", "ONNX Runtime", "WCAG contrast"],
+    items: [
+      "sharp / libvips",
+      "Puppeteer",
+      "WebP / JPEG / PNG",
+      "OpenAI API",
+      "Vision models",
+      "ONNX Runtime",
+      "WCAG contrast",
+    ],
   },
   {
     name: "Delivery & observability",
-    items: ["CircleCI", "GitHub Actions", "New Relic", "Prometheus + Grafana", "Loki", "Tempo", "Load testing"],
+    items: [
+      "CircleCI",
+      "GitHub Actions",
+      "New Relic",
+      "Prometheus + Grafana",
+      "Loki",
+      "Tempo",
+      "Load testing",
+    ],
   },
 ];
 
@@ -443,5 +523,110 @@ export const education = [
     qualification: "B.Tech, Computer Science",
     year: "2022",
     detail: "GPA 9.3 / 10",
+  },
+];
+
+/* ------------------------------------------------------------------ *
+ * Research-page content.
+ * The homepage shows only three things: expertise, research, contact.
+ * Everything below is the source for the first two.
+ * ------------------------------------------------------------------ */
+
+export const researchStatement = [
+  "I treat the hard parts of production systems as questions rather than opinions: what is actually expensive, what is actually slow, and what the smallest change is that moves it.",
+];
+
+export type Expertise = {
+  area: string;
+  keywords: string[];
+};
+
+export const expertise: Expertise[] = [
+  {
+    area: "Distributed backend systems",
+    keywords: ["Ruby on Rails", "NestJS", "Go", "Sidekiq", "Socket.IO", "Redis"],
+  },
+  {
+    area: "Kubernetes & cloud platform",
+    keywords: ["Kubernetes", "Helm", "Terraform", "GitOps", "KEDA", "Karpenter"],
+  },
+  {
+    area: "Cost & capacity engineering",
+    keywords: ["FinOps", "EC2 Spot", "Cost Explorer", "Storage lifecycle"],
+  },
+  {
+    area: "Media & rendering pipelines",
+    keywords: ["sharp / libvips", "FFmpeg", "WebP", "CloudFront", "Takumi"],
+  },
+  {
+    area: "Applied vision & ML infrastructure",
+    keywords: ["ONNX Runtime", "Vision models", "WCAG contrast", "GPU nodes"],
+  },
+  {
+    area: "Search & information retrieval",
+    keywords: ["Inverted index", "BM25", "FSTs", "BKD trees"],
+  },
+];
+
+export type ResearchNote = {
+  id: string;
+  figure: string;
+  title: string;
+  question: string;
+  finding: string;
+  status: string;
+  href?: string;
+};
+
+export const research: ResearchNote[] = [
+  {
+    id: "rendering",
+    figure: "01",
+    title: "Rendering posters without a browser",
+    question:
+      "Must a personalized poster be rendered ahead of time by a farm of headless browsers, or can it be rendered when it is asked for?",
+    finding:
+      "~9\u201315 ms per poster against ~114\u2013300 ms in headless Chrome; 75,000 posters at ~57\u201371/s with 100% success. Projected cost ~$91 \u2192 ~$5 per million posters.",
+    status: "In review",
+  },
+  {
+    id: "ranking",
+    figure: "02",
+    title: "Measuring contrast before asking a model",
+    question:
+      "How much of a vision model\u2019s judgement about readable colour is actually just measurement?",
+    finding:
+      "~$0.074 \u2192 ~$0.0007 per creative \u2014 roughly 100\u00d7 cheaper \u2014 and 40\u2013120 s \u2192 5\u20137 s, with more readable picks and more colour variety than the model chose on its own.",
+    status: "Shipped, 2026",
+  },
+  {
+    id: "delivery",
+    figure: "03",
+    title: "Converting images on request instead of backfilling",
+    question:
+      "Serve 6.4M images a day in a smaller format: convert the archive up front, or convert each one the first time it is asked for?",
+    finding:
+      "Images ~72% smaller (\u2248200 KB \u2192 \u224855 KB), CDN transfer down 60\u201373%, ~$700\u2013760/month saved at our rate \u2014 with the original files untouched.",
+    status: "Shipped, 2026",
+  },
+  {
+    id: "capacity",
+    figure: "04",
+    title: "Buying capacity by the signal, not the guess",
+    question:
+      "After a 192-vCPU on-demand burst, what should decide how much compute a cluster is allowed to buy?",
+    finding:
+      "\u2248$600/day \u2192 \u2248$405\u2013435/day across the account, with EC2 compute down from \u2248$120/day to $35\u201360/day. Every change checked against Cost Explorer and Savings Plan coverage.",
+    status: "Shipped, 2026",
+  },
+  {
+    id: "search",
+    figure: "05",
+    title: "A search engine from first principles",
+    question:
+      "What is actually inside a search engine, once you stop treating the index as a library call?",
+    finding:
+      "~20,000 lines of TypeScript and a 43-chapter book explaining each part \u2014 the reference I now reason from when a retrieval system misbehaves.",
+    status: "Open source, 2026",
   },
 ];
