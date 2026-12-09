@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { SceneView } from "@/components/neuronlab/scene";
 import type { Lesson } from "@/data/neuronlab/types";
@@ -19,13 +19,28 @@ export function LessonView({
   const total = lesson.steps.length;
   const current = lesson.steps[step]!;
 
-  const go = useCallback(
-    (delta: number) => {
-      const n = step + delta;
-      if (n >= 0 && n < total) onStep(n);
+  /**
+   * Which way the last move went, so the new step can come in from the side it
+   * was asked for. Held in a ref as well as state because `go` must not be
+   * rebuilt when the direction changes — that would tear down the key handler
+   * on every step.
+   */
+  const [dir, setDir] = useState<1 | -1>(1);
+  const stepRef = useRef(step);
+  stepRef.current = step;
+
+  const goTo = useCallback(
+    (n: number) => {
+      if (n < 0 || n >= total || n === stepRef.current) return;
+      setDir(n > stepRef.current ? 1 : -1);
+      onStep(n);
     },
-    [step, total, onStep],
+    [total, onStep],
   );
+
+  const go = useCallback((delta: number) => goTo(stepRef.current + delta), [goTo]);
+
+  const slide = dir > 0 ? "step-next" : "step-prev";
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -60,7 +75,7 @@ export function LessonView({
         {lesson.steps.map((s, i) => (
           <button
             key={s.label}
-            onClick={() => onStep(i)}
+            onClick={() => goTo(i)}
             title={s.label}
             className={`h-1 flex-1 transition-opacity ${i <= step ? "bg-foreground" : "bg-border"} ${
               i === step ? "opacity-100" : "opacity-60 hover:opacity-90"
@@ -71,17 +86,26 @@ export function LessonView({
 
       <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-14">
         <div className="lg:sticky lg:top-24 lg:self-start">
-          <span className="rule-label">{current.kind}</span>
-          <h2 className="mt-2 text-2xl font-normal tracking-tight">{current.label}</h2>
+          {/* Keyed on the step so React remounts it and the entrance animation
+              runs again. Without the key the class is already applied and the
+              browser has nothing to restart. */}
+          <div key={step} className={slide}>
+            <span className="rule-label">{current.kind}</span>
+            <h2 className="mt-2 text-2xl font-normal tracking-tight">{current.label}</h2>
 
-          <div className="mt-5 space-y-4 text-lg leading-relaxed text-muted-foreground">
-            {current.body.map((p, i) => (
-              <p key={i} dangerouslySetInnerHTML={{ __html: p }} />
-            ))}
+            <div className="mt-5 space-y-4 text-lg leading-relaxed text-muted-foreground">
+              {current.body.map((p, i) => (
+                <p key={i} dangerouslySetInnerHTML={{ __html: p }} />
+              ))}
+            </div>
           </div>
 
           {current.facts && (
-            <dl className="panel mt-6 divide-y divide-border">
+            <dl
+              key={`f${step}`}
+              className="rise panel-raised mt-6 divide-y divide-border"
+              style={{ animationDelay: "90ms" }}
+            >
               {current.facts.rows.map(([k, v]) => (
                 <div key={k} className="flex items-baseline justify-between gap-6 px-4 py-2.5">
                   <dt className="text-sm text-muted-foreground">{k}</dt>
@@ -92,7 +116,11 @@ export function LessonView({
           )}
 
           {current.note && (
-            <aside className="mt-6 border-l border-border pl-4">
+            <aside
+              key={`n${step}`}
+              className="rise mt-6 border-l-2 border-border pl-4"
+              style={{ animationDelay: current.facts ? "150ms" : "90ms" }}
+            >
               <p className="rule-label">{current.note.title}</p>
               <p className="mt-1.5 text-muted-foreground">{current.note.text}</p>
             </aside>
@@ -102,14 +130,14 @@ export function LessonView({
             <button
               onClick={() => go(-1)}
               disabled={step === 0}
-              className="border border-border px-4 py-2 font-mono text-sm disabled:opacity-35 enabled:hover:bg-foreground enabled:hover:text-background"
+              className="nav-3d border border-border px-4 py-2 font-mono text-sm disabled:opacity-35 enabled:hover:-translate-y-px enabled:hover:bg-foreground enabled:hover:text-background enabled:active:translate-y-0"
             >
               ← Back
             </button>
             <button
               onClick={() => go(1)}
               disabled={step === total - 1}
-              className="border border-foreground bg-foreground px-4 py-2 font-mono text-sm text-background disabled:opacity-35 enabled:hover:bg-background enabled:hover:text-foreground"
+              className="nav-3d border border-foreground bg-foreground px-4 py-2 font-mono text-sm text-background disabled:opacity-35 enabled:hover:-translate-y-px enabled:hover:bg-background enabled:hover:text-foreground enabled:active:translate-y-0"
             >
               Next →
             </button>
@@ -124,8 +152,13 @@ export function LessonView({
           </div>
         </div>
 
-        <figure className="panel p-4">
-          <SceneView scene={current.state} />
+        {/* The figure is an object, not a slide: it settles back into place
+            with a little depth instead of sliding sideways, which is what
+            reads as "the diagram changed" rather than "the page changed". */}
+        <figure className="panel-raised p-4 lg:sticky lg:top-24 lg:self-start">
+          <div key={step} className="fig-settle">
+            <SceneView scene={current.state} />
+          </div>
           <figcaption className="fig-label mt-3">
             Fig. {step + 1} — {current.label}
           </figcaption>

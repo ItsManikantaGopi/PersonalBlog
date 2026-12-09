@@ -150,3 +150,93 @@
   letter-spacing: 0;
   user-select: none;
 }
+
+/* ---------------------------------------------------------------------------
+   NeuronLab motion.
+
+   Stepping through a lesson is a move inside one page, not a page load, so the
+   content slides the way you asked it to go: forward sends the old step out to
+   the left and brings the new one in from the right. The figure is treated as
+   an object rather than a slide — it settles back into place with a little
+   depth instead of sliding — which is what separates "the diagram changed"
+   from "the page changed".
+
+   Durations are short enough to stay out of the way of someone holding down
+   the arrow key: the figure is the slowest thing at 420ms.
+--------------------------------------------------------------------------- */
+
+@keyframes nl-in-right {
+  from {
+    opacity: 0;
+    transform: translate3d(26px, 0, 0);
+  }
+}
+@keyframes nl-in-left {
+  from {
+    opacity: 0;
+    transform: translate3d(-26px, 0, 0);
+  }
+}
+@keyframes nl-settle {
+  from {
+    opacity: 0;
+    transform: perspective(900px) translate3d(0, 14px, -70px) rotateX(5deg);
+  }
+}
+@keyframes nl-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.97);
+  }
+}
+
+@utility step-next {
+  animation: nl-in-right 0.32s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+}
+@utility step-prev {
+  animation: nl-in-left 0.32s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+}
+@utility fig-settle {
+  animation: nl-settle 0.42s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+  transform-origin: 50% 60%;
+}
+/* Staggered entrances for the small blocks under the prose. The delay is set
+   inline from the element's index, so adding a block never means editing CSS. */
+@utility rise {
+  animation: nl-rise 0.34s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+}
+
+/* The figure reads as a panel lying slightly above the page. The shadow is
+   drawn from pure black at low opacity so it works on both themes without
+   being redefined. */
+@utility panel-raised {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.26),
+    0 10px 28px -12px rgb(0 0 0 / 0.42);
+  transition:
+    box-shadow 0.3s cubic-bezier(0.3, 0.7, 0.2, 1),
+    transform 0.3s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+@utility nav-3d {
+  transition:
+    transform 0.16s cubic-bezier(0.3, 0.7, 0.2, 1),
+    box-shadow 0.16s cubic-bezier(0.3, 0.7, 0.2, 1),
+    background-color 0.16s,
+    color 0.16s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step-next,
+  .step-prev,
+  .fig-settle,
+  .rise {
+    animation: none;
+  }
+  .panel-raised,
+  .nav-3d {
+    transition: none;
+  }
+}
