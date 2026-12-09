@@ -987,6 +987,36 @@ export function Graph({ scene }: { scene: GraphScene }) {
         </g>
       )}
 
+      {/* Residuals: the gap each measurement misses the line by, drawn as the
+          vertical it is. The step that introduces them says "eight points,
+          eight residuals, some positive and some negative", and before this
+          the figure showed a scatter and a line and left the gaps to the
+          reader's imagination. Drawn under the dots so a dot is never cut in
+          half by its own residual, and coloured by sign, because "some
+          positive and some negative" is the half of the sentence a single
+          colour throws away. */}
+      {scene.residuals === true &&
+        scene.g !== undefined &&
+        dotLabels.map((_, i) => {
+          const px = dots[i * 2];
+          const py = dots[i * 2 + 1];
+          if (px === undefined || py === undefined) return null;
+          const gy = scene.g!(px);
+          if (!Number.isFinite(gy)) return null;
+          return (
+            <line
+              key={`res${i}`}
+              x1={q(sx(px))}
+              y1={q(sy(py))}
+              x2={q(sx(px))}
+              y2={q(sy(gy))}
+              stroke={py >= gy ? C.good : C.bad}
+              strokeWidth="1.4"
+              opacity="0.72"
+            />
+          );
+        })}
+
       {/* The dots are values of `f`, so they carry its colour. On a scatter
           step they are the only thing carrying it: the curve through them is
           undefined everywhere between the measurements and draws nothing. */}

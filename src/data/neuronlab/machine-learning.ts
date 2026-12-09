@@ -320,6 +320,7 @@ export const linearRegression: Lesson = {
       ],
       state: {
         kind: "graph",
+        residuals: true,
         f: scatter(LATENCY),
         g: latencyFit,
         points: dots(LATENCY),
@@ -361,6 +362,7 @@ export const linearRegression: Lesson = {
       ],
       state: {
         kind: "graph",
+        residuals: true,
         f: (b) => 5.25 * (b - 4) ** 2 + 3.5,
         domain: [1, 7],
         yRange: [0, 55],

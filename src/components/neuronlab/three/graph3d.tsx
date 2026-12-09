@@ -170,6 +170,8 @@ function Plot({ scene, box }: { scene: GraphScene; box: [number, number, number,
   }, [axisY, hasYAxis, x0, x1]);
   const unitBox = useMemo(() => new THREE.BoxGeometry(1, 1, 1), []);
   const ball = useMemo(() => new THREE.SphereGeometry(0.13, 20, 14), []);
+  // Unit-height, so one geometry serves every residual: the mesh scales it.
+  const rod = useMemo(() => new THREE.BoxGeometry(0.055, 1, 0.055), []);
 
   // The ruler, as a line through the two eased x values, clipped to the box.
   const [ra, rb] = [ruler[0] ?? x0, ruler[1] ?? x1];
@@ -390,6 +392,34 @@ function Plot({ scene, box }: { scene: GraphScene; box: [number, number, number,
             {solid(rulerColour, settled(rulerOn))}
           </mesh>
         )}
+
+        {/* Residuals, drawn as real rods so the gap has thickness from any
+            angle. Same rule as the flat view: green above the line, red
+            below, because the step is about the signs as much as the sizes. */}
+        {scene.residuals === true &&
+          scene.g !== undefined &&
+          scene.points?.map((p, i) => {
+            const n = scene.points?.length ?? 0;
+            const px = pts[i] ?? p.x;
+            const v = scene.f(px);
+            if (!Number.isFinite(v)) return null;
+            const gv = scene.g!(px);
+            if (!Number.isFinite(gv)) return null;
+            const a = wy(clamp(v, y0, y1));
+            const bq = wy(clamp(gv, y0, y1));
+            const h = Math.abs(a - bq);
+            if (h < 0.001) return null;
+            return (
+              <mesh
+                key={`res${i}`}
+                position={[wx(px), (a + bq) / 2, D / 2]}
+                scale={[1, h, 1]}
+                geometry={rod}
+              >
+                {solid(v >= gv ? C.good : C.bad, { opacity: 0.8 })}
+              </mesh>
+            );
+          })}
 
         {/* Data points keep the subject colour when there is no curve to carry
             it — a scatter is the function. Markers on a drawn curve are plain
