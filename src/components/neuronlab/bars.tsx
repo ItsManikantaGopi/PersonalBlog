@@ -3,7 +3,7 @@ import { Contact, SKEW } from "@/components/neuronlab/depth";
 import { useEased, useEasedValue } from "@/components/neuronlab/ease";
 import { H, MONO, PAD, svgProps, W } from "@/components/neuronlab/frame";
 import { C, PLATE } from "@/components/neuronlab/palette";
-import type { BarsScene } from "@/data/neuronlab/types";
+import type { BarsScene, Role } from "@/data/neuronlab/types";
 
 /**
  * A row of extruded bars standing on a ground plane.
@@ -104,8 +104,13 @@ export function Bars({ scene }: { scene: BarsScene }) {
   // A bar carries the measurement the step is about; a muted one is context
   // the reader is meant to see past. Same reading as the 3D view, so the two
   // never disagree about what a bar means.
-  const tone = (muted: boolean) => (muted ? C.muted : C.subject);
-  const tones = [...new Set(scene.bars.map((b) => tone(b.muted ?? false)))];
+  // A bar that states its role is taken at its word. `muted` stays what it
+  // always was, a legibility control, so a lesson can still push context back
+  // without claiming anything about meaning; a stated role beats it, because
+  // saying a bar is the failure is a stronger claim than saying it is quiet.
+  const tone = (b: { muted?: boolean; role?: Role }) =>
+    b.role ? C[b.role] : b.muted ? C.muted : C.subject;
+  const tones = [...new Set(scene.bars.map((b) => tone(b)))];
 
   return (
     // `svgProps` calls this an image, which is right for a figure that only
@@ -176,7 +181,7 @@ export function Bars({ scene }: { scene: BarsScene }) {
               y={base - h}
               w={bw}
               h={h}
-              colour={tone(b.muted ?? false)}
+              colour={tone(b)}
               opacity={(b.muted ? 0.62 : 1) * recede(i)}
               lit={active === i}
             />

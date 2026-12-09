@@ -168,6 +168,10 @@ export function Plane3D({ scene }: { scene: PlaneScene }) {
   // from what the step is doing with them.
   let seenBasis = 0;
   const colours = vectors.map((v) => {
+    // Stated role wins, which is also what keeps this view agreeing with the
+    // 2D one: the two infer differently, so without it the same arrow can be
+    // amber flat and violet in space.
+    if (v.role) return C[v.role];
     const kind = v.kind ?? "primary";
     if (kind === "ghost") return C.muted;
     if (kind === "basis") return seenBasis++ === 0 ? C.subject : C.compare;
