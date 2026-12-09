@@ -109,18 +109,72 @@ function Projector({
   const { camera, size } = useThree();
   const v = useMemo(() => new THREE.Vector3(), []);
 
+  const box = useRef<
+    { el: HTMLDivElement; x: number; y: number; w: number; h: number; off: boolean }[]
+  >([]);
+
   useFrame(() => {
-    for (let i = 0; i < labels.length; i++) {
+    const n = labels.length;
+    if (n === 0) return;
+    const seen = box.current;
+    seen.length = 0;
+
+    // Pass 1, read only. Every measurement happens before any write, because
+    // interleaving them makes the browser re-run layout once per label.
+    for (let i = 0; i < n; i++) {
       const el = nodes.current[i];
       const l = labels[i];
       if (!el || !l) continue;
       v.set(l.at[0], l.at[1], l.at[2]).project(camera);
       const [ox, oy] = l.offset ?? [0, 0];
-      const x = ((v.x + 1) / 2) * size.width + ox;
-      const y = ((-v.y + 1) / 2) * size.height + oy;
-      el.style.transform = `translate(-50%,-50%) translate(${x}px, ${y}px)`;
-      // Behind the camera: hide it rather than let it flip to the far side.
-      el.style.opacity = v.z > 1 ? "0" : "1";
+      seen.push({
+        el,
+        x: ((v.x + 1) / 2) * size.width + ox,
+        y: ((-v.y + 1) / 2) * size.height + oy,
+        w: el.offsetWidth,
+        h: el.offsetHeight,
+        // Behind the camera: hide it rather than let it flip to the far side.
+        off: v.z > 1,
+      });
+    }
+
+    // Pass 2: stop labels printing through each other.
+    //
+    // A renderer places its own labels meaningfully, putting each one beside
+    // the thing it names, and three of them resolve collisions themselves
+    // before this runs. This is the backstop under all of that: semantic
+    // placement cannot know what the reader has orbited the camera into, and a
+    // pose that is clear head-on can stack two labels exactly. A reader
+    // reported precisely that, as two readings printed over each other one
+    // character apart.
+    //
+    // Vertical, because these figures are laid out horizontally and a label
+    // that slides sideways stops pointing at its own subject. Sorting by y
+    // first makes the result stable as the camera turns: the same label keeps
+    // yielding to the same neighbour instead of the pair swapping each frame.
+    const live = seen.filter((b) => !b.off).sort((a, b) => a.y - b.y);
+    for (let i = 0; i < live.length; i++) {
+      const a = live[i];
+      if (!a) continue;
+      for (let j = 0; j < i; j++) {
+        const b = live[j];
+        if (!b) continue;
+        const apart = Math.abs(a.x - b.x) >= (a.w + b.w) / 2 - 2;
+        if (apart) continue;
+        const need = (a.h + b.h) / 2 + 2;
+        const gap = a.y - b.y;
+        if (gap < need) a.y = b.y + need;
+      }
+      // Keep it on the card even after being pushed.
+      a.y = Math.min(Math.max(a.y, a.h / 2), size.height - a.h / 2);
+    }
+
+    // Pass 3, write only.
+    for (let i = 0; i < seen.length; i++) {
+      const b = seen[i];
+      if (!b) continue;
+      b.el.style.transform = `translate(-50%,-50%) translate(${b.x}px, ${b.y}px)`;
+      b.el.style.opacity = b.off ? "0" : "1";
     }
   });
   return null;
