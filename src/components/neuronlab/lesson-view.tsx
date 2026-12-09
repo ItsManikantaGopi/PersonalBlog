@@ -26,6 +26,15 @@ export function LessonView({
    * on every step.
    */
   const [dir, setDir] = useState<1 | -1>(1);
+  /**
+   * Whether the reader has actually moved yet. Nothing animates on the first
+   * render: the entrance animations use `both` fill mode, so an element
+   * carrying one sits at opacity 0 until the animation runs, and a lesson that
+   * arrives mid-animation — or in a link preview, or with JS still parsing —
+   * would show a blank column. The page is complete at rest and only the move
+   * itself is animated, which is also the only place the motion means anything.
+   */
+  const [moved, setMoved] = useState(false);
   const stepRef = useRef(step);
   stepRef.current = step;
 
@@ -33,6 +42,7 @@ export function LessonView({
     (n: number) => {
       if (n < 0 || n >= total || n === stepRef.current) return;
       setDir(n > stepRef.current ? 1 : -1);
+      setMoved(true);
       onStep(n);
     },
     [total, onStep],
@@ -40,7 +50,9 @@ export function LessonView({
 
   const go = useCallback((delta: number) => goTo(stepRef.current + delta), [goTo]);
 
-  const slide = dir > 0 ? "step-next" : "step-prev";
+  const slide = !moved ? "" : dir > 0 ? "step-next" : "step-prev";
+  const settle = moved ? "fig-settle" : "";
+  const rise = moved ? "rise" : "";
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -103,7 +115,7 @@ export function LessonView({
           {current.facts && (
             <dl
               key={`f${step}`}
-              className="rise panel-raised mt-6 divide-y divide-border"
+              className={`${rise} panel-raised mt-6 divide-y divide-border`}
               style={{ animationDelay: "90ms" }}
             >
               {current.facts.rows.map(([k, v]) => (
@@ -118,7 +130,7 @@ export function LessonView({
           {current.note && (
             <aside
               key={`n${step}`}
-              className="rise mt-6 border-l-2 border-border pl-4"
+              className={`${rise} mt-6 border-l-2 border-border pl-4`}
               style={{ animationDelay: current.facts ? "150ms" : "90ms" }}
             >
               <p className="rule-label">{current.note.title}</p>
@@ -156,7 +168,7 @@ export function LessonView({
             with a little depth instead of sliding sideways, which is what
             reads as "the diagram changed" rather than "the page changed". */}
         <figure className="panel-raised p-4 lg:sticky lg:top-24 lg:self-start">
-          <div key={step} className="fig-settle">
+          <div key={step} className={settle}>
             <SceneView scene={current.state} />
           </div>
           <figcaption className="fig-label mt-3">
