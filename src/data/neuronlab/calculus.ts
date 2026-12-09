@@ -3,7 +3,8 @@ import type { Lesson } from "./types";
 export const derivatives: Lesson = {
   id: "derivatives",
   title: "Derivatives",
-  summary: "The slope of a curve at a single point, and why that has to be a limit.",
+  summary:
+    "The slope of a curve at one point is a speedometer reading, and why it has to be a limit.",
   video: {
     title: "The paradox of the derivative",
     href: "https://www.youtube.com/watch?v=9vKqVkMQHKk",
@@ -13,69 +14,80 @@ export const derivatives: Lesson = {
       label: "A curve has no one slope",
       kind: "Concept",
       body: [
-        "A straight line has a slope, and it is the same everywhere along it. A curve does not. This one is nearly flat near 0 and steep by the time it reaches 3.",
-        "So <em>what is the slope of this curve</em> is the wrong question. The right one is: what is the slope at a point?",
+        "A car's trip: metres travelled, against seconds since it pulled away. Flat near 0 means barely moving. Steep at 3 means covering ground fast.",
+        "A straight line has one slope all the way along. This has a different steepness at every moment, so <em>what is the slope of this curve</em> is the wrong question. The right one is: what is it here?",
       ],
       state: {
         kind: "graph",
         f: (x) => x * x,
-        domain: [-0.5, 3.5],
+        domain: [-0.2, 3.5],
         yRange: [-1, 10],
-        points: [{ x: 1, label: "here" }],
-        xLabel: "x",
-        yLabel: "x²",
+        points: [{ x: 1, label: "1 second in", role: "subject" }],
+        xLabel: "seconds",
+        yLabel: "metres travelled",
       },
     },
     {
-      label: "Two points give one slope",
+      label: "Two readings, one average",
       kind: "Step",
       body: [
-        "Pick a second point on the curve and draw the line through both. That line has an honest slope: rise over run.",
-        "From x = 1 to x = 3 the curve rises from 1 to 9, a rise of 8 over a run of 2. The <strong>secant</strong> slope is 4.",
-        "It is not the slope at x = 1. It is an average over everything between the two points.",
+        "Take two readings. At 1 second the car has gone 1 metre; at 3 seconds, 9 metres. That is 8 metres in 2 seconds, an average speed of 4.",
+        "The line through the two readings is a <strong>secant</strong>, and the readout is its slope. It is an average over the whole stretch, not the speed at 1 second.",
       ],
       state: {
         kind: "graph",
         f: (x) => x * x,
-        domain: [-0.5, 3.5],
+        domain: [-0.2, 3.5],
         yRange: [-1, 10],
         secant: [1, 3],
-        points: [{ x: 1 }, { x: 3 }],
-        xLabel: "x",
+        points: [
+          { x: 1, role: "subject" },
+          { x: 3, role: "compare" },
+        ],
+        xLabel: "seconds",
+        yLabel: "metres travelled",
       },
     },
     {
-      label: "Move the far point in",
+      label: "Move the far reading in",
       kind: "Step",
       body: [
-        "Bring the second point from 3 down to 2. The rise is now 3 over a run of 1, so the secant slope is 3.",
-        "The line has tilted, and it describes the curve near x = 1 better than the last one did, because it averages over a shorter stretch.",
+        "Now the far reading slides from 3 seconds to 2. Watch the readout fall from 4 to 3.",
+        "The line is averaging over a shorter stretch, so it describes the first second better. Drag the open circle and you can run the slide yourself.",
       ],
       state: {
         kind: "graph",
         f: (x) => x * x,
-        domain: [-0.5, 3.5],
+        domain: [-0.2, 3.5],
         yRange: [-1, 10],
         secant: [1, 2],
-        points: [{ x: 1 }, { x: 2 }],
-        xLabel: "x",
+        points: [
+          { x: 1, role: "subject" },
+          { x: 2, role: "compare" },
+        ],
+        xLabel: "seconds",
+        yLabel: "metres travelled",
       },
     },
     {
       label: "Closer still",
       kind: "Step",
       body: [
-        "At 1.5 the secant slope is 2.5. At 1.1 it is 2.1. At 1.01 it is 2.01.",
-        "The numbers are not wandering. They are closing in on 2, and they get there by exactly the amount the gap shrinks.",
+        "At 1.5 seconds the average is 2.5. At 1.1 it is 2.1. At 1.01 it is 2.01.",
+        "The numbers are not wandering. Each sits above 2 by exactly the size of the gap, so closing the gap closes the difference.",
       ],
       state: {
         kind: "graph",
         f: (x) => x * x,
-        domain: [-0.5, 3.5],
+        domain: [-0.2, 3.5],
         yRange: [-1, 10],
         secant: [1, 1.1],
-        points: [{ x: 1 }, { x: 1.1 }],
-        xLabel: "x",
+        points: [
+          { x: 1, role: "subject" },
+          { x: 1.1, role: "compare" },
+        ],
+        xLabel: "seconds",
+        yLabel: "metres travelled",
       },
       facts: {
         rows: [
@@ -91,29 +103,30 @@ export const derivatives: Lesson = {
       label: "The limit",
       kind: "Result",
       body: [
-        "Shrink the gap to nothing and the secant becomes the tangent: the line that touches the curve at x = 1 and runs in the same direction it does.",
-        "Its slope is exactly 2. That number is the <strong>derivative</strong> of x² at x = 1.",
-        "The gap is never actually set to zero. At zero the fraction reads 0/0, which means nothing. The derivative is the number the ratio approaches.",
+        "Close the gap to nothing and the secant pivots into the <strong>tangent</strong>, the line that touches at 1 second and runs the way the curve runs. Its slope is exactly 2.",
+        "That is the speedometer reading at 1 second, and it is the <strong>derivative</strong> of x² at x = 1.",
+        "The gap is never set to zero. At zero the sum reads 0 metres over 0 seconds, which means nothing. The derivative is the number the ratio closes on.",
       ],
       state: {
         kind: "graph",
         f: (x) => x * x,
-        domain: [-0.5, 3.5],
+        domain: [-0.2, 3.5],
         yRange: [-1, 10],
         tangentAt: 1,
-        xLabel: "x",
+        xLabel: "seconds",
+        yLabel: "metres travelled",
       },
       note: {
         title: "Why limits are not pedantry",
-        text: "Every derivative in a neural network is this same limit. Autodiff never evaluates it numerically — it applies rules derived from it — but the rules exist only because the limit does.",
+        text: "Every derivative in a neural network is this same limit. Autodiff never evaluates it numerically; it applies rules derived from it. The rules exist only because the limit does.",
       },
     },
     {
       label: "A derivative at every point",
       kind: "Concept",
       body: [
-        "Do the same work at every x and the answers form a new function. For x² that function is 2x: the slope at 3 is 6, at 0 it is 0, at -2 it is -4.",
-        "The dashed line is that derivative. Where it sits below zero the curve is falling; where it crosses zero the curve has levelled off.",
+        "Do the same at every moment and the answers form their own function. For x² that function is 2x: 6 at x = 3, 0 at x = 0, -4 at x = -2.",
+        "The dashed line is it, the speedometer plotted. Left of 0 there is no trip, only the curve, and the rule holds there too: the dashed line goes negative and the curve falls.",
       ],
       state: {
         kind: "graph",
@@ -136,8 +149,8 @@ export const derivatives: Lesson = {
       label: "Why this matters",
       kind: "Result",
       body: [
-        "Freeze every weight in a network but one and the loss becomes a curve like this: one input, one output.",
-        "The derivative at the current weight is a single number answering two questions at once. Its sign says which way to move the weight. Its size says how much the loss cares.",
+        "A model's adjustable numbers are its weights, and its <strong>loss</strong> is one number saying how wrong its answers currently are. Freeze every weight but one and the loss becomes a curve like this.",
+        "The derivative at the current weight answers two questions at once. Its sign says which way to move the weight. Its size says how much the loss cares.",
         "Training is that number, computed for every weight, several hundred thousand times.",
       ],
       state: {
@@ -156,18 +169,19 @@ export const derivatives: Lesson = {
 export const chainRule: Lesson = {
   id: "chain-rule",
   title: "The Chain Rule",
-  summary: "Rates multiply through a composition. That product is the whole of backpropagation.",
+  summary: "Linked rates multiply. That product is the whole of backpropagation.",
   video: {
     title: "Visualizing the chain rule and product rule",
     href: "https://www.youtube.com/watch?v=YG15m2VwSjA",
   },
   steps: [
     {
-      label: "Two machines in a row",
+      label: "A gear train",
       kind: "Concept",
       body: [
-        "Feed x into one function to get u, then feed u into a second to get y. Nothing else happens. y is a <strong>composition</strong> of the two.",
-        "Here u = 3x and y = 2u, so y = 6x. The solid line is y against x. The dashed one is u against x.",
+        "Turn the first gear of a three-gear train. It drives a second, which drives a third, and nothing else touches them.",
+        "The dashed line is the second gear's turns against the first's: 3 for every 1. The solid line is the third gear's: 6 for every 1.",
+        "Feeding one output straight into the next is a <strong>composition</strong>: u = 3x and y = 2u, so y = 6x.",
       ],
       state: {
         kind: "graph",
@@ -182,8 +196,8 @@ export const chainRule: Lesson = {
       label: "Rates multiply",
       kind: "Concept",
       body: [
-        "u changes 3 times as fast as x. y changes 2 times as fast as u. So y changes 6 times as fast as x.",
-        "Multiplying is the only thing that could work here, and the units say why: y per u, times u per x, leaves y per x.",
+        "The second gear turns 3 times as fast as the first. The third turns 2 times as fast as the second. So the third turns 6 times as fast as the first.",
+        "Multiplying is the only thing that could work, and the units say why: y per u, times u per x, leaves y per x.",
       ],
       state: {
         kind: "graph",
@@ -206,9 +220,9 @@ export const chainRule: Lesson = {
       label: "Now with curves",
       kind: "Step",
       body: [
-        "Rates stop being constant, so you have to say where. Take u = x² and y = sin(u), which makes y = sin(x²).",
-        "At x = 1 the inner rate du/dx is 2x, which is 2. The outer rate dy/du is cos(u), and u is 1, so that is 0.54.",
-        "Multiply and you get 1.08. The tangent drawn on the curve agrees.",
+        "Real gears hold one ratio for ever. Most linked quantities do not, so you have to say where the rate is read.",
+        "Take u = x² and y = sin(u), which makes y = sin(x²). At x = 1 the first link's rate du/dx is 2x, so 2. The second link's rate dy/du is cos(u) with u at 1, so 0.54.",
+        "Multiply: 1.08. The tangent reads the same.",
       ],
       state: {
         kind: "graph",
@@ -224,8 +238,8 @@ export const chainRule: Lesson = {
       label: "Same curve, different point",
       kind: "Step",
       body: [
-        "At x = 2 the inner rate has grown to 4. But u is now 4, and cos(4) is -0.65, so the outer function is heading downhill there.",
-        "Four times -0.65 is -2.61, and the curve is indeed dropping steeply. One link turned negative and took the whole composition with it.",
+        "At x = 2 the first link's rate has grown to 4. But u is now 4, and cos(4) is -0.65, so the second link is turning backwards there.",
+        "Four times -0.65 is -2.61, and the curve is indeed dropping steeply. One link reversed and took the whole train with it.",
       ],
       state: {
         kind: "graph",
@@ -247,8 +261,8 @@ export const chainRule: Lesson = {
       label: "The rule",
       kind: "Result",
       body: [
-        "dy/dx = dy/du times du/dx. Evaluate each link's rate at the value that link actually sees, then multiply.",
-        "That is the <strong>chain rule</strong>, complete. The dashed curve is the derivative of sin(x²), which is 2x cos(x²) — the product, written as a function.",
+        "dy/dx = dy/du times du/dx. Read each link's rate at the value that link actually sees, then multiply.",
+        "That is the <strong>chain rule</strong>, complete. The dashed curve is the derivative of sin(x²), which is 2x cos(x²): the product, written as a function.",
       ],
       state: {
         kind: "graph",
@@ -263,7 +277,7 @@ export const chainRule: Lesson = {
       label: "Three links, three numbers",
       kind: "Variation",
       body: [
-        "Composition does not stop at two. Square the sine as well, so x goes to x², then to sin, then to the square, and the rate is a product of three.",
+        "Trains do not stop at three gears. Square the sine as well, so x drives x², which drives sin, which drives the square, and the rate is a product of three.",
         "At x = 1 those are 2, then 0.54, then 1.68. The product is 1.82, which is what the tangent reads.",
       ],
       state: {
@@ -287,7 +301,7 @@ export const chainRule: Lesson = {
       label: "Why this matters",
       kind: "Result",
       body: [
-        "A network is a composition. Twenty layers is twenty links, so the derivative of the loss with respect to an early weight is a product of twenty local rates.",
+        "A network is a gear train with one gear per layer. Twenty layers is twenty links, so the rate from an early weight to the loss is a product of twenty local rates.",
         "If each rate is around 0.5, that product is 0.00000095 and the early layers barely move. If each is around 1.5, it is 3300 and training blows up.",
         "Residual connections, careful initialisation and normalisation all exist to keep that product near 1.",
       ],
@@ -297,10 +311,10 @@ export const chainRule: Lesson = {
         domain: [0, 20],
         yRange: [-0.05, 1.1],
         points: [
-          { x: 0, label: "1" },
+          { x: 0, label: "1", role: "compare" },
           { x: 5, label: "0.031" },
           { x: 10, label: "0.00098" },
-          { x: 20, label: "0.00000095" },
+          { x: 20, label: "0.00000095", role: "bad" },
         ],
         xLabel: "layers back from the loss",
         yLabel: "product of local rates",
@@ -316,14 +330,16 @@ export const chainRule: Lesson = {
 export const partialDerivatives: Lesson = {
   id: "partial-derivatives",
   title: "Partial Derivatives",
-  summary: "Pin every input but one, and a surface becomes a curve you already know how to read.",
+  summary:
+    "Hold every input but one still, and what is left is a curve you already know how to read.",
   steps: [
     {
       label: "More than one input",
       kind: "Concept",
       body: [
-        "A loss depends on every weight at once. Even two inputs is already more than a single plot can show: f(x, y) = x² + 3y² is a surface, not a curve.",
-        "There is an honest way to shrink it. Pin one input, let the other move, and what is left is an ordinary curve. This is the slice along x with y held at 1.",
+        "A shower mixer has two taps, and the water temperature depends on both at once.",
+        "Here the two inputs are x and y, and f(x, y) = x² + 3y². No single plot can show it: two inputs and one output make a surface, not a curve.",
+        "So do what you do in the shower. Hold one tap still and turn the other. This curve is x moving with y pinned at 1.",
       ],
       state: {
         kind: "graph",
@@ -338,8 +354,8 @@ export const partialDerivatives: Lesson = {
       label: "A slice along x",
       kind: "Step",
       body: [
-        "With y fixed at 1, f(x, 1) = x² + 3. The 3 is a constant now, so the slope is 2x.",
-        "At x = 2 that is 4. This number is the <strong>partial derivative</strong> of f with respect to x at the point (2, 1).",
+        "With y pinned at 1, f(x, 1) = x² + 3. The 3 cannot move while y is held, so the slope is 2x.",
+        "At x = 2 that is 4. This number is the <strong>partial derivative</strong> of f with respect to x at the point (2, 1): what the x tap does from here.",
       ],
       state: {
         kind: "graph",
@@ -354,8 +370,8 @@ export const partialDerivatives: Lesson = {
       label: "A slice along y",
       kind: "Step",
       body: [
-        "Now pin x at 2 instead and let y move. f(2, y) = 4 + 3y², a different parabola running through the same point.",
-        "Its slope at y = 1 is 6. Same point on the surface, different direction, different number.",
+        "Now pin x at 2 and turn the other tap. f(2, y) = 4 + 3y², a different curve through the same point.",
+        "Its slope at y = 1 is 6. Same point, other tap, different number.",
       ],
       state: {
         kind: "graph",
@@ -370,8 +386,8 @@ export const partialDerivatives: Lesson = {
       label: "Two numbers, not one",
       kind: "Result",
       body: [
-        "Both slices pass through the value 7 at the point. The solid curve moves along x and climbs at 4; the dashed one moves along y and climbs at 6.",
-        "Neither is the slope of the surface. A surface has no single slope — it has one per direction, and these are two of them.",
+        "Both slices pass through the value 7 at that point. The solid curve is the x tap and climbs at 4; the dashed one is the y tap and climbs at 6.",
+        "Neither is the slope of the surface. A surface has no single slope. It has one per direction, and these are two of them.",
       ],
       state: {
         kind: "graph",
@@ -393,8 +409,8 @@ export const partialDerivatives: Lesson = {
       label: "Pinning is not ignoring",
       kind: "Variation",
       body: [
-        "Take f(x, y) = xy. Its partial with respect to x is y, so the answer depends entirely on where you pinned the other input.",
-        "The solid slice has y = 2 and climbs at 2. The dashed one has y = -1 and falls at 1. Same function, same direction, opposite sign.",
+        "Take f(x, y) = xy. Its partial with respect to x is y, so what the x tap does depends entirely on where the other tap was left.",
+        "The solid slice has y = 2 and climbs at 2. The dashed one has y = -1 and falls at 1. Same function, same tap, opposite sign.",
       ],
       state: {
         kind: "graph",
@@ -410,8 +426,8 @@ export const partialDerivatives: Lesson = {
       label: "Moving in both at once",
       kind: "Limit",
       body: [
-        "A partial describes one axis. Step 0.1 along x and f rises by 0.41; step 0.1 along y and it rises by 0.63; step 0.1 along both and it rises by 1.04.",
-        "To first order the two partials simply add. This curve is the diagonal slice, and the tangent reads 10, which is 4 plus 6.",
+        "A partial describes one tap. Turn x by 0.1 and f rises by 0.41; turn y by 0.1 and it rises by 0.63; turn both by 0.1 and it rises by 1.04.",
+        "For small turns the two partials simply add. This curve is the diagonal slice, and its tangent reads 10, which is 4 plus 6.",
       ],
       state: {
         kind: "graph",
@@ -427,7 +443,7 @@ export const partialDerivatives: Lesson = {
       label: "Why this matters",
       kind: "Result",
       body: [
-        "A 7-billion-parameter model is a function of 7 billion inputs. Its partial derivative with respect to one weight is the slope of one slice, with the other 6,999,999,999 held still.",
+        "A 7-billion-parameter model is a function of 7 billion inputs: 7 billion taps. Its partial derivative with respect to one weight is the slope of one slice, with the other 6,999,999,999 held still.",
         "Backpropagation produces all of them in a single backward pass. Getting them one at a time, by nudging each weight and re-running the model, would cost 7 billion forward passes per training step.",
       ],
       state: {
@@ -452,8 +468,8 @@ export const gradients: Lesson = {
       label: "One vector, not loose numbers",
       kind: "Concept",
       body: [
-        "The last lesson left f(x, y) = x² + 3y² with two partials at the point (2, 1): 4 along x and 6 along y.",
-        "Write them side by side as [4, 6] and you have the <strong>gradient</strong>. The plane here is the input space, not the graph of f, and the arrow lives in it: one component per input.",
+        "Read f(x, y) = x² + 3y² as the height of a hillside, with x running east and y north. The last lesson measured the ground at (2, 1): it rises at 4 going east and 6 going north.",
+        "Write them side by side as [4, 6] and you have the <strong>gradient</strong>. This plane is the map, not the hill, and the arrow is drawn on it: one component per input.",
       ],
       state: {
         grid: "faint",
@@ -465,8 +481,8 @@ export const gradients: Lesson = {
       label: "Each component is a slice",
       kind: "Step",
       body: [
-        "Nothing new has been computed. The first component is the slope of the x slice, the second is the slope of the y slice.",
-        "A single plot can only show one slice at a time. This is the x one, and its tangent reads 4 — the gradient's first component and nothing more.",
+        "Nothing new has been computed. The first component is the slope you measured walking east, the second is the slope walking north.",
+        "A single plot can only show one of those walks at a time. This is the east one, and its tangent reads 4: the gradient's first component and nothing more.",
       ],
       state: {
         kind: "graph",
@@ -482,8 +498,8 @@ export const gradients: Lesson = {
       label: "It points uphill",
       kind: "Result",
       body: [
-        "Of all the directions you could step from (2, 1), the gradient is the one in which f climbs fastest.",
-        "Its length says how fast: the square root of 16 plus 36, which is 7.21 per unit step. The dashed arrow is perpendicular to it, and along that direction f does not change at all.",
+        "Of every direction you could set off in from (2, 1), the gradient is the steepest climb.",
+        "Its length says how steep: the square root of 16 plus 36, which is 7.21 per unit step. The dashed arrow is at right angles to it, and along that line the ground is level. That line is a contour.",
       ],
       state: {
         grid: "faint",
@@ -505,8 +521,8 @@ export const gradients: Lesson = {
       label: "The rate in any direction",
       kind: "Step",
       body: [
-        "For a unit direction u, the rate of change is the dot product of the gradient with u. Along [1, 0] that is 4, along [0, 1] it is 6.",
-        "Along the gradient's own direction [0.55, 0.83] it is 7.21, the largest any direction can give. Along [0.83, -0.55] it is 0, which is the contour running through the point.",
+        "Point yourself any way you like, and the rate you climb is the dot product of the gradient with that direction. East, [1, 0], gives 4. North, [0, 1], gives 6.",
+        "Along the gradient itself, [0.55, 0.83], it is 7.21, and no direction gives more. Along [0.83, -0.55] it is 0: the contour, where you walk round the hill rather than up it.",
       ],
       state: {
         kind: "graph",
@@ -522,8 +538,8 @@ export const gradients: Lesson = {
       label: "A fact about one point",
       kind: "Limit",
       body: [
-        "The gradient changes as you move. At (2, 1) it is [4, 6]; at (-1, 0) it is [-2, 0]; at the origin it is [0, 0].",
-        "It also says nothing about how far the hill keeps going. Here the tangent at -2 falls at 4 per unit, but the ground stops falling at 0 and climbs after that.",
+        "The gradient changes as you walk. At (2, 1) it is [4, 6]; at (-1, 0) it is [-2, 0]; at the origin it is [0, 0].",
+        "It also says nothing about what the ground does further on. Here the tangent at -2 falls at 4 per unit step, but the ground stops falling at 0 and climbs after that.",
       ],
       state: {
         kind: "graph",
@@ -538,8 +554,8 @@ export const gradients: Lesson = {
       label: "When it is zero",
       kind: "Limit",
       body: [
-        "Where the gradient is the zero vector, every slice through the point is flat. That is a minimum, a maximum, or a saddle, and the gradient cannot tell you which.",
-        "Here x³ has slope 0 at the origin and is neither a peak nor a valley. Second derivatives sort this out, two lessons on.",
+        "Where the gradient is the zero vector, the ground is level in every direction. That is a valley floor, a summit, or a saddle, and the gradient cannot say which.",
+        "Here x³ is level at the origin and is neither: the path runs down on one side and up on the other. Second derivatives sort this out, two lessons on.",
       ],
       state: {
         kind: "graph",
@@ -554,16 +570,16 @@ export const gradients: Lesson = {
       label: "Why this matters",
       kind: "Result",
       body: [
-        "The gradient of a loss with respect to a model's weights is a vector the same shape as the model. A 7-billion-parameter model has a 7-billion-component gradient.",
-        "That is why optimiser state dominates training memory. Adam keeps two more vectors of that same shape, so weights, gradient and optimiser state together cost four times the weights alone.",
+        "The gradient of a loss with respect to a model's weights has one component per weight. A 7-billion-parameter model has a 7-billion-component gradient.",
+        "That is why the optimiser, the bookkeeping that decides each step, dominates training memory. Adam, the one most runs use, keeps two more vectors of that same shape, so weights, gradient and optimiser state together cost four times the weights alone.",
       ],
       state: {
         kind: "bars",
         bars: [
-          { label: "weights", value: 14 },
-          { label: "gradient", value: 14 },
-          { label: "Adam m", value: 14 },
-          { label: "Adam v", value: 14 },
+          { label: "weights", value: 14, role: "subject" },
+          { label: "gradient", value: 14, role: "compare" },
+          { label: "Adam m", value: 14, role: "compare" },
+          { label: "Adam v", value: 14, role: "compare" },
         ],
         yMax: 20,
         yLabel: "GB — 7B parameters, 2 bytes each",
@@ -585,8 +601,8 @@ export const gradientDescent: Lesson = {
       label: "The slope says which way",
       kind: "Concept",
       body: [
-        "This curve is a loss as a function of one weight. The weight currently sits at 3.",
-        "The derivative there is 6. It is positive, so raising the weight raises the loss. To lower the loss, lower the weight.",
+        "This curve is a loss as a function of one weight. The weight sits at 3, and you are standing there in fog: all you can feel is the ground under your feet.",
+        "It tilts upward at 6. Raising the weight raises the loss, so to lower the loss, lower the weight.",
       ],
       state: {
         kind: "graph",
@@ -602,8 +618,8 @@ export const gradientDescent: Lesson = {
       label: "Step against it",
       kind: "Step",
       body: [
-        "Subtract a fraction of the derivative from the weight. That fraction is the <strong>learning rate</strong>.",
-        "With a learning rate of 0.25: 3 minus 0.25 times 6 is 1.5. One step, and the loss has dropped from 9 to 2.25.",
+        "Take a stride downhill, its length a fixed fraction of the slope you just felt. That fraction is the <strong>learning rate</strong>.",
+        "With a learning rate of 0.25: 3 minus 0.25 times 6 is 1.5. One stride, and the loss has dropped from 9 to 2.25.",
       ],
       state: {
         kind: "graph",
@@ -622,8 +638,8 @@ export const gradientDescent: Lesson = {
       label: "Repeat",
       kind: "Step",
       body: [
-        "At 1.5 the derivative is 3, so the next step is 0.75 and lands at 0.75. Then 0.375, then 0.1875.",
-        "The steps shrink on their own, because the derivative shrinks as the curve flattens. Nothing had to be scheduled for that to happen.",
+        "At 1.5 the ground tilts at 3, so the next stride is 0.75 and lands at 0.75. Then 0.375, then 0.1875.",
+        "The strides shrink on their own, because the ground flattens as you near the bottom. Nothing had to be scheduled for that to happen.",
       ],
       state: {
         kind: "graph",
@@ -647,8 +663,8 @@ export const gradientDescent: Lesson = {
       label: "It only sees where it stands",
       kind: "Limit",
       body: [
-        "The derivative is a local fact, so a curve with two valleys traps the walk in whichever one it starts above.",
-        "Starting at 2.5 it slides down to the right-hand minimum near 1.47, where the loss is 0.68. The deeper valley near -1.67, where the loss is 0.05, is never found.",
+        "The fog is the whole limitation. On ground with two dips, you walk into whichever one you started above.",
+        "From 2.5 the walk slides into the right-hand dip near 1.47, where the loss is 0.68. The deeper dip at -1.67, where the loss is 0.05, is never seen.",
       ],
       state: {
         kind: "graph",
@@ -656,11 +672,12 @@ export const gradientDescent: Lesson = {
         domain: [-3, 3],
         yRange: [-0.3, 5.5],
         points: [
+          { x: -1.67, label: "never found, loss 0.05", role: "compare" },
           { x: 2.5, label: "start" },
           { x: 2.105 },
           { x: 1.922 },
           { x: 1.811 },
-          { x: 1.679, label: "heading for 1.47" },
+          { x: 1.679, label: "heading for 1.47", role: "subject" },
         ],
         xLabel: "weight",
         yLabel: "loss",
@@ -670,8 +687,8 @@ export const gradientDescent: Lesson = {
       label: "Too small",
       kind: "Limit",
       body: [
-        "Back to the single valley, with the learning rate dropped to 0.02. Each step now multiplies the weight by 0.96.",
-        "After ten steps it has moved from 3 to 1.99. The direction was right every time. The progress was not worth the compute.",
+        "Back to the single dip, with the learning rate dropped to 0.02. Each stride now multiplies the weight by 0.96.",
+        "After ten of them it has moved from 3 to 1.99. The direction was right every time. The progress was not worth the compute.",
       ],
       state: {
         kind: "graph",
@@ -694,8 +711,8 @@ export const gradientDescent: Lesson = {
       label: "Too large",
       kind: "Limit",
       body: [
-        "Now a learning rate of 1.1, starting from a weight of 1. The derivative is 2, so the step is 2.2 and the weight lands at -1.2 — past the minimum and further from it than it began.",
-        "The next overshoot is worse: 1.44, then -1.728, then 2.0736. Every step is downhill at the moment it is taken, and every step raises the loss.",
+        "Now a learning rate of 1.1, starting from a weight of 1. The slope is 2, so the stride is 2.2 and lands at -1.2: past the bottom, and further up the far side than where it started.",
+        "The next overshoot is worse: 1.44, then -1.728, then 2.0736. Every stride heads downhill at the moment it is taken, and every stride raises the loss.",
       ],
       state: {
         kind: "graph",
@@ -707,7 +724,7 @@ export const gradientDescent: Lesson = {
           { x: -1.2 },
           { x: 1.44 },
           { x: -1.728 },
-          { x: 2.0736, label: "4 steps" },
+          { x: 2.0736, label: "4 steps", role: "bad" },
         ],
         xLabel: "weight",
         yLabel: "loss",
@@ -717,7 +734,7 @@ export const gradientDescent: Lesson = {
       label: "The step that lands exactly",
       kind: "Variation",
       body: [
-        "For this particular curve a learning rate of 0.5 is perfect. The derivative at w is 2w, so the step is w, and the weight reaches 0 from anywhere in one move.",
+        "For this particular dip a learning rate of 0.5 is perfect. The slope at w is 2w, so the stride is w, and the weight reaches the bottom from anywhere in one move.",
         "That works because the curvature here is a constant 2, and 0.5 is 1 divided by it. Real losses have curvature that changes from place to place and from direction to direction.",
       ],
       state: {
@@ -727,7 +744,7 @@ export const gradientDescent: Lesson = {
         yRange: [-1, 13],
         points: [
           { x: 3, label: "start" },
-          { x: 0, label: "after 1 step" },
+          { x: 0, label: "after 1 step", role: "good" },
         ],
         xLabel: "weight",
         yLabel: "loss",
@@ -742,8 +759,8 @@ export const gradientDescent: Lesson = {
       kind: "Result",
       body: [
         "This is the training loop in full. Compute the gradient, scale it by the learning rate, subtract it from the weights, repeat.",
-        "The learning rate is the one hyperparameter that reliably ruins a run by itself. Too small wastes the budget; too large diverges inside the first few hundred steps.",
-        "Schedules exist because the right value early is rarely the right value late. Start large to cover ground, decay to settle.",
+        "The learning rate is a setting you pick before training rather than learn during it, and it is the one that reliably ruins a run by itself. Too small wastes the budget; too large diverges inside the first few hundred steps.",
+        "Schedules exist because the right stride early is rarely the right stride late. Start large to cover ground, decay to settle.",
       ],
       state: {
         kind: "graph",
@@ -771,7 +788,7 @@ export const curvature: Lesson = {
       kind: "Concept",
       body: [
         "For f(x) = x² the derivative is 2x, the dashed line. Differentiate that and you get 2, the same at every point.",
-        "That number is the <strong>second derivative</strong>. It measures how fast the slope itself is changing, which is the curvature of the curve.",
+        "That number is the <strong>second derivative</strong>. It measures how fast the slope itself is changing, which is how sharply the ground bends under you.",
       ],
       state: {
         kind: "graph",
@@ -786,8 +803,8 @@ export const curvature: Lesson = {
       label: "Sharp and flat",
       kind: "Step",
       body: [
-        "Two valleys with the same minimum at 0. The solid one is 4x², the dashed one is 0.25x².",
-        "Their second derivatives are 8 and 0.5. At x = 1.5 the solid curve has climbed to 9 while the dashed one is at 0.56 — sixteen times the curvature, sixteen times the climb.",
+        "A narrow gorge and a wide shallow bowl, with their floors at the same place. The solid one is 4x², the dashed one is 0.25x².",
+        "Their second derivatives are 8 and 0.5. At x = 1.5 the gorge wall has risen to 9 while the bowl is still at 0.56: sixteen times the curvature, sixteen times the climb.",
       ],
       state: {
         kind: "graph",
@@ -802,8 +819,8 @@ export const curvature: Lesson = {
       label: "Minimum or maximum",
       kind: "Step",
       body: [
-        "The first derivative is 0 at the bottom of a valley and at the top of a hill. On its own it cannot tell them apart.",
-        "The second derivative can. Positive means the slope is increasing and the curve holds water: a minimum. Negative, as here, means a maximum.",
+        "The ground is level at the floor of a valley and at the top of a hill. The slope alone cannot tell them apart.",
+        "The second derivative can. Positive means the slope is increasing and the ground holds water: a minimum. Negative, as here, means a summit.",
       ],
       state: {
         kind: "graph",
@@ -826,7 +843,7 @@ export const curvature: Lesson = {
       kind: "Limit",
       body: [
         "For x³ at the origin both derivatives vanish: 3x² is 0 and 6x is 0.",
-        "The point is neither a minimum nor a maximum. The curve passes straight through, changing which way it bends on the way.",
+        "The point is neither valley floor nor summit. The path runs straight through it, changing which way it bends on the way.",
       ],
       state: {
         kind: "graph",
@@ -841,8 +858,8 @@ export const curvature: Lesson = {
       label: "The saddle",
       kind: "Variation",
       body: [
-        "With two inputs the ambiguity gets worse. For f(x, y) = x² - y² both partials vanish at the origin, but the x slice curves up and the y slice curves down.",
-        "Solid is the x slice, dashed is the y slice. The origin is a minimum along one axis and a maximum along the other.",
+        "With two inputs the ambiguity gets worse. For f(x, y) = x² - y² both partials vanish at the origin, but the x walk curves up and the y walk curves down.",
+        "Solid is the x walk, dashed is the y walk. The origin is a valley floor along one and a summit along the other, which is the shape of a horse's saddle.",
         "In high dimensions these vastly outnumber true minima, and they are what a plain gradient stalls on.",
       ],
       state: {
@@ -858,8 +875,9 @@ export const curvature: Lesson = {
       label: "Curvature caps the step",
       kind: "Result",
       body: [
-        "On a curve of the form c x² / 2, one gradient step multiplies the distance to the minimum by 1 minus the learning rate times c. The walk converges only while that factor stays between -1 and 1.",
-        "So the learning rate has to be below 2 divided by c. For the sharp valley c is 8 and the ceiling is 0.25. For the flat one c is 0.5 and the ceiling is 4.",
+        "On ground of the form c x² / 2, one gradient step multiplies your distance to the floor by 1 minus the learning rate times c. The walk converges only while that factor stays between -1 and 1.",
+        "So the learning rate has to be below 2 divided by c. For the gorge c is 8 and the ceiling is 0.25. For the bowl c is 0.5 and the ceiling is 4.",
+        "Stride past that ceiling and you land higher up the opposite wall than you set off from.",
       ],
       state: {
         kind: "graph",
@@ -882,7 +900,7 @@ export const curvature: Lesson = {
       label: "Why this matters",
       kind: "Result",
       body: [
-        "A real loss has both shapes at once, in different directions. One learning rate has to serve all of them, so the sharpest direction sets the ceiling and the flattest directions crawl beneath it.",
+        "A real loss is a gorge in some directions and a bowl in others, at the same spot. One learning rate has to serve all of them, so the sharpest direction sets the ceiling and the flattest directions crawl beneath it.",
         "The ratio of sharpest to flattest curvature is the condition number. Here it is 16. In a real network it runs into the thousands.",
         "Adam and its relatives keep a running scale per parameter, which is a cheap way of pretending to divide by the curvature.",
       ],
@@ -917,8 +935,8 @@ export const integrals: Lesson = {
       label: "Adding up a rate",
       kind: "Concept",
       body: [
-        "A car's speed over its first two seconds is t² metres per second. How far did it travel?",
-        "If the speed were constant you would multiply speed by time. It is not, so the answer is an area: the region between the curve and the axis.",
+        "The curve is a car's speedometer over its first two seconds: it reads t² metres per second. How far did the car go?",
+        "If the speed were held constant you would multiply speed by time, and that product is a rectangle. It is not constant, so the answer is the shaded region instead.",
       ],
       state: {
         kind: "graph",
@@ -931,11 +949,11 @@ export const integrals: Lesson = {
       },
     },
     {
-      label: "Two rectangles",
+      label: "Two blocks",
       kind: "Step",
       body: [
-        "Chop the two seconds into two one-second blocks and give each block a single speed, read off the curve at the middle of the block: 0.25 and 2.25.",
-        "That puts the distance at 2.5 metres. Crude, but it is a real number produced by a real rule.",
+        "Pretend the car holds one speed for a whole second, then jumps to another. Each block's speed is read off the curve at its middle: 0.25, then 2.25.",
+        "Speed times time, twice over, gives 2.5 metres. Crude, but a real number from a real rule. Watch what happens to it as the blocks multiply.",
       ],
       state: {
         kind: "graph",
@@ -951,8 +969,8 @@ export const integrals: Lesson = {
       label: "Four",
       kind: "Step",
       body: [
-        "Halve the blocks. The estimate becomes 2.625 metres and the staircase hugs the curve more closely.",
-        "Every block still overshoots on one side and undershoots on the other, but by less.",
+        "Halve the blocks. The estimate becomes 2.625 metres.",
+        "Every block still overshoots on one side of its middle and undershoots on the other, by less than before.",
       ],
       state: {
         kind: "graph",
@@ -968,7 +986,6 @@ export const integrals: Lesson = {
       kind: "Step",
       body: [
         "Eight blocks give 2.65625. Each halving of the block width cuts the error by roughly four.",
-        "Fifty blocks give 2.6664, and by then the staircase and the curve are hard to tell apart.",
       ],
       state: {
         kind: "graph",
@@ -991,7 +1008,7 @@ export const integrals: Lesson = {
       label: "Fifty",
       kind: "Step",
       body: [
-        "The blocks are now 0.04 seconds wide. The jagged top of the staircase is within a pixel of the curve across most of the range.",
+        "The blocks are now 0.04 seconds wide, and the estimate is 2.6664 metres.",
         "The estimates are not drifting. They are settling on something.",
       ],
       state: {
@@ -1007,8 +1024,8 @@ export const integrals: Lesson = {
       label: "The limit",
       kind: "Result",
       body: [
-        "Let the block width go to zero and the estimates converge on 8/3, which is 2.6667 metres. That limit is the <strong>integral</strong> of t² from 0 to 2.",
-        "The rectangles were never the point. They are scaffolding for a limit, in exactly the way the secants were in the derivatives lesson.",
+        "Let the block width go to zero and the estimates close on 8/3, which is 2.6667 metres. That limit is the <strong>integral</strong> of t² from 0 to 2.",
+        "The blocks were never the point. They are scaffolding for a limit, in exactly the way the secants were in the derivatives lesson.",
       ],
       state: {
         kind: "graph",
@@ -1021,11 +1038,11 @@ export const integrals: Lesson = {
       },
     },
     {
-      label: "Without the rectangles",
+      label: "Without the blocks",
       kind: "Step",
       body: [
         "There is a shortcut. The function t³/3, dashed here, has derivative t², and its values at the two ends differ by 8/3 minus 0.",
-        "Same number, no rectangles added up. Why that works is the next lesson.",
+        "Same number, nothing added up. Why that works is the next lesson.",
       ],
       state: {
         kind: "graph",
@@ -1040,9 +1057,9 @@ export const integrals: Lesson = {
       label: "Why this matters",
       kind: "Result",
       body: [
-        "Almost every expectation in machine learning is an integral: an average over a probability density rather than over a finite list. The shaded region here is the chance a standard normal draw lands within one standard deviation, which is 0.68.",
-        "Rectangles do not survive the move to high dimensions. Ten slices per axis is 10 blocks in one dimension and 10 to the power 768 in an embedding space.",
-        "So these integrals get estimated by sampling. Draw a few hundred points, average, accept the noise. That is what dropout, variational inference and policy gradients all look like underneath.",
+        "Almost every average in machine learning is an integral: an average over a continuous range of outcomes rather than a finite list. The shaded region is the chance a standard normal draw lands within one standard deviation, which is 0.68.",
+        "Blocks do not survive the move to many inputs at once. Ten slices per axis is 10 blocks in one dimension and 10 to the power 768 in an embedding space.",
+        "So these integrals get estimated by sampling. Draw a few hundred points, average them, accept the noise. That is what dropout, variational inference and policy gradients all look like underneath.",
       ],
       state: {
         kind: "graph",
@@ -1060,18 +1077,20 @@ export const integrals: Lesson = {
 export const fundamentalTheorem: Lesson = {
   id: "fundamental-theorem",
   title: "The Fundamental Theorem",
-  summary: "Area and slope turn out to be the same operation, run in opposite directions.",
+  summary:
+    "The trip meter and the speedometer describe one journey: area and slope are the same operation, run backwards.",
   video: {
     title: "What does area have to do with slope?",
     href: "https://www.youtube.com/watch?v=FnJqaIESC2s",
   },
   steps: [
     {
-      label: "Area, as a function",
+      label: "Distance, as a function",
       kind: "Concept",
       body: [
-        "Fix the left edge of the shaded region at 0 and let the right edge slide. The area is then a function of where that edge sits. Call it A(x).",
-        "For f(t) = t² with the edge at 1.5, the shaded area is 1.125.",
+        "A car carries two instruments. The speedometer says how fast it is going; the trip meter says how far it has come.",
+        "The curve is the speedometer, f(t) = t². The shaded region is the trip meter: the distance so far, growing as its right edge slides. Call it A(x).",
+        "With the edge at 1.5 seconds the trip meter reads 1.125 metres.",
       ],
       state: {
         kind: "graph",
@@ -1079,16 +1098,16 @@ export const fundamentalTheorem: Lesson = {
         domain: [-0.3, 2.3],
         yRange: [-0.4, 5.5],
         area: [0, 1.5],
-        xLabel: "x",
-        yLabel: "f(t) = t²",
+        xLabel: "seconds",
+        yLabel: "metres per second",
       },
     },
     {
       label: "Nudge the edge",
       kind: "Step",
       body: [
-        "Push the right edge from 1.5 to 1.8. The extra area is a thin strip, 0.3 wide, whose height is about f(1.5) = 2.25.",
-        "That estimates the strip at 0.675. Its true area is 0.819, because the curve rises across the strip rather than staying level.",
+        "Push the edge from 1.5 to 1.8 seconds. The trip meter gains a thin strip, 0.3 wide, at a speed of about f(1.5) = 2.25.",
+        "That estimates the gain at 0.675 metres. The true gain is 0.819, because the car keeps speeding up across those 0.3 seconds.",
       ],
       state: {
         kind: "graph",
@@ -1096,16 +1115,16 @@ export const fundamentalTheorem: Lesson = {
         domain: [-0.3, 2.3],
         yRange: [-0.4, 5.5],
         area: [1.5, 1.8],
-        xLabel: "x",
+        xLabel: "seconds",
+        yLabel: "metres per second",
       },
     },
     {
       label: "Shrink the nudge",
-      kind: "Result",
+      kind: "Step",
       body: [
         "Narrow the strip and the estimate improves faster than the strip narrows. At width 0.05 the strip is 0.1163 against an estimate of 0.1125. At width 0.01 it is 0.02265 against 0.02250.",
-        "So the extra area per unit of width approaches f(1.5) exactly. In other words, A'(x) = f(x).",
-        "That is the <strong>fundamental theorem</strong>: the derivative of the area-so-far is the height of the curve.",
+        "The error is falling away faster than the strip is.",
       ],
       state: {
         kind: "graph",
@@ -1113,7 +1132,8 @@ export const fundamentalTheorem: Lesson = {
         domain: [-0.3, 2.3],
         yRange: [-0.4, 5.5],
         area: [1.5, 1.6],
-        xLabel: "x",
+        xLabel: "seconds",
+        yLabel: "metres per second",
       },
       facts: {
         rows: [
@@ -1124,11 +1144,29 @@ export const fundamentalTheorem: Lesson = {
       },
     },
     {
+      label: "The rate is the height",
+      kind: "Result",
+      body: [
+        "The strip has become a line. Distance gained per second of width closes on f(1.5) exactly, so the rate at which the trip meter climbs <em>is</em> the speedometer reading. In symbols, A'(x) = f(x).",
+        "That is the <strong>fundamental theorem</strong>, and it deserves a pause. Area and slope were built by unrelated procedures, one adding blocks up and one shrinking a gap, and they turn out to undo each other.",
+      ],
+      state: {
+        kind: "graph",
+        f: (t) => t * t,
+        domain: [-0.3, 2.3],
+        yRange: [-0.4, 5.5],
+        area: [1.5, 1.51],
+        points: [{ x: 1.5, label: "f(1.5) = 2.25", role: "subject" }],
+        xLabel: "seconds",
+        yLabel: "metres per second",
+      },
+    },
+    {
       label: "Check it",
       kind: "Step",
       body: [
-        "The area function for t² is A(x) = x³/3. Differentiate it and you get x², which is f.",
-        "The dashed curve is A. Near 0, where f is small, A is almost flat. Past 1.5, where f is large, A climbs steeply. A is the running total of f.",
+        "The trip-meter function for t² is A(x) = x³/3. Differentiate it and you get x², which is f.",
+        "The dashed curve is A. Near 0, where the car is barely moving, A is almost flat. Past 1.5, where it is quick, A climbs steeply.",
       ],
       state: {
         kind: "graph",
@@ -1136,15 +1174,15 @@ export const fundamentalTheorem: Lesson = {
         g: (t) => (t * t * t) / 3,
         domain: [-0.3, 2.3],
         yRange: [-0.4, 5.5],
-        xLabel: "x",
+        xLabel: "seconds",
       },
     },
     {
       label: "Which makes areas easy",
       kind: "Result",
       body: [
-        "To get the area between 0 and 2, find any function whose derivative is t² and subtract its values at the two ends. That is 8/3 minus 0.",
-        "Fifty rectangles gave 2.6664. This gives 2.66667, and nothing was summed.",
+        "To get the distance between 0 and 2 seconds, find any function whose derivative is t² and subtract its values at the two ends. That is 8/3 minus 0.",
+        "Fifty blocks gave 2.6664. This gives 2.66667, and nothing was added up.",
       ],
       state: {
         kind: "graph",
@@ -1152,8 +1190,8 @@ export const fundamentalTheorem: Lesson = {
         domain: [-0.3, 2.3],
         yRange: [-0.4, 5.5],
         area: [0, 2],
-        xLabel: "x",
-        yLabel: "f(t) = t²",
+        xLabel: "seconds",
+        yLabel: "metres per second",
       },
     },
     {
@@ -1161,7 +1199,7 @@ export const fundamentalTheorem: Lesson = {
       kind: "Variation",
       body: [
         "Every function of the form x³/3 + C has derivative x². The solid curve is x³/3, the dashed one is x³/3 + 1: same shape, shifted up by 1.",
-        "Subtracting the two end values cancels C whatever it was. That is why the constant can be carried along harmlessly and dropped at the last step.",
+        "A trip meter you reset and one you forgot to reset still agree on the distance covered, because you subtract the two readings. That is why the constant can be carried along harmlessly and dropped at the last step.",
       ],
       state: {
         kind: "graph",
@@ -1177,7 +1215,7 @@ export const fundamentalTheorem: Lesson = {
       kind: "Result",
       body: [
         "Two operations, exact inverses of each other, and machine learning is lopsided about which one it uses.",
-        "Differentiation is cheap and exact: autodiff returns every partial derivative of a model for roughly the cost of one extra forward pass. Integration in high dimensions has no such trick, so expectations get sampled instead.",
+        "Differentiation is cheap and exact: autodiff returns every partial derivative of a model for roughly the cost of one extra forward pass. Integration over many inputs at once has no such trick, so averages get sampled instead.",
         "That asymmetry shapes the field. Models are trained by differentiating and evaluated by sampling.",
       ],
       state: {
@@ -1187,7 +1225,7 @@ export const fundamentalTheorem: Lesson = {
         domain: [-0.3, 2.3],
         yRange: [-0.4, 5.5],
         area: [0, 2],
-        xLabel: "x",
+        xLabel: "seconds",
       },
     },
   ],
@@ -1203,9 +1241,9 @@ export const taylorSeries: Lesson = {
       label: "Match the value, then the slope",
       kind: "Concept",
       body: [
-        "Take cos(x) near x = 0. The crudest approximation is the constant 1: right at one point, useless a step away.",
-        "Next, match the derivative. cos'(x) = -sin(x), which is 0 at the origin, so the best straight line is flat and the approximation is still 1.",
-        "That is a real answer, not a failure. For cos at 0 the linear term contributes nothing.",
+        "Predict where a car will be in one second. Its position now gives a crude guess, its speed a better one, its acceleration better still. This lesson is that recipe, written down.",
+        "Take cos(x) near x = 0. The crudest approximation is the constant 1, the value there: right at one point, useless a step away.",
+        "Next match the derivative. cos'(x) = -sin(x) is 0 at the origin, so the best straight line is flat and the approximation is still 1. That is a real answer, not a failure.",
       ],
       state: {
         kind: "graph",
@@ -1221,7 +1259,7 @@ export const taylorSeries: Lesson = {
       label: "Add the curvature",
       kind: "Step",
       body: [
-        "The second derivative of cos at 0 is -1. Matching it adds a term -x²/2, so the approximation becomes 1 - x²/2.",
+        "This is the acceleration term. The second derivative of cos at 0 is -1, and matching it adds -x²/2, so the approximation becomes 1 - x²/2.",
         "The halving is not arbitrary. Differentiating x² twice gives 2, so the coefficient has to divide by 2 to land on -1.",
       ],
       state: {
@@ -1295,7 +1333,7 @@ export const taylorSeries: Lesson = {
       kind: "Variation",
       body: [
         "Every derivative of e^x at 0 is 1, so every coefficient is 1 over n factorial: 1 + x + x²/2 + x³/6.",
-        "At x = 1 that gives 2.667 against 2.718. At x = 2 it gives 6.33 against 7.39. The same pattern as cos — tight near the centre, loose away from it.",
+        "At x = 1 that gives 2.667 against 2.718. At x = 2 it gives 6.33 against 7.39. The same pattern as cos: tight near the centre, loose away from it.",
       ],
       state: {
         kind: "graph",
@@ -1312,7 +1350,7 @@ export const taylorSeries: Lesson = {
       kind: "Limit",
       body: [
         "At x = 3 the true value of cos is -0.990. Degree 2 says -3.5, degree 4 says -0.125, degree 6 says -1.14, degree 8 says -0.975.",
-        "The estimates swing either side before settling. An approximation built at 0 is a statement about 0 and its neighbourhood, and the degree-6 curve has left the plot entirely by x = 5.",
+        "The estimates swing either side before settling. A dashboard predicts the next second well and the next hour not at all, and an approximation built at 0 is likewise a statement about 0 and its neighbourhood. The degree-6 curve has left the plot entirely by x = 5.",
       ],
       state: {
         kind: "graph",
@@ -1336,7 +1374,7 @@ export const taylorSeries: Lesson = {
       label: "Why this matters",
       kind: "Result",
       body: [
-        "Gradient descent is a first-order Taylor approximation and nothing more. It replaces the loss with its tangent at the current weights and steps along that line.",
+        "Gradient descent is this recipe stopped after the speed term, and nothing more. It replaces the loss with its tangent at the current weights and steps along that line.",
         "The dashed line here is the tangent at a weight of 3. Step a little and it stands in well for the curve. Follow it down to 0 and it predicts a loss of -9, which the real curve never reaches.",
         "The learning rate is a statement about how far you trust that line. Second-order methods add the curvature term; trust-region methods make the radius of belief explicit.",
       ],
@@ -1346,7 +1384,7 @@ export const taylorSeries: Lesson = {
         g: (x) => 6 * x - 9,
         domain: [-1, 5],
         yRange: [-10, 26],
-        points: [{ x: 3, label: "current weights" }],
+        points: [{ x: 3, label: "current weights", role: "subject" }],
         xLabel: "weight",
         yLabel: "loss",
       },
@@ -1368,9 +1406,9 @@ export const backpropIsChainRule: Lesson = {
       label: "A network with two weights",
       kind: "Concept",
       body: [
-        "Here is the smallest thing worth calling a network. An input of 2 is multiplied by w1 = 3 to give a = 6, then by w2 = -1 to give the output y = -6.",
+        "The smallest thing worth calling a network: the chain rule's gear train with numbers on it. An input of 2 is multiplied by w1 = 3 to give a = 6, then by w2 = -1 to give y = -6.",
         "The target is -5, and the loss is the squared error. Minus 6 minus minus 5 is -1, and -1 squared is 1.",
-        "That left-to-right run is the forward pass. Every intermediate value in it gets kept.",
+        "That left-to-right run is the <strong>forward pass</strong>. Every intermediate value in it gets kept.",
       ],
       state: {
         kind: "flow",
@@ -1378,7 +1416,15 @@ export const backpropIsChainRule: Lesson = {
           { id: "x", label: "x = 2", sub: "input", x: 0.3, y: 2.4, w: 2.2 },
           { id: "a", label: "a = 6", sub: "a = w1 x", x: 3.2, y: 2.4, w: 2.4 },
           { id: "y", label: "y = -6", sub: "y = w2 a", x: 6.3, y: 2.4, w: 2.4 },
-          { id: "L", label: "L = 1", sub: "(y - t)², t = -5", x: 9.4, y: 2.4, w: 2.4 },
+          {
+            id: "L",
+            label: "L = 1",
+            sub: "(y - t)², t = -5",
+            x: 9.4,
+            y: 2.4,
+            w: 2.4,
+            role: "subject",
+          },
         ],
         edges: [
           { from: "x", to: "a", label: "w1 = 3" },
@@ -1391,8 +1437,8 @@ export const backpropIsChainRule: Lesson = {
       label: "Blame on the output",
       kind: "Step",
       body: [
-        "Work backwards. The loss is (y - t)², so dL/dy is 2(y - t), which is -2.",
-        "Negative means raising y would lower the loss. Plot the loss against y alone and the tangent at -6 confirms it.",
+        "Work backwards. Ask how much the loss changes per unit change in the output. The loss is (y - t)², so dL/dy is 2(y - t), which is -2.",
+        "Negative means raising y would lower the loss. Plot the loss against y alone and the tangent at -6 says the same.",
         "This one number is everything the rest of the network needs to know about the loss.",
       ],
       state: {
@@ -1409,8 +1455,8 @@ export const backpropIsChainRule: Lesson = {
       label: "One link back: w2",
       kind: "Step",
       body: [
-        "y = w2 times a, so dy/dw2 is a, which is 6. Multiply by the -2 already in hand and dL/dw2 is -12.",
-        "Plot the loss against w2 with everything else frozen and the curve is (6 w2 + 5)². Its tangent at -1 reads -12. The chain rule and the picture agree.",
+        "y = w2 times a, so dy/dw2 is a, which is 6. Multiply by the -2 already in hand: dL/dw2 is -12.",
+        "Freeze everything else and plot the loss against w2 alone. The curve is (6 w2 + 5)², and its tangent at -1 reads -12. The chain rule and the picture agree.",
       ],
       state: {
         kind: "graph",
@@ -1444,14 +1490,14 @@ export const backpropIsChainRule: Lesson = {
       label: "Blame flowing backwards",
       kind: "Result",
       body: [
-        "Here is the backward pass on its own, drawn with the loss on the left so the arrows run the way the information does.",
-        "One number arrives at each node — how much the loss changes per unit change in that node — and each link multiplies it by one local rate.",
+        "The <strong>backward pass</strong> on its own, drawn with the loss on the left so the arrows run the way the information does.",
+        "One number arrives at each node, how much the loss changes per unit change in that node, and each link multiplies it by one local rate.",
         "Nothing in this picture is more than a multiplication.",
       ],
       state: {
         kind: "flow",
         nodes: [
-          { id: "L", label: "loss", sub: "dL/dL = 1", x: 0.3, y: 2.4, w: 2.2 },
+          { id: "L", label: "loss", sub: "dL/dL = 1", x: 0.3, y: 2.4, w: 2.2, role: "subject" },
           { id: "y", label: "y", sub: "dL/dy = -2", x: 3.2, y: 2.4, w: 2.4 },
           { id: "a", label: "a", sub: "dL/da = 2", x: 6.3, y: 2.4, w: 2.4 },
           { id: "x", label: "x", sub: "dL/dx = 6", x: 9.4, y: 2.4, w: 2.4 },
@@ -1483,6 +1529,7 @@ export const backpropIsChainRule: Lesson = {
         layers: [4, 5, 5, 3],
         layerLabels: ["input", "hidden 1", "hidden 2", "output"],
         focus: [2, 2],
+        direction: "backward",
       },
     },
     {
@@ -1498,6 +1545,7 @@ export const backpropIsChainRule: Lesson = {
         layers: [4, 5, 5, 3],
         layerLabels: ["input", "hidden 1", "hidden 2", "output"],
         dimEdges: true,
+        direction: "forward",
         active: [
           [1, 0],
           [1, 1],
@@ -1521,7 +1569,7 @@ export const backpropIsChainRule: Lesson = {
       kind: "Result",
       body: [
         "<strong>Backpropagation</strong> is the chain rule applied layer by layer, with the forward pass's intermediate values stored and reused on the way back. There is no second idea in it.",
-        "Everything that makes deep networks trainable sits downstream of that one fact. Twenty layers of blame is a product of twenty local rates, and initialisation, normalisation and residual connections exist to keep that product near 1.",
+        "Everything that makes deep networks trainable sits downstream of that one fact. Twenty layers of blame is a product of twenty local rates, the gear train again, and initialisation, normalisation and residual connections exist to keep that product near 1.",
         "The curve is a training run. The only thing happening in it is this lesson, repeated a few hundred thousand times.",
       ],
       state: {
