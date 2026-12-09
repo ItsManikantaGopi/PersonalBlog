@@ -177,12 +177,6 @@
     transform: translate3d(-26px, 0, 0);
   }
 }
-@keyframes nl-settle {
-  from {
-    opacity: 0;
-    transform: perspective(900px) translate3d(0, 14px, -70px) rotateX(5deg);
-  }
-}
 @keyframes nl-rise {
   from {
     opacity: 0;
@@ -195,10 +189,6 @@
 }
 @utility step-prev {
   animation: nl-in-left 0.32s cubic-bezier(0.3, 0.7, 0.2, 1) both;
-}
-@utility fig-settle {
-  animation: nl-settle 0.42s cubic-bezier(0.3, 0.7, 0.2, 1) both;
-  transform-origin: 50% 60%;
 }
 /* Staggered entrances for the small blocks under the prose. The delay is set
    inline from the element's index, so adding a block never means editing CSS. */
@@ -231,7 +221,6 @@
 @media (prefers-reduced-motion: reduce) {
   .step-next,
   .step-prev,
-  .fig-settle,
   .rise {
     animation: none;
   }
