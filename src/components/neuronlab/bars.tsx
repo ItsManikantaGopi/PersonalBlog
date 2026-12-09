@@ -70,7 +70,6 @@ export function Bars({ scene }: { scene: BarsScene }) {
   const [active, setActive] = useState<number | null>(null);
   const show = (i: number) => () => setActive(i);
   const hide = (i: number) => () => setActive((a) => (a === i ? null : a));
-  const recede = (i: number) => (active === null || active === i ? 1 : RECEDE);
 
   // The ground the bars stand on, drawn as a parallelogram receding by SKEW.
   const gx0 = PAD - 14;
@@ -80,8 +79,11 @@ export function Bars({ scene }: { scene: BarsScene }) {
   const mid = (i: number) => left(i) + bw / 2 + DX / 2;
 
   // Where the readout for the pointed-at bar sits. Kept inside the frame, so
-  // the last bar's readout does not run off the right edge.
+  // the last bar's readout does not run off the right edge. A step with fewer
+  // bars can leave the focused index past the end, and then nothing is chosen
+  // and the row is drawn as if the reader were pointing at nothing.
   const chosen = active === null ? null : (scene.bars[active] ?? null);
+  const recede = (i: number) => (chosen === null || active === i ? 1 : RECEDE);
   const readout = chosen ? `${chosen.label}  ${chosen.value}` : "";
   const readoutHalf = span(readout, 13) / 2 + 6;
   const readoutY = active === null ? 0 : base - barH(active) + DY - 10;
