@@ -15,14 +15,26 @@ import type { Problem, PracticeSet } from "@/data/neuronlab/types";
  * because the point is the moment of choosing to look. A reader who has not
  * tried yet should have to say so.
  */
-export function Practice({ sets }: { sets: PracticeSet[] }) {
-  const [open, setOpen] = useState(false);
+/** How many problems a lesson's practice holds, for the cue in the header. */
+export function practiceCount(sets: PracticeSet[]) {
+  return sets.reduce((n, s) => n + s.practice.length, 0);
+}
+
+export function Practice({
+  sets,
+  open,
+  onToggle,
+}: {
+  sets: PracticeSet[];
+  open: boolean;
+  onToggle: (open: boolean) => void;
+}) {
   const panel = useId();
 
-  const count = sets.reduce((n, s) => n + s.practice.length, 0);
+  const count = practiceCount(sets);
 
   return (
-    <section className="mt-16 border-t pt-6">
+    <section id="practice" className="mt-16 scroll-mt-24 border-t pt-6">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <div>
           <span className="rule-label">Practice</span>
@@ -33,7 +45,7 @@ export function Practice({ sets }: { sets: PracticeSet[] }) {
           </p>
         </div>
         <button
-          onClick={() => setOpen((v) => !v)}
+          onClick={() => onToggle(!open)}
           aria-expanded={open}
           aria-controls={panel}
           className="nav-3d border border-foreground bg-foreground px-4 py-2 font-mono text-sm text-background hover:bg-background hover:text-foreground"
