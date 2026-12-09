@@ -252,12 +252,7 @@ export const symmetricMatrices: Lesson = {
         "The cloud is clearly longer along the up-right diagonal than across it. The question PCA answers is how to find that direction from the numbers alone.",
       ],
       state: {
-        vectors: [
-          { v: [2, 1], kind: "ghost" },
-          { v: [1, 2], kind: "ghost" },
-          { v: [-2, -1], kind: "ghost" },
-          { v: [-1, -2], kind: "ghost" },
-        ],
+        points: [{ at: [2, 1] }, { at: [1, 2] }, { at: [-2, -1] }, { at: [-1, -2] }],
       },
     },
     {
@@ -268,12 +263,7 @@ export const symmetricMatrices: Lesson = {
         "That table is the <strong>covariance matrix</strong>, [2.5 2; 2 2.5]. It is symmetric for a reason that needs no proof: the average of x times y and the average of y times x are the same sum.",
       ],
       state: {
-        vectors: [
-          { v: [2, 1], kind: "ghost" },
-          { v: [1, 2], kind: "ghost" },
-          { v: [-2, -1], kind: "ghost" },
-          { v: [-1, -2], kind: "ghost" },
-        ],
+        points: [{ at: [2, 1] }, { at: [1, 2] }, { at: [-2, -1] }, { at: [-1, -2] }],
       },
       facts: {
         rows: [
@@ -295,12 +285,7 @@ export const symmetricMatrices: Lesson = {
           [1, 1],
           [1, -1],
         ],
-        vectors: [
-          { v: [2, 1], kind: "ghost" },
-          { v: [1, 2], kind: "ghost" },
-          { v: [-2, -1], kind: "ghost" },
-          { v: [-1, -2], kind: "ghost" },
-        ],
+        points: [{ at: [2, 1] }, { at: [1, 2] }, { at: [-2, -1] }, { at: [-1, -2] }],
       },
       note: {
         title: "Check the arithmetic",
@@ -317,12 +302,8 @@ export const symmetricMatrices: Lesson = {
       state: {
         span: [[1, 1]],
         projection: { of: [1, 2], onto: [1, 1] },
-        vectors: [
-          { v: [1, 2], label: "one point", kind: "secondary" },
-          { v: [2, 1], kind: "ghost" },
-          { v: [-2, -1], kind: "ghost" },
-          { v: [-1, -2], kind: "ghost" },
-        ],
+        vectors: [{ v: [1, 2], label: "one point", kind: "secondary" }],
+        points: [{ at: [2, 1] }, { at: [-2, -1] }, { at: [-1, -2] }],
       },
       facts: {
         rows: [

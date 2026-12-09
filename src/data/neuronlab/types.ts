@@ -38,6 +38,8 @@ export type PlaneScene = {
   projection?: { of: Vec; onto: Vec };
   /** Draw the lines that the transformation leaves in place. */
   eigenLines?: Vec[];
+  /** Data points, drawn as dots rather than arrows. For clouds and scatters. */
+  points?: { at: Vec; label?: string }[];
   /** Half-width of the visible plane, in units. Defaults to 5. */
   range?: number;
 };
