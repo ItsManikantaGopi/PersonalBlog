@@ -89,6 +89,12 @@ export type GraphScene = {
   /** Rectangles approximating that area, for the Riemann-sum picture. */
   rects?: { from: number; to: number; count: number };
   points?: { x: number; label?: string; role?: Role }[];
+  /**
+   * Drop a line from each point straight down (or up) to `g`, the gap the
+   * point misses that line by. Needs `g`; without it there is nothing to
+   * measure against and nothing is drawn.
+   */
+  residuals?: boolean;
   /** What the curve itself means, where a step is contrasting two of them. */
   role?: Role;
   xLabel?: string;
