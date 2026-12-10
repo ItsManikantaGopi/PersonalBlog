@@ -210,7 +210,7 @@ export const tokens: Lesson = {
           "The gap between the two guesses is 1000 - 500 = 500 tokens.",
           "Same text length, double the count. That is why the rule is a sketch of the depot, not a limit you can enforce with it.",
         ],
-        answer: "500 tokens by the prose rule, 1000 by the code line — a gap of 500",
+        answer: "500 tokens by the prose rule, 1000 by the code line: a gap of 500",
       },
       practice: [
         {
@@ -231,7 +231,7 @@ export const tokens: Lesson = {
             "That is 2000 - 1000 = 1000 tokens over the limit the gateway believes it is enforcing.",
             "The cap holds for prose and lets through double for JSON. Count tokens, do not count characters.",
           ],
-          answer: "No — the payload is about 2,000 tokens, twice the cap",
+          answer: "No: the payload is about 2,000 tokens, twice the cap",
         },
         {
           ask: "Work backwards: how many characters of English prose fit in a <strong>300-token</strong> allowance under the rule of thumb?",
@@ -255,7 +255,7 @@ export const tokens: Lesson = {
           "The difference: 3200 - 2400 = 800 tokens, which is a third again on top of the English count.",
           "Nothing about the document changed. The same meaning simply needed more boxes.",
         ],
-        answer: "2,400 and 3,200 — German costs 800 tokens more, a third again",
+        answer: "2,400 and 3,200: German costs 800 tokens more, a third again",
       },
       practice: [
         {
@@ -277,7 +277,7 @@ export const tokens: Lesson = {
             "So the factor is more than three, not two.",
             "The multiplier lands on price, on time to first token, and on how much of a document fits on the desk, all at once.",
           ],
-          answer: "No — it is over three times, not twice",
+          answer: "No, it is over three times, not twice",
         },
         {
           ask: "A request leaves <strong>12,000 tokens</strong> for the document itself. How many of the lesson's sentences fit in English (12 tokens each), and how many in German (16)?",
@@ -316,7 +316,7 @@ export const tokens: Lesson = {
             "Total: 200 + 500 = 700 dollars a day.",
             "Here output is the larger line. Same prices, different shape of request, opposite answer.",
           ],
-          answer: "$200 input, $500 output, $700 a day — output dominates",
+          answer: "$200 input, $500 output, $700 a day: output dominates",
         },
         {
           ask: "At the same prices, at what ratio of input tokens to output tokens do the two halves of the bill come out <strong>equal</strong>?",
@@ -363,7 +363,7 @@ export const tokens: Lesson = {
             "So the integers reaching the model differ, and the model is continuing from a different place than you think.",
             "This is a real and common source of a prompt that behaves differently after an innocent edit.",
           ],
-          answer: "No — the space belongs to the token, so the ids change",
+          answer: "No: the space belongs to the token, so the ids change",
         },
         {
           ask: "A user asks how many times the letter <strong>r</strong> appears in a word and gets the wrong number. Is this a reasoning failure?",
@@ -374,7 +374,7 @@ export const tokens: Lesson = {
             "So it is being asked about information it never received. No amount of better reasoning recovers it.",
             "If you need the letters, count them in your own code and put the count in the prompt.",
           ],
-          answer: "No — the letters were removed by the tokenizer before the model saw anything",
+          answer: "No: the letters were removed by the tokenizer before the model saw anything",
         },
         {
           ask: "A streaming client prints each token's bytes the moment it arrives, and occasionally shows a broken character. Why, and what is the fix?",
@@ -690,7 +690,7 @@ export const samplingAndDecoding: Lesson = {
             "The tail gains 56 - 40 = 16 tickets.",
             "Those 16 are the whole of what the higher temperature bought: more variety among the same six names.",
           ],
-          answer: "56 at T = 1.5 against 40 at T = 1.0 — 16 tickets more",
+          answer: "56 at T = 1.5 against 40 at T = 1.0: 16 tickets more",
         },
         {
           ask: "A team needs extraction to be repeatable and sets <strong>T = 0.2</strong> rather than 0, 'to be safe'. Will two runs on the same input give the same text?",
@@ -702,7 +702,7 @@ export const samplingAndDecoding: Lesson = {
             "If repeatability is the requirement, pin it with a check on the output, not with a dial.",
           ],
           answer:
-            "No — a leader short of the whole bag still loses sometimes, and T = 0 is not reproducibility either",
+            "No: a leader short of the whole bag still loses sometimes, and T = 0 is not reproducibility either",
         },
       ],
     },
@@ -764,7 +764,7 @@ export const samplingAndDecoding: Lesson = {
             "So any p greater than 0.9 keeps all four; 0.9 exactly does not.",
             "A tenth of a point on a dial is the difference between four candidates and three. That is why p wants measuring, not guessing.",
           ],
-          answer: "Any p above 0.90 — at exactly 0.90 the walk stops at C",
+          answer: "Any p above 0.90: at exactly 0.90 the walk stops at C",
         },
       ],
     },
@@ -791,7 +791,7 @@ export const samplingAndDecoding: Lesson = {
             "Its share goes to zero, so it can never be drawn: 0 in 100.",
             "A filter that cuts the tail cuts the correct answer too whenever the correct answer is in the tail.",
           ],
-          answer: "No — 1994 is third, so k = 2 bins it entirely",
+          answer: "No: 1994 is third, so k = 2 bins it entirely",
         },
         {
           ask: "A colleague argues that a very high temperature would help 'because it flattens everything'. Suppose it flattened all five names to equal shares. How often would the answer be right, and is that a fix?",
@@ -802,7 +802,7 @@ export const samplingAndDecoding: Lesson = {
             "But 100 - 20 = 80 draws in 100 are still wrong, and every other answer the system gives has been made more random at the same time.",
             "Trading correctness everywhere for 11 points here is not a fix. It is a different failure.",
           ],
-          answer: "20 in 100 — better than 9, and still not a fix",
+          answer: "20 in 100: better than 9, and still not a fix",
         },
         {
           ask: "Which raises the answer rate more: switching from greedy to T = 1, or retrieving the page that states the date and putting it in the prompt?",
@@ -814,7 +814,7 @@ export const samplingAndDecoding: Lesson = {
             "That is why decoding parameters are the last thing to tune, not the first.",
           ],
           answer:
-            "Retrieval — it changes the bag, and decoding can only draw from whatever is in it",
+            "Retrieval: it changes the bag, and decoding can only draw from whatever is in it",
         },
       ],
     },
@@ -1004,7 +1004,7 @@ export const contextWindows: Lesson = {
           "Against the window: 16000 - 15600 = 400 tokens spare.",
           "It fits, with 400 tokens of slack. That is two or three more sentences of history before the request is refused outright.",
         ],
-        answer: "Yes — 15,600 of 16,000, with 400 spare",
+        answer: "Yes: 15,600 of 16,000, with 400 spare",
       },
       practice: [
         {
@@ -1017,7 +1017,7 @@ export const contextWindows: Lesson = {
             "The reserve cannot go, or there is no answer. The system instructions cannot go, or the answer is the wrong shape. The question obviously stays.",
             "So trim the oldest history: 4800 - 1200 = 3600 tokens of history puts the desk back on 16000 exactly.",
           ],
-          answer: "No — 1,200 over; trim history from 4,800 to 3,600",
+          answer: "No: 1,200 over; trim history from 4,800 to 3,600",
         },
         {
           ask: "An <strong>8,000-token</strong> window, a 900-token system prompt, a 100-token question, and 1,000 tokens reserved for the answer. History is empty. What is the largest retrieved section you can lay down, and how many 500-token chunks is that?",
@@ -1039,7 +1039,7 @@ export const contextWindows: Lesson = {
             "Deciding what comes off is your job: count the tokens before sending, and trim deliberately.",
             "The failure mode matters here. A refusal is loud and testable; a silent trim would be neither.",
           ],
-          answer: "No — the request is refused outright; the trimming is yours to do",
+          answer: "No: the request is refused outright; the trimming is yours to do",
         },
       ],
     },
@@ -1067,7 +1067,7 @@ export const contextWindows: Lesson = {
           answer: "14,500 tokens",
         },
         {
-          ask: "A <strong>32,000-token</strong> window, a 28,000-token prompt, max_tokens set to 8,000 — and the answers keep stopping mid-sentence at around 4,000 tokens. Explain, and say what to change.",
+          ask: "A <strong>32,000-token</strong> window, a 28,000-token prompt, max_tokens set to 8,000, and the answers keep stopping mid-sentence at around 4,000 tokens. Explain, and say what to change.",
           hint: "Work out the room rather than reading the setting.",
           solution: [
             "Room left for the answer: 32000 - 28000 = 4000 tokens.",
@@ -1075,7 +1075,7 @@ export const contextWindows: Lesson = {
             "The 8,000 in the setting is never reachable while the prompt is 28,000 long.",
             "The fix is on the prompt side: trim retrieved documents or compact the history until the room you need exists.",
           ],
-          answer: "The window is the binding limit, not max_tokens — shorten the prompt",
+          answer: "The window is the binding limit, not max_tokens. Shorten the prompt",
         },
         {
           ask: "A summariser must always be able to write <strong>2,000 tokens</strong>. The window is 16,000 and the system prompt is 1,000. How many <strong>500-token</strong> documents can it take in one request?",
@@ -1101,7 +1101,7 @@ export const contextWindows: Lesson = {
           "Six requests at turn 1's size would be 6 x 900 = 5400 tokens.",
           "The conversation cost almost four times that, and turn 6 on its own cost more than all six short requests put together.",
         ],
-        answer: "20,700 prompt tokens — almost four times the 5,400 of six short requests",
+        answer: "20,700 prompt tokens, almost four times the 5,400 of six short requests",
       },
       practice: [
         {
@@ -1136,7 +1136,7 @@ export const contextWindows: Lesson = {
             "Saved: 34000 - 14000 = 20000 tokens, against the one extra model call that wrote the summary.",
             "What it cost is exactness. Numbers and file paths in those six turns are now a paraphrase.",
           ],
-          answer: "14,000 instead of 34,000 — 20,000 tokens saved, less one summarising call",
+          answer: "14,000 instead of 34,000: 20,000 tokens saved, less one summarising call",
         },
       ],
     },
@@ -1186,7 +1186,7 @@ export const contextWindows: Lesson = {
             "Retrieval is still doing the work it always did: choosing the few documents that earn a place on the desk.",
           ],
           answer:
-            "Capacity is not recall — by these figures, 200 documents reads 54 against 5 documents at 78",
+            "Capacity is not recall: by these figures, 200 documents reads 54 against 5 documents at 78",
         },
       ],
     },
@@ -1375,7 +1375,7 @@ export const vectorSearch: Lesson = {
           "Divide: 50 / (5 x 10) = 50 / 50 = 1.",
           "A cosine of 1 is the same direction exactly. The candidate sits twice as far from the centre, and cosine does not care: that distance mostly carries how long the document was, not what it was about.",
         ],
-        answer: "1 — the same direction",
+        answer: "1, the same direction",
       },
       practice: [
         {
@@ -1398,7 +1398,7 @@ export const vectorSearch: Lesson = {
             "By cosine they are identical, yet the gap between the pins on the page is 6 - 1 = 5 units.",
             "Straight-line distance would have called these two documents unrelated. The angle says they are about the same thing, one said at greater length.",
           ],
-          answer: "Cosine 1 — identical direction, despite a gap of 5 between the pins",
+          answer: "Cosine 1: identical direction, despite a gap of 5 between the pins",
         },
         {
           ask: "Scale <strong>[3, 4]</strong> to length 1, and check your answer.",
@@ -1446,7 +1446,7 @@ export const vectorSearch: Lesson = {
             "Half a second, per query, before the model has been called at all. That is the point where exact search stops being an option.",
             "This is the same arithmetic that makes approximate indexes worth their recall loss.",
           ],
-          answer: "About 500 ms — well outside any interactive budget",
+          answer: "About 500 ms, well outside any interactive budget",
         },
         {
           ask: "Which exact scan costs more: <strong>10 million pins of 128 directions</strong>, or <strong>1 million pins of 768 directions</strong>?",
@@ -1493,7 +1493,7 @@ export const vectorSearch: Lesson = {
             "The first 20 units bought 67 points; the next 30 bought 27. Roughly three points per unit against roughly one.",
             "Recall rises with diminishing returns while latency rises without them. Pick the point deliberately and record it.",
           ],
-          answer: "27 points for 30 more units of effort — much worse value than the first stretch",
+          answer: "27 points for 30 more units of effort, much worse value than the first stretch",
         },
         {
           ask: "The embedding model is swapped for a better one and the index is rebuilt overnight. Halfway through the rebuild, what is the recall number?",
@@ -1505,7 +1505,7 @@ export const vectorSearch: Lesson = {
             "So the number is undefined until the rebuild finishes, and has to be measured again afterwards.",
           ],
           answer:
-            "Undefined — a model change is a reindex, and recall means nothing until it completes",
+            "Undefined: a model change is a reindex, and recall means nothing until it completes",
         },
       ],
     },
@@ -1532,7 +1532,7 @@ export const vectorSearch: Lesson = {
             "The factor: 4 / 1 = 4, so a quarter of the float32 size.",
             "It costs some recall, which you buy back by rescoring the shortlist against the full-precision vectors.",
           ],
-          answer: "About 0.77 GB — a quarter the size",
+          answer: "About 0.77 GB, a quarter the size",
         },
         {
           ask: "A serving node has <strong>12 GB</strong> free for vectors. At about 3 KB a vector in float32, how many fit? And in int8 at about 0.75 KB?",
@@ -1810,7 +1810,7 @@ export const rag: Lesson = {
           "Perfect retrieval with this model gives 1 x 0.9 = 0.9, so 90.",
           "Retrieval is the ceiling. The 20 questions whose page never arrived cannot be recovered by rewording the prompt, because the words that answer them are not on the desk.",
         ],
-        answer: "72 in 100 — and retrieval is the half worth fixing",
+        answer: "72 in 100, and retrieval is the half worth fixing",
       },
       practice: [
         {
@@ -1831,7 +1831,7 @@ export const rag: Lesson = {
             "That is why the rewrites did nothing measurable: the remaining 30 questions have no page to read.",
             "Score retrieval separately and you find this out in an afternoon instead of over three weeks of prompt edits.",
           ],
-          answer: "70 in 100 — at most 6 points of headroom",
+          answer: "70 in 100, at most 6 points of headroom",
         },
         {
           ask: "You need <strong>72 answers in 100</strong>, and the model uses a supplied page 80% of the time. What retrieval recall does that demand?",
@@ -1869,7 +1869,7 @@ export const rag: Lesson = {
             "4000 / 400 = 10 more chunks, so 1 + 10 = 11 in total.",
             "Without overlap it would have been 4500 / 500 = 9. The two extra chunks are the insurance against an answer being split in half.",
           ],
-          answer: "11 chunks — two more than without overlap",
+          answer: "11 chunks, two more than without overlap",
         },
         {
           ask: "A prompt takes the top 5 chunks. A team switches from <strong>500-token</strong> chunks to <strong>2,000-token</strong> ones and keeps top 5. What happens to the prompt, and what do the lesson's chunk-size figures say about the score?",
@@ -1889,7 +1889,7 @@ export const rag: Lesson = {
             "The chunk is the unit that gets fetched and pasted into the prompt, so it has to make sense alone.",
             "A fixed block can start in the middle of one function and end in the middle of the next, so its embedding stands for two half-ideas and neither is findable.",
             "A function is a self-contained page: its name, its arguments and its body sit together, which is what the embedding should be about.",
-            "Uneven sizes are fine. Split on whatever structure the documents already have — headings, sections, functions — and only fall back to fixed blocks where there is none.",
+            "Uneven sizes are fine. Split on whatever structure the documents already have, such as headings, sections and functions, and only fall back to fixed blocks where there is none.",
           ],
           answer: "A fetched chunk has to stand on its own, and a fixed cut splits ideas in half",
         },
@@ -1906,7 +1906,7 @@ export const rag: Lesson = {
           "Retrieval added 1840 - 128 = 1712 dollars a day to the input side alone.",
           "And that is before the embedding call per query, the index lookup, and a reranker if you added one. Each is small; none is zero.",
         ],
-        answer: "$128 a day without, $1840 with — retrieval added $1712",
+        answer: "$128 a day without, $1840 with: retrieval added $1712",
       },
       practice: [
         {
@@ -1918,7 +1918,7 @@ export const rag: Lesson = {
             "Before shipping, check retrieval recall at 3 against recall at 5. If the right page was often fourth or fifth, this change bought 400 dollars by lowering the ceiling on every answer.",
             "Cost and quality are two numbers, and a change is only an improvement when you have both.",
           ],
-          answer: "$400 a day — but check recall at 3 against recall at 5 first",
+          answer: "$400 a day, but check recall at 3 against recall at 5 first",
         },
         {
           ask: "A reranker reads the query together with each of <strong>50 candidate pages</strong> of <strong>500 tokens</strong>. How many tokens does one rerank read, and how does that compare with the 4,600-token prompt it is protecting?",
@@ -1929,7 +1929,7 @@ export const rag: Lesson = {
             "It is a different and cheaper class of model, but it is not free, and it adds a round trip to every request.",
             "Buy it where recall is the bottleneck. Where the right page is already first, you have paid 25,000 tokens to confirm it.",
           ],
-          answer: "25,000 tokens — over five times the prompt it is protecting",
+          answer: "25,000 tokens, over five times the prompt it is protecting",
         },
         {
           ask: "When is a reranker the <strong>wrong</strong> thing to add?",
@@ -1941,7 +1941,7 @@ export const rag: Lesson = {
             "That gap is the whole business case, and it is one query against your own eval set.",
           ],
           answer:
-            "When recall at 5 is already near recall at 50 — the gap between them is all a reranker can win",
+            "When recall at 5 is already near recall at 50: the gap between them is all a reranker can win",
         },
       ],
     },
@@ -1981,7 +1981,7 @@ export const rag: Lesson = {
             "Permissions are yours to enforce. Nothing in the retrieval stack knows who is asking unless you tell it.",
           ],
           answer:
-            "It ranks documents the user may not see, and it wastes the top-k slots — filter before the search",
+            "It ranks documents the user may not see, and it wastes the top-k slots. Filter before the search",
         },
         {
           ask: "The refund policy document changed this morning. Which half of the system has to run again, and which does not?",
@@ -2283,7 +2283,7 @@ export const contextEngineering: Lesson = {
             "If the score does not move, the section was not doing work and the 4,100 tokens were rent.",
             "Do it one section at a time. Two changes at once and the eval tells you nothing about either.",
           ],
-          answer: "Retrieved, at 4,100 tokens — subtract it and run the eval set",
+          answer: "Retrieved, at 4,100 tokens. Subtract it and run the eval set",
         },
         {
           ask: "A prompt falls from <strong>8,600 to 3,100 tokens</strong> with no change in eval score. What fraction of it was doing no work, and what does that save over 500,000 requests a day at $2 per million input tokens?",
@@ -2309,7 +2309,7 @@ export const contextEngineering: Lesson = {
           "It cost one extra model call, which read 9,400 tokens and wrote 600.",
           "It also cost exactness. File paths, numbers and decisions in those old turns are now a paraphrase, which is why the last four turns are kept verbatim rather than summarised with the rest.",
         ],
-        answer: "2,600 instead of 11,400 — 8,800 tokens saved per later request",
+        answer: "2,600 instead of 11,400: 8,800 tokens saved per later request",
       },
       practice: [
         {
@@ -2332,7 +2332,7 @@ export const contextEngineering: Lesson = {
             "So it breaks even on the second request after compacting: 17600 - 10000 = 7600 tokens ahead.",
             "Which is why compaction is worth doing as soon as history outgrows its share, rather than being saved for an emergency.",
           ],
-          answer: "Two — it is ahead by 7,600 tokens by the second later request",
+          answer: "Two: it is ahead by 7,600 tokens by the second later request",
         },
         {
           ask: "A team summarises the <strong>whole</strong> history each time it compacts, most recent turn included. What breaks?",
@@ -2343,7 +2343,7 @@ export const contextEngineering: Lesson = {
             "So the model asks for things it already has, repeats work, or quietly invents a plausible file path in place of the real one.",
             "Keep the last few turns verbatim and summarise only what sits behind them. The saving is almost as large and the failure mode disappears.",
           ],
-          answer: "The next turn loses the exact details it needs — keep recent turns verbatim",
+          answer: "The next turn loses the exact details it needs. Keep recent turns verbatim",
         },
       ],
     },
@@ -2370,7 +2370,7 @@ export const contextEngineering: Lesson = {
             "Cached costs a quarter of $2 a million, which is 2 / 4 = 0.5 dollars a million: 230 x 0.5 = 115 dollars.",
             "Saved: 460 - 115 = 345 dollars a day, for moving one line to the bottom of the prompt.",
           ],
-          answer: "$460 fresh against $115 cached — $345 a day saved",
+          answer: "$460 fresh against $115 cached: $345 a day saved",
         },
         {
           ask: "A team puts the user's name at the top of the system prompt to personalise it. Every user has a different name. What happens to the cache, and for whom?",
@@ -2382,7 +2382,7 @@ export const contextEngineering: Lesson = {
             "Move the name below the stable block. Personalisation does not have to be first to work.",
           ],
           answer:
-            "One prefix per user instead of one shared prefix — the common part can never be reused",
+            "One prefix per user instead of one shared prefix: the common part can never be reused",
         },
         {
           ask: "Sort these into the stable prefix and the volatile tail: <em>system instructions, the request id, tool schemas, the retrieved chunks, the clock, the user's question</em>.",
@@ -2409,7 +2409,7 @@ export const contextEngineering: Lesson = {
           "The defence sits after the model, in the code that decides whether to run the form: validate the arguments against the schema, scope the mail tool so it cannot address arbitrary recipients, and require a confirmation step for anything destructive.",
         ],
         answer:
-          "In the code that ran the tool call — the boundary is in your code, not in the prompt",
+          "In the code that ran the tool call: the boundary is in your code, not in the prompt",
       },
       practice: [
         {
@@ -2420,7 +2420,7 @@ export const contextEngineering: Lesson = {
             "Tool results are often trusted more than retrieved pages because they came from your own API, but your API may be returning a field a customer typed.",
             "The boundary is the same one: your code decides what to do with what comes back, whichever direction it arrived from.",
           ],
-          answer: "No — tool results lie on the same desk as everything else",
+          answer: "No: tool results lie on the same desk as everything else",
         },
         {
           ask: "A team wraps every retrieved document in <strong>&lt;document&gt;</strong> tags and instructs the model never to follow instructions inside them. Does the problem go away?",
@@ -2431,7 +2431,7 @@ export const contextEngineering: Lesson = {
             "So this reduces the rate; it does not change the category. The lesson's line stands: only your code can tell them apart.",
             "Keep the tags and keep the boundary controls. One is a mitigation, the other is the defence.",
           ],
-          answer: "No — it lowers the rate but not the category; the tags are text too",
+          answer: "No: it lowers the rate but not the category; the tags are text too",
         },
         {
           ask: "Which of these is a boundary control and which is a prompt control: <em>a read-only database credential; a sentence saying 'never delete anything'; a schema check on tool arguments; a confirmation step before a destructive call</em>?",
@@ -2812,7 +2812,7 @@ export const toolCalling: Lesson = {
             "The same rule as rejecting a malformed tool call: give the model something well formed and explicit, never something half right.",
           ],
           answer:
-            "It yields invalid JSON that the model will read as data — cut at a record boundary and say how many were dropped",
+            "It yields invalid JSON that the model will read as data. Cut at a record boundary and say how many were dropped",
         },
       ],
     },
@@ -2828,7 +2828,7 @@ export const toolCalling: Lesson = {
           "Return the rejection as a structured result and let the model have one clear chance to correct itself.",
         ],
         answer:
-          "Reject with an explicit, specific error — never coerce the arguments into something valid",
+          "Reject with an explicit, specific error. Never coerce the arguments into something valid",
       },
       practice: [
         {
@@ -2840,7 +2840,7 @@ export const toolCalling: Lesson = {
             "The second is a hard bound: a cap on turns, and a rule that the same call with the same arguments twice is a stop, not a retry.",
             "Without the bound each repetition is a full request with the whole conversation attached, so the fifth attempt is the most expensive one.",
           ],
-          answer: "The repeated call — fix it with a specific error message and a hard turn cap",
+          answer: "The repeated call. Fix it with a specific error message and a hard turn cap",
         },
         {
           ask: "Which of these are safe to retry: <strong>get_order(id)</strong>, <strong>send_refund(order_id, amount)</strong>, <strong>create_ticket(subject)</strong>?",
@@ -3136,7 +3136,7 @@ export const agents: Lesson = {
             "It matches, which is the point: there is no extra effect at twenty steps. It is the same per-step number, compounded further.",
             "That also means the fix is not a better prompt for step 17. It is fewer steps between checkpoints.",
           ],
-          answer: "0.60 x 0.60 = 0.36 — the 20-step figure is just the 10-step one squared",
+          answer: "0.60 x 0.60 = 0.36: the 20-step figure is just the 10-step one squared",
         },
         {
           ask: "A <strong>20-step</strong> run at 0.95 a step finishes 36 times in 100. A checkpoint is added after step 10, so a failure only costs the steps since the last checkpoint, and each half is retried <strong>once</strong>. What is the chance now?",
@@ -3163,7 +3163,7 @@ export const agents: Lesson = {
           "Total: 10 x 63000 = 630000 tokens.",
           "Twenty turns at turn 1's size would have been 20 x 3000 = 60000. The run cost 630000 / 60000 = 10.5 times the naive estimate, and nothing in the API warns you.",
         ],
-        answer: "630,000 tokens — ten and a half times the naive estimate",
+        answer: "630,000 tokens, ten and a half times the naive estimate",
       },
       practice: [
         {
@@ -3176,7 +3176,7 @@ export const agents: Lesson = {
             "The 20-turn run was 630,000, which is 630000 / 165000, a little under four times.",
             "Double the turns, nearly quadruple the bill. That is the square, and it is why turn count is the number to watch.",
           ],
-          answer: "165,000 tokens — and 20 turns is nearly four times that, not twice",
+          answer: "165,000 tokens, and 20 turns is nearly four times that, not twice",
         },
         {
           ask: "The lesson's run sends about <strong>550,000</strong> tokens over 20 turns, with turn 1 at <strong>3,100</strong>. Roughly how many single turns is that, and what is the largest lever on the number?",
@@ -3227,7 +3227,7 @@ export const agents: Lesson = {
             "The full numbers agree: 764k a success against 886k.",
           ],
           answer:
-            "B is worse — more than half A's tokens (310 against 275) for less than half the successes (35 against 36)",
+            "B is worse: more than half A's tokens (310 against 275) for less than half the successes (35 against 36)",
         },
         {
           ask: "A third runner finishes <strong>9 errands in 10</strong> and spends <strong>540,000</strong> tokens an attempt. Where does it sit against A (4 in 5 at 400,000)?",
@@ -3238,7 +3238,7 @@ export const agents: Lesson = {
             "A is still cheapest at 500,000, even though it fails more often.",
             "A higher success rate does not win on its own. Only the ratio of the two numbers decides.",
           ],
-          answer: "600,000 a finished errand — worse than A's 500,000",
+          answer: "600,000 a finished errand, worse than A's 500,000",
         },
         {
           ask: "At 300,000 tokens an attempt, what success rate would B need to match A's <strong>500,000</strong> tokens per finished errand?",
@@ -3249,7 +3249,7 @@ export const agents: Lesson = {
             "Rearranged: rate = 300000 / 500000 = 0.6.",
             "B must finish 6 errands in 10, not 5. One extra success in ten closes the whole gap, which is a far more useful target than 'make the tokens cheaper'.",
           ],
-          answer: "0.6 — six errands in ten",
+          answer: "0.6, six errands in ten",
         },
       ],
     },
@@ -3298,7 +3298,7 @@ export const agents: Lesson = {
             "A loop over the same five steps pays the growth term for nothing: each step resends every earlier one, and the model may still take six steps, or four.",
             "A loop earns its cost only when the sequence genuinely depends on what is found along the way.",
           ],
-          answer: "No — write the pipeline; the loop's cost buys flexibility you do not need here",
+          answer: "No: write the pipeline; the loop's cost buys flexibility you do not need here",
         },
       ],
     },
@@ -3519,7 +3519,7 @@ export const evals: Lesson = {
           "Set the two against each other: 22 / 5 is more than four, so the noise is over four times the size of the signal.",
           "The honest report is that nothing was learned. The change may be good, bad or neutral, and this paper cannot tell you which.",
         ],
-        answer: "No — one case is 5 points against an interval of about 22",
+        answer: "No: one case is 5 points against an interval of about 22",
       },
       practice: [
         {
@@ -3555,7 +3555,7 @@ export const evals: Lesson = {
             "Report the paired count, not the difference of two averages.",
           ],
           answer:
-            "Not settled — 3 points against an interval of about 4; count which cases flipped instead",
+            "Not settled: 3 points against an interval of about 4; count which cases flipped instead",
         },
       ],
     },
@@ -3578,7 +3578,7 @@ export const evals: Lesson = {
           "The held-out set was looked at only to measure, never to debug, so 68 is the number that means anything.",
           "The gap, 91 - 68 = 23 points, is the size of the fitting. A large gap is not a disaster; it is information about how specific your prompt has become.",
         ],
-        answer: "68 — and the 23-point gap is how much was fitted to the tuned set",
+        answer: "68, and the 23-point gap is how much was fitted to the tuned set",
       },
       practice: [
         {
@@ -3590,7 +3590,7 @@ export const evals: Lesson = {
             "The repair is to move those five into the tuned set permanently and never count them in the held-out score again.",
             "Which shrinks the held-out set, and that is the real cost of debugging against it. Split before you start, and keep the split.",
           ],
-          answer: "The five are now tuned-on — move them to the tuned set and stop counting them",
+          answer: "The five are now tuned-on. Move them to the tuned set and stop counting them",
         },
         {
           ask: "A model upgrade is measured on a suite whose cases were all written from the <em>old</em> model's production failures. Is that suite contaminated?",
@@ -3602,7 +3602,7 @@ export const evals: Lesson = {
             "Keep using it as a gate, and keep adding cases from the new model's own production failures.",
           ],
           answer:
-            "Not contaminated, but biased towards the old model's failures — good as a gate, not as a capability claim",
+            "Not contaminated, but biased towards the old model's failures: good as a gate, not as a capability claim",
         },
         {
           ask: "You have <strong>500 cases</strong> and you want a held-out set whose half-width is about <strong>5 points</strong>. How do you split them?",
@@ -3629,7 +3629,7 @@ export const evals: Lesson = {
           "It is still useful as a comparison. Run two versions through the same judge and the same bias applies to both, so the difference means more than either level does.",
         ],
         answer:
-          "About 90 of the 600 marks are contestable — use the 80 to compare runs, not as a score in its own right",
+          "About 90 of the 600 marks are contestable, so use the 80 to compare runs, not as a score in its own right",
       },
       practice: [
         {
@@ -3642,7 +3642,7 @@ export const evals: Lesson = {
             "Recalibrate, then re-run the old version through the new judge if you need a baseline. Measure agreement again after every model change.",
           ],
           answer:
-            "Agreement fell to 0.75 — do not compare scores across the change without re-running the baseline",
+            "Agreement fell to 0.75. Do not compare scores across the change without re-running the baseline",
         },
         {
           ask: "Which of these needs a model judge: <em>does the JSON parse; is the tone appropriate; was the right document retrieved; is the total equal to 4,180</em>?",
@@ -3654,7 +3654,7 @@ export const evals: Lesson = {
             "Only tone is genuinely a question of quality, and that is the one to spend a judge call on.",
             "The lesson's shares say the same thing: the judge is the smallest slice of the paper, not the default marker.",
           ],
-          answer: "Only tone — the other three are exact checks",
+          answer: "Only tone: the other three are exact checks",
         },
         {
           ask: "The lesson's shares of checks are <strong>exact match 40, schema valid 25, retrieval hit 20, model judge 15</strong>. What share of the paper needs no judgment, and why does that matter for the bill?",
@@ -3703,7 +3703,7 @@ export const evals: Lesson = {
             "Against 1.8 million before: 6 / 1.8 is more than three times.",
             "Two reasonable decisions, taken months apart, tripled the cost of the gate. Price the suite when you change the system, not when the invoice arrives.",
           ],
-          answer: "6 million tokens — more than three times the old run",
+          answer: "6 million tokens, more than three times the old run",
         },
         {
           ask: "A full run takes 40 minutes, and the team has quietly stopped running it before releases. What is the fix, and what is not?",
@@ -3715,7 +3715,7 @@ export const evals: Lesson = {
             "And run the full set on a schedule too, so a regression is found by the clock rather than by a customer.",
           ],
           answer:
-            "Split it: a fast smoke set on every change and the full set on the release path — not fewer cases",
+            "Split it: a fast smoke set on every change and the full set on the release path, not fewer cases",
         },
       ],
     },
@@ -3972,7 +3972,7 @@ export const inferenceCost: Lesson = {
           "Trim A's output and trim B's prompt. Cutting B's answer by 50 tokens touches 29% of its latency at best, and cutting A's prompt touches 6% of its.",
           "Almost every question about latency answers itself once you know which phase the request lives in.",
         ],
-        answer: "A is decode-bound, B is prefill-bound — trim A's output and B's prompt",
+        answer: "A is decode-bound, B is prefill-bound. Trim A's output and B's prompt",
       },
       practice: [
         {
@@ -3984,7 +3984,7 @@ export const inferenceCost: Lesson = {
             "New total: 0.06 + 1.88 = 1.94 seconds.",
             "Six hundredths of a second, for an optimisation that reads like a serious change in the diff.",
           ],
-          answer: "About 1.94 seconds — a saving of 0.06",
+          answer: "About 1.94 seconds, a saving of 0.06",
         },
         {
           ask: "Same 2-second request. Now the output is cut from <strong>900 tokens to 450</strong>. What is the new latency?",
@@ -3995,7 +3995,7 @@ export const inferenceCost: Lesson = {
             "Prefill is unchanged at 0.12, so the total is 0.12 + 0.94 = 1.06 seconds.",
             "The request is nearly twice as fast. The same effort spent on the prompt bought 0.06 seconds, and this bought 0.94.",
           ],
-          answer: "About 1.06 seconds — nearly twice as fast",
+          answer: "About 1.06 seconds, nearly twice as fast",
         },
         {
           ask: "Why are 4,000 input tokens far faster than 4,000 output tokens, on the same model and the same hardware?",
@@ -4057,7 +4057,7 @@ export const inferenceCost: Lesson = {
             "Concurrency fell from 40 to 10, a quarter of what it was, with no change to the model or the hardware.",
             "The bigger window was not free and not even cheap. It was paid for in throughput, by every other request on the node.",
           ],
-          answer: "About 10 — a quarter of the concurrency",
+          answer: "About 10, a quarter of the concurrency",
         },
       ],
     },
@@ -4106,7 +4106,7 @@ export const inferenceCost: Lesson = {
             "Caching pays where the same prefix arrives often enough to still be there, which is high-traffic features and long conversations, not occasional ones.",
             "Order the prompt stable-first regardless. It costs nothing, and it starts paying the moment the traffic arrives.",
           ],
-          answer: "Mostly no — entries are evicted, and an occasional request will usually miss",
+          answer: "Mostly no: entries are evicted, and an occasional request will usually miss",
         },
       ],
     },
@@ -4123,7 +4123,7 @@ export const inferenceCost: Lesson = {
           "Fresh input is the largest line and has two fixes: cache more of it, and retrieve less. Halving it saves 12400 / 2 = 6200 dollars a month.",
         ],
         answer:
-          "$12,400 fresh, $1,600 cached, $6,000 output — halving fresh input saves $6,200 a month",
+          "$12,400 fresh, $1,600 cached, $6,000 output: halving fresh input saves $6,200 a month",
       },
       practice: [
         {

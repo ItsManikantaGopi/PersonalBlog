@@ -213,7 +213,7 @@ export const eigenvectors: Lesson = {
           "Av = [2, -2]. Ask whether that is a multiple of v = [1, -1]: the first coordinate grew by 2 / 1 = 2 and the second by -2 / -1 = 2.",
           "Both coordinates scaled by the same number, so the arrow kept its heading and only grew. That makes v an eigenvector, and 2 is its eigenvalue.",
         ],
-        answer: "Yes — Av = [2, -2], which is 2v. Eigenvalue 2.",
+        answer: "Yes. Av = [2, -2], which is 2v. Eigenvalue 2.",
       },
       practice: [
         {
@@ -225,11 +225,11 @@ export const eigenvectors: Lesson = {
             "So Av = [3, 0], and v = [1, 0]. The first coordinate grew by 3 / 1 = 3, and the second is zero before and after, which no factor can contradict.",
             "The arrow lies flat along the horizontal axis before and after. It is three times as long and has not turned.",
           ],
-          answer: "Yes — eigenvalue 3",
+          answer: "Yes, eigenvalue 3",
         },
         {
           ask: "Same pull again. Is <strong>[1, 1]</strong>, the 45 degree heading, an eigenvector?",
-          hint: "Work out A[1, 1] first. Then ask whether the two coordinates grew by the same factor — an arrow that keeps its heading has to stretch both equally.",
+          hint: "Work out A[1, 1] first. Then ask whether the two coordinates grew by the same factor. An arrow that keeps its heading has to stretch both equally.",
           solution: [
             "First number: 3 x 1 + 1 x 1 = 4.",
             "Second number: 0 x 1 + 2 x 1 = 2.",
@@ -237,7 +237,7 @@ export const eigenvectors: Lesson = {
             "Two different factors, so the arrow cannot have kept its heading. It went in at 45 degrees and came out at [4, 2], which is flatter.",
             "This is the ordinary case. Almost every heading drawn on the sheet is knocked off its line.",
           ],
-          answer: "No — A[1, 1] is [4, 2], which is not a multiple of [1, 1]",
+          answer: "No. A[1, 1] is [4, 2], which is not a multiple of [1, 1]",
         },
         {
           ask: "A friend reasons: '[1, -1] is an eigenvector of [3 1; 0 2] with eigenvalue 2, and <strong>[2, -2]</strong> is twice as long, so its eigenvalue must be 4.' Settle it by computing <strong>A[2, -2]</strong>.",
@@ -249,7 +249,7 @@ export const eigenvectors: Lesson = {
             "The eigenvalue is 2 again. Stretching an eigenvector does not stretch its eigenvalue.",
             "The whole line through [1, -1] is one eigen-direction, and every arrow lying on it doubles. Eigenvalues belong to directions, not to particular arrows.",
           ],
-          answer: "Eigenvalue 2, not 4 — the friend is wrong",
+          answer: "Eigenvalue 2, not 4: the friend is wrong",
         },
       ],
     },
@@ -300,7 +300,7 @@ export const eigenvectors: Lesson = {
             "So there is no real eigenvalue, and with no eigenvalue there is no eigenvector either. Every single heading drawn on the sheet is turned to a new heading.",
             "A turn is exactly the map that leaves no direction alone, which is why it is the natural example of a matrix with none.",
           ],
-          answer: "None — λ² + 1 = 0 has no real solution, so a quarter turn fixes no direction",
+          answer: "None: λ² + 1 = 0 has no real solution, so a quarter turn fixes no direction",
         },
       ],
     },
@@ -328,11 +328,11 @@ export const eigenvectors: Lesson = {
             "x is never mentioned by either row, so it is free. Take x = 1 and y = 0.",
             "Check it: the first coordinate of A[1, 0] is 3 x 1 + 1 x 0 = 3 and the second is 0 x 1 + 2 x 0 = 0, so A[1, 0] is [3, 0], which is three times [1, 0].",
           ],
-          answer: "v = [1, 0] — the horizontal axis",
+          answer: "v = [1, 0], the horizontal axis",
         },
         {
           ask: "You found above that <strong>[2 2; 1 3]</strong> has eigenvalues 1 and 4. Find an eigenvector for <strong>λ = 4</strong>.",
-          hint: "Subtract 4 down the diagonal. The two rows should end up saying the same thing twice — that repetition is the sign you have the right λ.",
+          hint: "Subtract 4 down the diagonal. The two rows should end up saying the same thing twice. That repetition is the sign you have the right λ.",
           solution: [
             "A - 4I is [2 - 4, 2; 1, 3 - 4], which is [-2 2; 1 -1].",
             "Top row: -2x + 2y = 0, so y = x.",
@@ -389,7 +389,7 @@ export const eigenvectors: Lesson = {
             "After only six steps one direction carries four thousand times what the other does. Keep going and the smaller piece is effectively gone.",
             "That is exploding and vanishing gradients in one picture: whether a signal survives is decided by whether an eigenvalue sits above or below 1.",
           ],
-          answer: "64 and 1/64 — a factor of 4096 apart",
+          answer: "64 and 1/64, a factor of 4096 apart",
         },
         {
           ask: "Every eigenvalue of some matrix is smaller than 1 in size. You apply that matrix to an arrow again and again, a hundred times over. What happens, and does it matter which arrow you started with?",
@@ -596,7 +596,7 @@ export const symmetricMatrices: Lesson = {
             "Top-right is 1, bottom-left is 0.",
             "1 and 0 are different, so the flip changes the matrix.",
           ],
-          answer: "No — the off-diagonal entries 1 and 0 disagree",
+          answer: "No: the off-diagonal entries 1 and 0 disagree",
         },
         {
           ask: "Fill in the missing entry so that <strong>[4 -5; ? 7]</strong> is symmetric. Is there more than one answer?",
@@ -617,7 +617,7 @@ export const symmetricMatrices: Lesson = {
             "Pair (2,3) and (3,2): 9 and 6 do not agree.",
             "So the table is not symmetric. As road distances it cannot be right either: the drive from the second town to the third is the same stretch of road as the drive back, so one of 9 and 6 is a typo.",
           ],
-          answer: "No — the entries 9 and 6 should be equal",
+          answer: "No: the entries 9 and 6 should be equal",
         },
       ],
     },
@@ -659,7 +659,7 @@ export const symmetricMatrices: Lesson = {
             "That is no surprise: this matrix is not symmetric, carrying a 1 above the diagonal and a 0 below, so it buys none of symmetry's privileges.",
             "Perpendicular eigenvectors are a promise symmetry makes. Two directions at some other angle is the ordinary case.",
           ],
-          answer: "No — the dot product is 1, not 0",
+          answer: "No: the dot product is 1, not 0",
         },
         {
           ask: "Without computing a determinant, what can you say in advance about the eigenvectors of <strong>[7 -3; -3 7]</strong>? Then find them and their eigenvalues to check.",
@@ -671,7 +671,7 @@ export const symmetricMatrices: Lesson = {
             "Dot product: 1 x 1 + 1 x (-1) = 0, so the prediction holds.",
             "The negative off-diagonal entries flipped which diagonal stretches more: here the up-left diagonal is the one pulled hardest.",
           ],
-          answer: "Perpendicular — [1, 1] with eigenvalue 4 and [1, -1] with eigenvalue 10",
+          answer: "Perpendicular: [1, 1] with eigenvalue 4 and [1, -1] with eigenvalue 10",
         },
       ],
     },
@@ -717,7 +717,7 @@ export const symmetricMatrices: Lesson = {
             "So the covariance matrix is [2 0; 0 0.5].",
             "A zero off the diagonal says knowing x tells you nothing about y. The spread already lies along the axes, so the axes are the principal directions and the eigenvalues are simply the diagonal entries, 2 and 0.5.",
           ],
-          answer: "[2 0; 0 0.5] — uncorrelated, so the axes are already the principal directions",
+          answer: "[2 0; 0 0.5]: uncorrelated, so the axes are already the principal directions",
         },
         {
           ask: "Four centred readings that all sit on one line: <strong>[1, 1]</strong>, <strong>[-1, -1]</strong>, <strong>[2, 2]</strong> and <strong>[-2, -2]</strong>. Build the covariance matrix and find its two eigenvalues. What does the smaller one say about the cloud?",
@@ -743,7 +743,7 @@ export const symmetricMatrices: Lesson = {
           answer: "[2.5 2.5; 2.5 2.5], with eigenvalues 5 and 0",
         },
         {
-          ask: "Four readings that are <em>not</em> centred: <strong>[2, 1]</strong>, <strong>[4, 3]</strong>, <strong>[6, 1]</strong> and <strong>[0, 3]</strong>. Centre them, then build the covariance matrix. Its off-diagonal entry comes out negative — what does that say about these readings?",
+          ask: "Four readings that are <em>not</em> centred: <strong>[2, 1]</strong>, <strong>[4, 3]</strong>, <strong>[6, 1]</strong> and <strong>[0, 3]</strong>. Centre them, then build the covariance matrix. Its off-diagonal entry comes out negative. What does that say about these readings?",
           hint: "Averages first: one for all the x values, one for all the y values. Subtract them before anything else, or every number after that is wrong.",
           solution: [
             "Average x: (2 + 4 + 6 + 0) / 4 = 3. Average y: (1 + 3 + 1 + 3) / 4 = 2.",
@@ -812,7 +812,7 @@ export const symmetricMatrices: Lesson = {
             "The cloud is a round blob with no preferred direction, so PCA has nothing to recommend. Dropping a component here costs half the spread rather than a tenth of it.",
           ],
           answer:
-            "Eigenvalue 4 in every direction — no direction is preferred, and dropping one costs 50 per cent",
+            "Eigenvalue 4 in every direction: no direction is preferred, and dropping one costs 50 per cent",
         },
       ],
     },
@@ -1124,9 +1124,9 @@ export const networksAsMatrices: Lesson = {
             "A row of a 2 by 4 matrix holds 4 weights, one for each input the layer expects.",
             "The vector offers only 3 numbers, so one weight in every row would have nothing to multiply.",
             "The multiplication is not defined. A matrix needs exactly as many columns as the input has entries.",
-            "Either the input needs a fourth number, or the matrix has to be 2 by 3 — and then the output would still be a 2-vector, because that is set by the rows and the rows have not changed.",
+            "Either the input needs a fourth number, or the matrix has to be 2 by 3, and then the output would still be a 2-vector, because that is set by the rows and the rows have not changed.",
           ],
-          answer: "No — a 2 by 4 matrix needs a 4-vector; the columns must match the input length",
+          answer: "No: a 2 by 4 matrix needs a 4-vector; the columns must match the input length",
         },
       ],
     },
@@ -1179,7 +1179,7 @@ export const networksAsMatrices: Lesson = {
             "That is why a non-linearity goes between them. ReLU sets negative totals to zero, which no table of weights can imitate, so the collapse cannot be carried out.",
           ],
           answer:
-            "Nothing — it collapses to a single matrix, and only costs you a hundred multiplies",
+            "Nothing: it collapses to a single matrix, and only costs you a hundred multiplies",
         },
       ],
     },
@@ -1204,11 +1204,11 @@ export const networksAsMatrices: Lesson = {
           solution: [
             "3 is positive, so it stays 3.",
             "-2 is negative, so it becomes 0.",
-            "0 is not negative, so ReLU leaves it alone — though a zero passes nothing on either way.",
+            "0 is not negative, so ReLU leaves it alone, though a zero passes nothing on either way.",
             "-0.5 is negative, so it becomes 0.",
             "Out comes [3, 0, 0, 0]. Only the first neuron carries anything forward.",
           ],
-          answer: "[3, 0, 0, 0] — one neuron",
+          answer: "[3, 0, 0, 0], one neuron",
         },
         {
           ask: "Show that ReLU is not something a matrix could do. Compare <strong>ReLU(-2) added to ReLU(2)</strong> with <strong>ReLU(-2 + 2)</strong>.",
@@ -1219,7 +1219,7 @@ export const networksAsMatrices: Lesson = {
             "One route gives 2 and the other gives 0, and 2 is not 0.",
             "A matrix can never tell those two routes apart, because W(u + v) is always Wu + Wv. So no table of weights reproduces ReLU, and a stack with a ReLU in it cannot be collapsed into one matrix.",
           ],
-          answer: "2 one way and 0 the other — ReLU breaks the rule every matrix obeys",
+          answer: "2 one way and 0 the other: ReLU breaks the rule every matrix obeys",
         },
         {
           ask: "Take <strong>x = [1, -3]</strong>, <strong>W1 = [1 1; 1 -1]</strong> and <strong>W2 = [1 0; 1 1]</strong>. Work out <strong>W2(ReLU(W1x))</strong>, then work out <strong>W2(W1x)</strong> with no ReLU in between. Do they agree?",
@@ -1231,7 +1231,7 @@ export const networksAsMatrices: Lesson = {
             "Now without the ReLU, W2 acts on [-2, 4] instead: first coordinate 1 x (-2) + 0 x 4 = -2, second coordinate 1 x (-2) + 1 x 4 = 2. The answer is [-2, 2].",
             "[0, 4] and [-2, 2] are different vectors, so the kink genuinely changed what the pair of layers computes. Without it the two layers would have been one.",
           ],
-          answer: "[0, 4] with the ReLU and [-2, 2] without — they disagree",
+          answer: "[0, 4] with the ReLU and [-2, 2] without: they disagree",
         },
       ],
     },

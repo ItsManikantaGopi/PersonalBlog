@@ -164,7 +164,7 @@ export const vectors: Lesson = {
             "You are back at the origin, so the second walk undoes the first exactly.",
             "That makes them opposites: same length, opposite direction.",
           ],
-          answer: "[0, 0] — the two vectors are opposites",
+          answer: "[0, 0], the two vectors are opposites",
         },
         {
           ask: "Add three in a row: <strong>[1, 2] + [3, -1] + [-2, 4]</strong>.",
@@ -214,7 +214,7 @@ export const vectors: Lesson = {
             "Every step of the walk is reversed, so the arrow turns to point the opposite way.",
             "Its length does not change: a negative scale flips, it does not stretch.",
           ],
-          answer: "[-4, -3] — same length, opposite direction",
+          answer: "[-4, -3]: same length, opposite direction",
         },
       ],
     },

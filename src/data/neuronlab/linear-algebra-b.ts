@@ -131,7 +131,7 @@ export const linearIndependence: Lesson = {
     {
       concept: "Does every move earn its place?",
       worked: {
-        ask: "You are offered two moves, <strong>v = [2, 1]</strong> and <strong>w = [-1, 2]</strong>. Is the pair independent — does each one reach a street the other cannot?",
+        ask: "You are offered two moves, <strong>v = [2, 1]</strong> and <strong>w = [-1, 2]</strong>. Is the pair independent? Does each one reach a street the other cannot?",
         figure: {
           vectors: [
             { v: [2, 1], label: "v", kind: "basis", role: "subject" },
@@ -183,7 +183,7 @@ export const linearIndependence: Lesson = {
             "The determinant confirms it: ad - bc = 0 x 1 - 4 x 0 = 0 - 0 = 0.",
             "A set holding the zero move is dependent whatever else is in it.",
           ],
-          answer: "Dependent — the zero move contributes nothing",
+          answer: "Dependent: the zero move contributes nothing",
         },
       ],
     },
@@ -200,7 +200,7 @@ export const linearIndependence: Lesson = {
           "Check: 1 x [2, 1] + 1 x [-1, 2] = [1, 3].",
           "u is the corner you reach by walking v and then w, so it is a passenger: three moves, two directions.",
         ],
-        answer: "No — u = v + w, so the set of three is dependent",
+        answer: "No: u = v + w, so the set of three is dependent",
       },
       practice: [
         {
@@ -233,7 +233,7 @@ export const linearIndependence: Lesson = {
             "The first two reach every corner: a of [1, 0] plus b of [0, 1] lands on [a, b], whatever a and b are.",
             "So the third is reachable too, and its amounts can be read straight off: 4 x [1, 0] + (-3) x [0, 1] = [4, -3].",
             "One of the three is a combination of the others, which is what dependent means.",
-            "In general, two of the three either reach everywhere — in which case the third is a passenger, as here — or they do not, in which case they already share a street and the set is dependent for that reason. Either way, flat ground never holds three independent directions.",
+            "In general, two of the three either reach everywhere (in which case the third is a passenger, as here) or they do not, in which case they already share a street and the set is dependent for that reason. Either way, flat ground never holds three independent directions.",
           ],
           answer: "Dependent: [4, -3] = 4 x [1, 0] - 3 x [0, 1]",
         },
@@ -261,14 +261,14 @@ export const linearIndependence: Lesson = {
             "Both dials now move you along one street, so you reach a line and not the city.",
             "It is dependent and it does not span: it fails both jobs at once.",
           ],
-          answer: "No — the span is only a line",
+          answer: "No: the span is only a line",
         },
         {
           ask: "Is <strong>[1, 0]</strong>, <strong>[1, 1]</strong> a basis?",
           solution: [
             "ad - bc = 1 x 1 - 1 x 0 = 1 - 0 = 1, which is not zero, so the two are independent.",
             "Two independent moves on flat ground reach every corner.",
-            "So it is a basis — and it is not the east-north one, which is the point: a city has many bases and prefers none of them.",
+            "So it is a basis, and it is not the east-north one, which is the point: a city has many bases and prefers none of them.",
           ],
           answer: "Yes",
         },
@@ -281,7 +281,7 @@ export const linearIndependence: Lesson = {
             "The set spans but is dependent, which is a basis with a passenger stapled to it.",
             "Hand back [2, 2] and what remains is a basis.",
           ],
-          answer: "No — it spans, but [2, 2] is a passenger",
+          answer: "No: it spans, but [2, 2] is a passenger",
         },
       ],
     },
@@ -365,7 +365,7 @@ export const linearIndependence: Lesson = {
             "ad - bc = 2 x 3 - 1 x 1 = 6 - 1 = 5, which is not zero, so neither move repeats the other.",
             "Both are needed, so a basis for their span holds two moves.",
           ],
-          answer: "2 — the whole plane",
+          answer: "2: the whole plane",
         },
         {
           ask: "What is the dimension of the span of <strong>[0, 0]</strong> on its own?",
@@ -383,7 +383,7 @@ export const linearIndependence: Lesson = {
           solution: [
             "The first two reach every corner, so the span is the whole plane and the dimension is 2.",
             "The third adds nothing: 2 x [1, 0] + 7 x [0, 1] = [2, 7].",
-            "So a basis keeps two of the three. Which two is a choice — [1, 0] and [2, 7] would do as well — but the count of two is not.",
+            "So a basis keeps two of the three. Which two is a choice ([1, 0] and [2, 7] would do as well), but the count of two is not.",
           ],
           answer: "Dimension 2; a basis keeps two of the three",
         },
@@ -567,7 +567,7 @@ export const linearTransformations: Lesson = {
             "That gives the matrix [1 2; 0 1].",
             "Because i is fixed, the whole line through the pin pointing east is held in place, while everything above it has slid sideways. That is a shear.",
           ],
-          answer: "[1 2; 0 1] — a shear",
+          answer: "[1 2; 0 1], a shear",
         },
         {
           ask: "The sheet is given a half turn about the pin, so every arrow ends up pointing the opposite way. Read its matrix off the picture.",
@@ -687,7 +687,7 @@ export const linearTransformations: Lesson = {
             "The corners that do not move are the ones whose two numbers already match: 2 x [0, 1] + 2 x [1, 0] = [2, 2], so [2, 2] stays put, and so does every corner on that diagonal.",
             "A pull that holds a line and moves everything else across it is a reflection, and the held line here is the diagonal through the pin.",
           ],
-          answer: "[0 1; 1 0] — a reflection in the diagonal",
+          answer: "[0 1; 1 0], a reflection in the diagonal",
         },
       ],
     },
@@ -710,7 +710,7 @@ export const linearTransformations: Lesson = {
           "Every corner lands on some amount of the first column plus some amount of the second, and both of those live on that single line.",
           "So the whole sheet has been creased flat onto the street through [2, 1]. Two directions went in and one came out.",
         ],
-        answer: "No — it collapses onto the line through [2, 1]",
+        answer: "No: it collapses onto the line through [2, 1]",
       },
       practice: [
         {
@@ -721,7 +721,7 @@ export const linearTransformations: Lesson = {
             "3 x [1, 2] = [3, 6], so the two landing places share a line.",
             "Everything therefore lands on the line through [1, 2].",
           ],
-          answer: "Yes — onto the line through [1, 2]",
+          answer: "Yes, onto the line through [1, 2]",
         },
         {
           ask: "Does <strong>[1 3; 2 5]</strong> flatten the sheet?",
@@ -743,7 +743,7 @@ export const linearTransformations: Lesson = {
             "Two different printed dots have been pressed onto the same point of the table.",
             "Shown that point afterwards, nothing could say which dot it was. A collapsing pull throws information away for good, and no later pull can fetch it back.",
           ],
-          answer: "Both land on [4, 2] — the pull cannot be undone",
+          answer: "Both land on [4, 2]: the pull cannot be undone",
         },
       ],
     },

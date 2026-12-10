@@ -2651,7 +2651,7 @@ export const normalization: Lesson = {
             "Random weights break the symmetry in the weights themselves, which is why that, and not a bias trick, is what is actually done.",
           ],
           answer:
-            "Yes, 1.5 against 2.5 — but only the biases differ, so it is a fragile way to do it",
+            "Yes, 1.5 against 2.5, but only the biases differ, so it is a fragile way to do it",
         },
         {
           ask: "Set <em>every</em> weight and bias in that network to <strong>0</strong>, with ReLU. What does it output, and which numbers receive a gradient on the first step?",
@@ -2920,7 +2920,7 @@ export const convolutions: Lesson = {
           answer: "0",
         },
         {
-          ask: "Apply the same kernel to a patch whose every row is <strong>[3, 3, 0]</strong> — the same edge, the other way round.",
+          ask: "Apply the same kernel to a patch whose every row is <strong>[3, 3, 0]</strong>: the same edge, the other way round.",
           hint: "The arithmetic is the worked example's, with the numbers swapped end to end.",
           solution: [
             "One row: 1 x 3 + 0 x 3 + (-1) x 0 = 3.",
@@ -2939,7 +2939,7 @@ export const convolutions: Lesson = {
             "Total: 3 + 0 - 3 = 0.",
             "The patch has a perfectly good edge in it and this filter reports nothing, because the edge runs the wrong way. What a filter can see is decided entirely by the numbers written on the card, and those are learned.",
           ],
-          answer: "0 — a horizontal detector is blind to a vertical edge",
+          answer: "0: a horizontal detector is blind to a vertical edge",
         },
       ],
     },
@@ -3000,7 +3000,7 @@ export const convolutions: Lesson = {
           "Divide: 150528000 / 1792 = 84000.",
           "The convolution holds 84,000 times fewer numbers, and it applies each of them at every position in the image rather than at one.",
         ],
-        answer: "1,792 against 150,528,000 — a factor of 84,000",
+        answer: "1,792 against 150,528,000, a factor of 84,000",
       },
       practice: [
         {
@@ -3305,7 +3305,7 @@ export const sequences: Lesson = {
             "Step 3: 1 x 2 + 1 = 3.",
             "Nothing is ever discarded, so the card is a running total: a counter. It remembers perfectly and forgets nothing, which over thousands of steps is its own problem.",
           ],
-          answer: "1, 2, 3 — a perfect counter",
+          answer: "1, 2, 3: a perfect counter",
         },
         {
           ask: "Two models, one with multiplier <strong>0.5</strong> and one with <strong>0.9</strong>. Each reads a single input of <strong>1</strong> at step 1 and nothing afterwards. How much is left at step 3?",
@@ -3697,7 +3697,7 @@ export const embeddings: Lesson = {
             "Cosine: 250 / (5 x 50) = 1.",
             "Ten times longer and identical by cosine, because dividing by both lengths removes scale entirely. Only direction survives, which is why the lesson says to read embeddings by direction.",
           ],
-          answer: "1 — length carries no similarity at all",
+          answer: "1: length carries no similarity at all",
         },
         {
           ask: "In three dimensions, how alike are <strong>[1, 2, 2]</strong> and <strong>[2, 2, 1]</strong>? Is that pair more or less alike than the worked example's?",
