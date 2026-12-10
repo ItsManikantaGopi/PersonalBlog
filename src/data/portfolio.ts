@@ -451,3 +451,25 @@ export const research: ResearchNote[] = [
     status: "Open source, 2026",
   },
 ];
+
+export type ResearchEntry = {
+  id: string;
+  title: string;
+  /** The question the work set out to answer, in one sentence. */
+  question: string;
+  /** What came back. Leave it out while the work is still open. */
+  finding?: string;
+  /** Free text, e.g. "Open", "In review", "Shipped, 2026". */
+  status: string;
+  /** Written out, e.g. "December 2026". */
+  date?: string;
+  /** Where the full write-up lives, if it has one yet. */
+  href?: string;
+};
+
+/**
+ * Long-form research, newest first. Empty on purpose: /research renders a
+ * placeholder while this is empty, so entries can be added one at a time
+ * without touching the route.
+ */
+export const researchEntries: ResearchEntry[] = [];

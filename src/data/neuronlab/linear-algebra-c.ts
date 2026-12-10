@@ -153,7 +153,7 @@ export const matrixMultiplication: Lesson = {
             "Columns [0, -1] and [1, 0], so the product is [0 1; -1 0].",
             "i now points south and j points east: half a turn plus a quarter is three quarters anticlockwise, which is the same thing as a quarter turn clockwise.",
           ],
-          answer: "[0 1; -1 0] — a quarter turn clockwise",
+          answer: "[0 1; -1 0], a quarter turn clockwise",
         },
         {
           ask: "Give the sheet a quarter turn anticlockwise, <strong>[0 -1; 1 0]</strong>, and then another one. What single pull results, and does it agree with the sheet in front of you?",
@@ -216,7 +216,7 @@ export const matrixMultiplication: Lesson = {
             "Both orders give columns [2, 0] and [0, 3], so both orders are the matrix [2 0; 0 3].",
             "Each pull leaves the other's direction untouched, so neither can spoil the other's work. Order matters when two pulls interfere, and these two never meet.",
           ],
-          answer: "[2 0; 0 1] and [1 0; 0 3] — both orders give [2 0; 0 3]",
+          answer: "[2 0; 0 1] and [1 0; 0 3]: both orders give [2 0; 0 3]",
         },
       ],
     },
@@ -442,7 +442,7 @@ export const determinant: Lesson = {
             "Look at why. The columns are [4, 2] and [6, 3], and 3 x [4, 2] = [12, 6] = 2 x [6, 3], so the two landing places lie on one line through the pin.",
             "The sheet has been creased flat onto that line, and a line has no area left to measure.",
           ],
-          answer: "0 — the sheet is creased flat",
+          answer: "0: the sheet is creased flat",
         },
       ],
     },
@@ -480,10 +480,10 @@ export const determinant: Lesson = {
           hint: "You have already met a pull that moves nearly every corner and still keeps every area.",
           solution: [
             "No. Take the shear [1 1; 0 1]: ad - bc = 1 x 1 - 1 x 0 = 1 - 0 = 1.",
-            "It moves nearly everything — j alone travels from [0, 1] to [1, 1] — and yet the marked square only leans, keeping its base and its height.",
+            "It moves nearly everything (j alone travels from [0, 1] to [1, 1]), and yet the marked square only leans, keeping its base and its height.",
             "A determinant of 1 says areas survive. It says nothing whatever about corners staying still.",
           ],
-          answer: "No — a shear is the counterexample",
+          answer: "No: a shear is the counterexample",
         },
         {
           ask: "For which value of <strong>a</strong> does <strong>[a 2; 1 3]</strong> multiply every printed area by 10?",
@@ -517,7 +517,7 @@ export const determinant: Lesson = {
           "The marked square is pulled flat onto that line, losing its height on the way, and a line has no area. That is what the 0 is reporting.",
           "Undoing the pull would mean looking at one point on the line and naming which of the infinitely many printed dots was pressed onto it. No rule can do that, so the pull has no inverse.",
         ],
-        answer: "0 — the sheet is creased flat, and the pull cannot be undone",
+        answer: "0: the sheet is creased flat, and the pull cannot be undone",
       },
       practice: [
         {
@@ -528,7 +528,7 @@ export const determinant: Lesson = {
             "The columns are [3, 1] and [6, 2], and 2 x [3, 1] = [6, 2].",
             "Every corner of the sheet lands somewhere on the line through [3, 1].",
           ],
-          answer: "Yes — the whole sheet lands on the line through [3, 1]",
+          answer: "Yes, the whole sheet lands on the line through [3, 1]",
         },
         {
           ask: "For which <strong>k</strong> is <strong>[k 3; 2 1]</strong> creased flat?",
@@ -572,7 +572,7 @@ export const determinant: Lesson = {
           "Going anticlockwise round the marked square used to take you from i to j. Now the same journey takes you from j to i.",
           "The sheet has been turned over: printed side down. That turning over is the whole content of the minus sign.",
         ],
-        answer: "-1 — area kept, sheet face down",
+        answer: "-1: area kept, sheet face down",
       },
       practice: [
         {
@@ -583,7 +583,7 @@ export const determinant: Lesson = {
             "i stays at [1, 0] and j goes to [0, -1], so the sheet has been flipped top to bottom about the line through the pin running east.",
             "Areas are untouched, and the sign is reporting the flip.",
           ],
-          answer: "-1 — a flip, with areas unchanged",
+          answer: "-1: a flip, with areas unchanged",
         },
         {
           ask: "Work out the determinant of <strong>[2 3; 1 1]</strong>. Has this pull turned the sheet over, and has it kept areas?",
@@ -591,9 +591,9 @@ export const determinant: Lesson = {
           solution: [
             "ad - bc = 2 x 1 - 3 x 1 = 2 - 3 = -1.",
             "The sign is negative, so the sheet has landed face down.",
-            "The size is 1, so every printed area came through unchanged — even though not one corner stayed where it was.",
+            "The size is 1, so every printed area came through unchanged, even though not one corner stayed where it was.",
           ],
-          answer: "-1 — turned over, areas unchanged",
+          answer: "-1: turned over, areas unchanged",
         },
         {
           ask: "Let <strong>A = [0 2; 1 0]</strong>. Work out its determinant, then work out the matrix for doing A twice and its determinant. What do the two numbers say about turning a sheet over twice?",
@@ -770,7 +770,7 @@ export const inverse: Lesson = {
             "j goes from [0, 1] to [0, -1], and the second flip takes [0, -1] to 0 x [1, 0] + (-1) x [0, -1] = [0, 1].",
             "Both arrows are home after two flips, so the flip undoes itself.",
           ],
-          answer: "[1 0; 0 -1] — it is its own inverse",
+          answer: "[1 0; 0 -1]: it is its own inverse",
         },
         {
           ask: "What undoes the shear <strong>[1 1; 0 1]</strong>?",
@@ -787,9 +787,9 @@ export const inverse: Lesson = {
     {
       concept: "The formula for a 2x2 inverse",
       worked: {
-        ask: "Find the inverse of <strong>A = [2 1; 1 1]</strong> with the formula, and check it on both arrows.",
+        ask: "The lesson found one inverse by asking where the arrows came from. There is a formula that does it in one line: for <strong>[a b; c d]</strong> the inverse is <strong>[d -b; -c a]</strong>, every entry divided by the determinant ad - bc. Use it on <strong>A = [2 1; 1 1]</strong>, and check it on both arrows.",
         solution: [
-          "For [a b; c d] the inverse is [d -b; -c a], every entry divided by the determinant. In words: swap the two on the leading diagonal, change the sign of the other two, and divide by ad - bc.",
+          "In words the formula is: swap the two on the leading diagonal, change the sign of the other two, and divide by ad - bc.",
           "The determinant comes first, because if it is 0 there is nothing to find: ad - bc = 2 x 1 - 1 x 1 = 2 - 1 = 1.",
           "Swap the leading diagonal: the 2 and the 1 change places, giving 1 at the top left and 2 at the bottom right.",
           "Change the signs of the other two: both 1 become -1.",
@@ -831,7 +831,7 @@ export const inverse: Lesson = {
             "The formula agrees and then fails: ad - bc = 2 x 3 - 6 x 1 = 6 - 6 = 0, and its very first instruction is to divide by that.",
             "A matrix whose determinant is 0 is called singular, and the one-line test is the one you have just done by eye.",
           ],
-          answer: "No inverse — the matrix is singular",
+          answer: "No inverse: the matrix is singular",
         },
       ],
     },
@@ -889,7 +889,7 @@ export const inverse: Lesson = {
             "[3, 1] is off the crease, so no printed dot ever lands there and the question has no answer.",
             "Had the point been on the crease, the trouble would have been the opposite one: infinitely many dots to choose between.",
           ],
-          answer: "No such dot — [3, 1] is not on the crease",
+          answer: "No such dot: [3, 1] is not on the crease",
         },
       ],
     },
@@ -904,7 +904,7 @@ export const inverse: Lesson = {
           "The dot that landed on [1, 1]: 1 x [2, -3] + 1 x [-3, 5] = [-1, 2].",
           "Now compare. The two landing points are one step apart, since [1, 1] - [1, 0] = [0, 1].",
           "The two dots are nowhere near each other: from [2, -3] to [-1, 2] is a move of [-3, 5], three west and five north.",
-          "A determinant that is tiny next to the entries means the sheet is nearly creased, and undoing a near-crease magnifies everything — including any error in where you thought the dot landed. That is ill-conditioning.",
+          "A determinant that is tiny next to the entries means the sheet is nearly creased, and undoing a near-crease magnifies everything, including any error in where you thought the dot landed. That is ill-conditioning.",
         ],
         answer: "Inverse [2 -3; -3 5]; the dots are [2, -3] and [-1, 2]",
       },
@@ -939,9 +939,9 @@ export const inverse: Lesson = {
             "The second has determinant 5 x 2 - 3 x 3 = 10 - 9 = 1, with entries far bigger than that, and its inverse is [2 -3; -3 5].",
             "Undoing the first halves any error in the landing point: an error of [0, 1] becomes an error of [0, 0.5].",
             "Undoing the second blows it up: the same error of [0, 1] becomes 0 x [2, -3] + 1 x [-3, 5] = [-3, 5].",
-            "Both are invertible on paper. Only the first can be undone with any confidence in the numbers you fed it, and that difference — not invertibility — is what decides whether a computation is trustworthy.",
+            "Both are invertible on paper. Only the first can be undone with any confidence in the numbers you fed it, and that difference, not invertibility, is what decides whether a computation is trustworthy.",
           ],
-          answer: "The first — its inverse shrinks errors, while the second's magnifies them",
+          answer: "The first: its inverse shrinks errors, while the second's magnifies them",
         },
       ],
     },
