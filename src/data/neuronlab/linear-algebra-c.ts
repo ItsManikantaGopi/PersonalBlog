@@ -787,9 +787,9 @@ export const inverse: Lesson = {
     {
       concept: "The formula for a 2x2 inverse",
       worked: {
-        ask: "Find the inverse of <strong>A = [2 1; 1 1]</strong> with the formula, and check it on both arrows.",
+        ask: "The lesson found one inverse by asking where the arrows came from. There is a formula that does it in one line: for <strong>[a b; c d]</strong> the inverse is <strong>[d -b; -c a]</strong>, every entry divided by the determinant ad - bc. Use it on <strong>A = [2 1; 1 1]</strong>, and check it on both arrows.",
         solution: [
-          "For [a b; c d] the inverse is [d -b; -c a], every entry divided by the determinant. In words: swap the two on the leading diagonal, change the sign of the other two, and divide by ad - bc.",
+          "In words the formula is: swap the two on the leading diagonal, change the sign of the other two, and divide by ad - bc.",
           "The determinant comes first, because if it is 0 there is nothing to find: ad - bc = 2 x 1 - 1 x 1 = 2 - 1 = 1.",
           "Swap the leading diagonal: the 2 and the 1 change places, giving 1 at the top left and 2 at the bottom right.",
           "Change the signs of the other two: both 1 become -1.",

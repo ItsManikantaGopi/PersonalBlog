@@ -1037,7 +1037,7 @@ export const pipelines: Lesson = {
     {
       concept: "Where the time goes",
       worked: {
-        ask: "A pipeline's four slow stations take <strong>1</strong>, <strong>5</strong>, <strong>13</strong> and <strong>1</strong> hours: ingest, features, train, evaluate. How long is a full run? A cache hit removes the feature build entirely. What is the new length, and what fraction of the run was saved?",
+        ask: "Another team runs the same four stations, with rounder numbers than the chart above: ingest <strong>1</strong> hour, features <strong>5</strong>, train <strong>13</strong>, evaluate <strong>1</strong>. How long is a full run? A cache hit removes the feature build entirely. What is the new length, and what fraction of the run was saved?",
         solution: [
           "The stations run one after another, so the run is their sum: 1 + 5 + 13 + 1 = 20 hours.",
           "A cache hit removes the feature stage and nothing else: 20 - 5 = 15 hours.",
