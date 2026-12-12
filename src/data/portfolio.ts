@@ -7,7 +7,7 @@ export const profile = {
     "Backend, platform and infrastructure engineering focused on cost, performance, reliability and systems that remain understandable in production.",
   intro: [
     "I help startups cut cloud spend, fix backend bottlenecks and ship production-ready products.",
-    "Founding engineer at Praja since 2021 \u2014 a large Rails platform, Go and NestJS services, media pipelines and a GitOps-managed Kubernetes fleet on AWS.",
+    "Founding engineer at Praja since 2021. I founded its real-time messaging service and media platform, led the move from Azure to AWS, and own the Terraform and GitOps repositories for 34 services on AWS EKS.",
   ],
   github: "https://github.com/ItsManikantaGopi",
   linkedin: "https://www.linkedin.com/in/gopimanikanta/",
@@ -19,8 +19,12 @@ export const profile = {
 
 export const stats = [
   { value: "~5 yrs", label: "backend engineering", detail: "Nov 2021 → present" },
-  { value: "24", label: "services on the fleet", detail: "GitOps-managed on AWS EKS" },
-  { value: "3", label: "clouds worked across", detail: "AWS primary, GCP and Azure" },
+  { value: "34", label: "services on the fleet", detail: "Terraform + Argo CD on AWS EKS" },
+  {
+    value: "2,275",
+    label: "pull requests at Praja",
+    detail: "17 repositories · 226 reviewed for others",
+  },
   { value: "~30%", label: "off the AWS bill", detail: "≈$600/day → ≈$405–435/day, Oct–Nov 2026" },
 ];
 
@@ -29,7 +33,25 @@ export const results = [
     value: "~30% / ~$5.5\u20136k/mo",
     label: "AWS bill reduction",
     detail:
-      "\u2248$600/day \u2192 \u2248$405\u2013435/day with Karpenter spot-first pools and caps, right-sizing and GitOps drift fixes.",
+      "\u2248$600/day \u2192 \u2248$405\u2013435/day with Karpenter spot-first pools and a 64-vCPU cap, right-sizing and GitOps drift fixes.",
+  },
+  {
+    value: "703 \u2192 ~398 ms",
+    label: "Posters-feed p50 latency",
+    detail:
+      "OpenTelemetry traces found it: OpenSearch p50 ~193 \u2192 51 ms and ~66 \u2192 2 queries per request.",
+  },
+  {
+    value: "1.6 s \u2192 0.38 s",
+    label: "GPU background removal p50",
+    detail:
+      "RMBG-1.4 on ONNX Runtime CUDA with InsightFace SCRFD; 2.2 \u2192 8.4 requests/s per pod.",
+  },
+  {
+    value: "7 ms vs 514 ms",
+    label: "Name plates without a browser",
+    detail:
+      "Go + libvips capture-service instead of headless Chrome, at 16\u201319 MB instead of 390\u2013605 MB.",
   },
   {
     value: "~72% smaller images",
@@ -39,17 +61,7 @@ export const results = [
   {
     value: "~100\u00d7 cheaper",
     label: "AI poster ranking (o3 \u2192 JEV)",
-    detail: "~$0.074 \u2192 ~$0.0007 per creative, and 40\u2013120 s \u2192 5\u20137 s.",
-  },
-  {
-    value: "~$18k \u2192 ~$1.8k/mo",
-    label: "Video processing infrastructure",
-    detail: "Moved the workload from Lambda + FFmpeg to in-house Kubernetes workers.",
-  },
-  {
-    value: "~$800 saved",
-    label: "S3 storage, first month",
-    detail: "Added expiry for ephemeral media and stopped storage growing unchecked.",
+    detail: "~$383 \u2192 ~$4 a month, and 40\u2013120 s \u2192 5\u20137 s per creative.",
   },
 ];
 
@@ -145,7 +157,7 @@ export const problems: Problem[] = [
     summary:
       "Find the expensive workload, storage lifecycle or capacity decision instead of cutting infrastructure blindly.",
     evidence:
-      "Cut the AWS bill ~30% (≈$600/day → ≈$405–435/day) and video-processing infrastructure from roughly $18k/month to ~$1.8k/month, plus WebP delivery that cut CDN transfer 60–73%.",
+      "Cut the AWS bill ~30% (≈$600/day → ≈$405–435/day), found on-demand nodes worth 39% of 14-day EC2 compute at ~14% CPU, and shipped WebP delivery that cut CDN transfer 60–73%.",
     href: "#results",
   },
   {
@@ -153,7 +165,7 @@ export const problems: Problem[] = [
     summary:
       "Move capacity decisions from guesswork to the signal that actually represents work in the system.",
     evidence:
-      "KEDA-scaled media workers driven by queue depth, plus seasonal capacity planning for festival-day peaks.",
+      "KEDA queue autoscaling for the poster pipeline: 49,995 posters with 0 failures in 3 min 40 s, plus capacity fixes for 2-lakh-user campaigns.",
     href: "#work",
   },
   {
@@ -161,7 +173,7 @@ export const problems: Problem[] = [
     summary:
       "Design boundaries, fan-out paths and asynchronous workflows without hiding the operational cost.",
     evidence:
-      "Real-time messaging with Socket.IO and Redis pub/sub, plus separate Go and NestJS services around the core platform.",
+      "Founded the real-time messaging service (NestJS, Socket.IO, per-user Redis pub/sub fan-out), plus Go and NestJS services around the core platform.",
     href: "#work",
   },
   {
@@ -169,7 +181,7 @@ export const problems: Problem[] = [
     summary:
       "Change the underlying platform while keeping the product moving and the blast radius controlled.",
     evidence:
-      "Production migration from Azure AKS to AWS EKS with Terraform, service-by-service cutover, DNS/CDN moves and deliberate decommissioning.",
+      "Production migration from Azure AKS to AWS EKS (Aurora via DMS, CloudFront), then all 34 services moved from Flux to Argo CD with zero uninstalls.",
     href: "#work",
   },
   {
@@ -177,7 +189,7 @@ export const problems: Problem[] = [
     summary:
       "Measure the slow path, make it legible, and verify that the fix improved the right thing.",
     evidence:
-      "Rails and Sidekiq workload tuning, OpenSearch-backed systems, CI timing splits, and New Relic / Prometheus / Grafana / Loki instrumentation.",
+      "OpenTelemetry tracing that cut posters-feed p50 from 703 to ~398 ms, and a Prometheus, Grafana, Loki and Tempo stack run in production.",
     href: "#work",
   },
   {
@@ -185,7 +197,7 @@ export const problems: Problem[] = [
     summary:
       "Take an ML capability from an external black box to an operationally owned service when the economics or control justify it.",
     evidence:
-      "Background removal moved from a hosted vision API to a self-hosted ONNX GPU service in the Kubernetes cluster.",
+      "Background removal moved from Azure Computer Vision to a self-hosted RMBG-1.4 ONNX service on GPU nodes: p50 1.6 s → 0.38 s.",
     href: "#work",
   },
 ];
@@ -202,58 +214,94 @@ export type Project = {
 
 export const projects: Project[] = [
   {
+    slug: "video-poster-platform",
+    title: "A video-poster pipeline, built three times as volume grew",
+    summary:
+      "An AWS Lambda with FFmpeg, then NestJS/Bull queue workers on ARM64 Graviton with separate user and bulk-campaign pods, then a Lambda container from the same code. A 10-photo render went from 83 s to 33 s.",
+    period: "2024 \u2013 present",
+    stack: ["NestJS", "Bull", "FFmpeg", "sharp", "AWS Lambda", "Graviton"],
+    kind: "Platform",
+  },
+  {
+    slug: "browserless-posters",
+    title: "Campaign posters without a browser",
+    summary:
+      "Headless Chrome, then a sharp compositor, then a Go capture-service with libvips, Pango for Indic text and an Asynq queue on Dragonfly. Name plates in 7 ms instead of 514 ms; 49,995 posters with 0 failures in 3 min 40 s.",
+    period: "2026",
+    stack: ["Go", "libvips", "Pango", "Asynq", "KEDA"],
+    kind: "Platform",
+  },
+  {
+    slug: "ffmpeg-hls",
+    title: "Replacing AWS MediaConvert with FFmpeg",
+    summary:
+      "Adaptive-bitrate HLS for app video uploads, matched segment for segment against MediaConvert (11 of 11, chunk sizes within 0.02 MiB), with MediaConvert kept behind a routing flag.",
+    period: "2026",
+    stack: ["FFmpeg", "HLS", "NestJS", "S3", "CloudFront"],
+    kind: "Platform",
+  },
+  {
+    slug: "background-removal",
+    title: "GPU background removal, from a vendor API to our own service",
+    summary:
+      "RMBG-1.4 fp16 on ONNX Runtime CUDA on T4 spot nodes with an EFS model cache. Swapping in InsightFace SCRFD took p50 from 1.6 s to 0.38 s, checked on 200 production images.",
+    period: "2025 \u2013 2026",
+    stack: ["Python", "ONNX Runtime", "RMBG-1.4", "SCRFD", "EKS GPU"],
+    kind: "ML",
+  },
+  {
     slug: "aws-cost-optimization",
     title: "Taking ~30% off the AWS bill without touching the product",
     summary:
-      "Karpenter capped at 64 vCPU with spot-first pools after a 192-vCPU on-demand burst, OpenSearch 6 \u2192 4 nodes, paid gp3 IOPS removed, and Helm/Flux drift audited across 60 releases \u2014 every change checked against Cost Explorer.",
+      "Karpenter capped at 64 vCPU with spot-first pools after on-demand nodes at ~14% CPU cost 39% of 14-day EC2 compute, Redpanda disks right-sized, and Helm drift audited across 60 releases.",
     period: "2026",
     stack: ["AWS EKS", "Karpenter", "EC2 Spot", "Helm", "Cost Explorer"],
     kind: "Infrastructure",
   },
   {
-    slug: "webp-delivery",
-    title: "On-the-fly WebP for ~6.4M image requests a day",
+    slug: "feed-performance",
+    title: "Following the traces to a faster feed",
     summary:
-      "The image service converts the S3 original to WebP on request and CloudFront caches it \u2014 no backfill. Rolled out internal \u2192 10% \u2192 100% with cohort analytics.",
+      "OpenTelemetry on the Rails API, exported to SigNoz, showed ~66 queries per request and a slow scoring script. After the fixes: p50 703 \u2192 ~398 ms, OpenSearch p50 ~193 \u2192 51 ms.",
     period: "2026",
-    stack: ["Node.js", "CloudFront", "S3", "Ruby on Rails"],
+    stack: ["OpenTelemetry", "SigNoz", "OpenSearch", "Ruby on Rails"],
     kind: "Backend",
   },
   {
     slug: "poster-ranking-jev",
     title: "Measure first, then ask the model: replacing OpenAI o3",
     summary:
-      "Font and colour ranking for personalized posters: exact WCAG contrast on real pixels, a diverse 24-candidate shortlist, one batched vision-model request.",
+      "Font and colour ranking for personalized posters: exact WCAG contrast on real pixels, a diverse 24-candidate shortlist, one batched vision-model request. ~$383 \u2192 ~$4 a month.",
     period: "2026",
-    stack: ["Ruby on Rails", "Sidekiq", "Vision models", "WCAG"],
+    stack: ["Ruby on Rails", "Sidekiq", "JEV", "WCAG"],
     kind: "ML",
-  },
-  {
-    slug: "realtime-poster-rendering",
-    title: "Realtime poster rendering instead of a batch farm",
-    summary:
-      "On-demand rendering behind JWT-signed CDN URLs, with a browser-free Takumi + sharp renderer at ~9\u201315 ms per poster against ~114\u2013300 ms in headless Chrome.",
-    period: "2026",
-    stack: ["NestJS", "Takumi", "sharp", "CloudFront"],
-    kind: "Backend",
   },
   {
     slug: "multi-cloud-migration",
     title: "Moving production from Azure to AWS, service by service",
     summary:
-      "A live migration from AKS to EKS \u2014 Terraform for the new estate, one service at a time, DNS and CDN last, then a deliberate decommission. No maintenance window.",
-    period: "2024 \u2013 2025",
-    stack: ["Terraform", "AWS EKS", "Azure AKS", "Route 53"],
+      "A new EKS cluster with Karpenter, every service recreated in Terraform and Helm, MySQL replicated to Aurora Serverless v2 with AWS DMS, CloudFront in front, then Azure decommissioned.",
+    period: "2025",
+    stack: ["Terraform", "AWS EKS", "Aurora", "DMS", "CloudFront"],
     kind: "Infrastructure",
   },
   {
     slug: "gitops-fleet",
-    title: "Running a 24-service fleet from a Git repository",
+    title: "Running a 34-service fleet from Git",
     summary:
-      "Helm charts, per-environment values and automated image bumps describing every service in production.",
+      "Every service described in Helm and Terraform. All 34 moved from Flux to Argo CD with zero uninstalls, and ingress cut over from ingress-nginx to a hardened APISIX.",
     period: "2024 \u2013 present",
-    stack: ["Kubernetes", "Helm", "ArgoCD", "KEDA", "Karpenter"],
+    stack: ["Kubernetes", "Helm", "Argo CD", "APISIX", "KEDA"],
     kind: "Infrastructure",
+  },
+  {
+    slug: "realtime-messaging",
+    title: "Founding Praja's real-time messaging service",
+    summary:
+      "NestJS, Socket.IO, MongoDB and BullMQ, with per-user and per-circle Redis pub/sub channels so each pod delivers only to the sockets it holds. 387 of its 454 commits.",
+    period: "2023 \u2013 present",
+    stack: ["NestJS", "Socket.IO", "MongoDB", "Redis", "BullMQ"],
+    kind: "Backend",
   },
   {
     slug: "seeker",
@@ -268,8 +316,8 @@ export const projects: Project[] = [
     slug: "sidekiq-assured-jobs",
     title: "sidekiq-assured-jobs: not losing the job when the worker dies",
     summary:
-      "A Ruby gem that tracks in-flight Sidekiq jobs and re-enqueues whatever a killed worker was holding, because Kubernetes evicts pods and Sidekiq does not remember what it lost.",
-    period: "2025",
+      "A Ruby gem that tracks in-flight Sidekiq jobs and re-enqueues whatever a killed worker was holding. Four releases, 4,197 downloads, running in Praja's production.",
+    period: "2025 \u2013 2026",
     stack: ["Ruby", "Sidekiq", "Redis"],
     kind: "Open source",
     href: "https://github.com/praja/sidekiq-assured-jobs",
@@ -282,12 +330,12 @@ export const roles = [
     title: "Founding Engineer \u00b7 Senior Software Engineer",
     period: "Apr 2025 \u2013 Present",
     summary:
-      "Platform and infrastructure ownership alongside product work: the Kubernetes fleet, the media generation pipeline, and the release path everything ships through.",
+      "Owner of the media platform, the Terraform and GitOps repositories, CI/CD and observability for 34 services on AWS EKS.",
     highlights: [
-      "Cut the AWS bill ~30% (\u2248$600/day \u2192 \u2248$405\u2013435/day) with Karpenter spot-first pools, right-sizing and GitOps drift fixes.",
-      "Shipped on-the-fly WebP delivery for ~6.4M image requests a day: images ~72% smaller, CDN transfer down 60\u201373%.",
-      "Replaced an OpenAI o3 call with a contrast-first vision-model ranking pipeline: ~100\u00d7 cheaper and 40\u2013120 s \u2192 5\u20137 s.",
-      "Own the GitOps repository describing ~24 services on the production AWS cluster.",
+      "Led the Azure \u2192 AWS migration: EKS with Karpenter, Aurora Serverless v2 through DMS, CloudFront in front of all traffic.",
+      "Built the video-poster, FFmpeg HLS, GPU background-removal and browserless poster pipelines on NestJS, Go and Python.",
+      "Moved all 34 services from Flux to Argo CD with zero uninstalls; cut ingress over to a hardened APISIX.",
+      "Cut the AWS bill ~30% and posters-feed p50 from 703 to ~398 ms with OpenTelemetry traces.",
     ],
   },
   {
@@ -295,11 +343,11 @@ export const roles = [
     title: "Software Engineer",
     period: "May 2022 \u2013 Mar 2025",
     summary:
-      "Backend feature work on the Rails monolith and the services around it, growing into the multi-cloud migration and the platform work that came with it.",
+      "Backend work on the Rails monolith and the services around it, growing into infrastructure ownership.",
     highlights: [
-      "Built and ran the real-time messaging service \u2014 NestJS, Socket.IO, Redis pub/sub fan-out, MongoDB persistence.",
-      "Led the migration of production from Azure AKS to AWS EKS, service by service, with no maintenance window.",
-      "Implemented the subscription lifecycle: charge scheduling, grace periods, refunds, idempotent gateway callbacks.",
+      "Founded the real-time messaging service: NestJS, Socket.IO, Redis pub/sub fan-out, MongoDB, BullMQ.",
+      "Built direct messaging and its anti-spam engine, private groups and channels, and subscription charge recovery.",
+      "Wrote the GitHub Actions deploy pipelines for the API's move to Azure, with GitOps image promotion.",
     ],
   },
   {
@@ -312,7 +360,7 @@ export const roles = [
   {
     company: "Continual Engine",
     title: "Machine Learning Intern",
-    period: "2021",
+    period: "Nov 2020 \u2013 Oct 2021",
     summary:
       "Applied-ML internship on image understanding for accessibility tooling \u2014 image-to-text models in PyTorch, and the evaluation that decided whether a change was an improvement.",
     highlights: [],
@@ -322,19 +370,42 @@ export const roles = [
 export const skillGroups = [
   {
     name: "Languages",
-    items: ["Ruby", "TypeScript", "Go", "Python", "SQL"],
+    items: ["TypeScript", "Ruby", "Go", "Python", "SQL", "HCL"],
   },
   {
     name: "Backend & data",
-    items: ["Ruby on Rails", "NestJS", "Sidekiq", "Aurora MySQL", "Redis", "MongoDB", "OpenSearch"],
+    items: [
+      "NestJS",
+      "Ruby on Rails",
+      "BullMQ",
+      "Sidekiq",
+      "Aurora MySQL",
+      "MongoDB",
+      "Redis",
+      "OpenSearch",
+    ],
   },
   {
     name: "Infrastructure & cloud",
-    items: ["Kubernetes", "Helm", "Terraform", "KEDA", "Karpenter", "ArgoCD", "CloudFront", "AWS"],
+    items: [
+      "AWS",
+      "Kubernetes",
+      "Terraform",
+      "Helm",
+      "Argo CD",
+      "Karpenter",
+      "KEDA",
+      "APISIX",
+      "CloudFront",
+    ],
   },
   {
-    name: "Media, AI & delivery",
-    items: ["sharp / libvips", "FFmpeg", "ONNX Runtime", "Vision models", "CircleCI", "Grafana"],
+    name: "CI/CD & observability",
+    items: ["GitHub Actions", "Jenkins", "OpenTelemetry", "Prometheus", "Grafana", "Loki", "Tempo"],
+  },
+  {
+    name: "Media & AI",
+    items: ["FFmpeg", "sharp / libvips", "ONNX Runtime", "RMBG-1.4", "Gemini on Vertex AI", "JEV"],
   },
 ];
 
@@ -377,11 +448,11 @@ export const expertise: Expertise[] = [
   },
   {
     area: "Media & rendering pipelines",
-    keywords: ["sharp / libvips", "FFmpeg", "WebP", "CloudFront"],
+    keywords: ["FFmpeg / HLS", "sharp / libvips", "Go capture-service", "CloudFront"],
   },
   {
     area: "Applied vision & ML infrastructure",
-    keywords: ["ONNX Runtime", "Vision models", "WCAG contrast", "GPU nodes"],
+    keywords: ["ONNX Runtime", "RMBG-1.4 / SCRFD", "WCAG contrast", "GPU nodes"],
   },
   {
     area: "Search & information retrieval",
@@ -405,10 +476,10 @@ export const research: ResearchNote[] = [
     figure: "01",
     title: "Rendering posters without a browser",
     question:
-      "Must a personalized poster be rendered ahead of time by a farm of headless browsers, or can it be rendered when it is asked for?",
+      "Does a personalized poster need a headless browser at all, or can it be composed from layers and typeset directly?",
     finding:
-      "~9\u201315 ms per poster against ~114\u2013300 ms in headless Chrome; 75,000 posters at ~57\u201371/s with 100% success. Projected cost ~$91 \u2192 ~$5 per million posters.",
-    status: "In review",
+      "A Go capture-service on libvips and Pango draws a name plate in 7 ms against 514 ms in headless Chrome, in 16\u201319 MB instead of 390\u2013605 MB. Under KEDA it rendered 49,995 posters with 0 failures in 3 min 40 s.",
+    status: "Shipped, 2026",
   },
   {
     id: "ranking",
@@ -417,7 +488,7 @@ export const research: ResearchNote[] = [
     question:
       "How much of a vision model\u2019s judgement about readable colour is actually just measurement?",
     finding:
-      "~$0.074 \u2192 ~$0.0007 per creative \u2014 roughly 100\u00d7 cheaper \u2014 and 40\u2013120 s \u2192 5\u20137 s, with more readable picks and more colour variety than the model chose on its own.",
+      "~$383 \u2192 ~$4 a month \u2014 roughly 100\u00d7 cheaper \u2014 and 40\u2013120 s \u2192 5\u20137 s per creative, with more readable picks and more colour variety than the model chose on its own.",
     status: "Shipped, 2026",
   },
   {
