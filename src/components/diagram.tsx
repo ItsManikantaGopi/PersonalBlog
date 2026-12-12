@@ -228,24 +228,32 @@ export function MethodDiagram() {
   );
 }
 
-/** Render posters on request instead of running a batch farm. */
+/** Compose posters directly instead of screenshotting a browser. */
 export function RenderingDiagram() {
   return (
-    <Canvas height={170} title="Request-time poster rendering behind a signed CDN URL">
-      <Box x={0} y={30} w={150} h={54} label="signed URL" sub="JWT, per poster" />
+    <Canvas height={170} title="Campaign posters composed without a browser">
+      <Box x={0} y={30} w={150} h={54} label="Rails" sub="batch submit, seal" />
       <ArrowRight x={154} y={57} len={32} />
-      <Box x={190} y={30} w={150} h={54} label="CDN" sub="hit → no render" />
-      <ArrowRight x={344} y={57} len={32} label="miss" />
-      <Box x={380} y={30} w={160} h={54} label="renderer" sub="Takumi + sharp" />
+      <Box x={190} y={30} w={150} h={54} label="Asynq queue" sub="on Dragonfly · KEDA" />
+      <ArrowRight x={344} y={57} len={32} />
+      <Box x={380} y={30} w={160} h={54} label="capture-service" sub="Go · libvips · Pango" />
       <ArrowRight x={544} y={57} len={32} />
-      <Box x={580} y={30} w={140} h={54} label="poster" sub="9–15 ms" />
-      <Box x={380} y={118} w={160} h={44} label="headless Chrome" sub="114–300 ms" dashed />
+      <Box x={580} y={30} w={140} h={54} label="S3 + CDN" sub="name plate 7 ms" />
+      <Box
+        x={380}
+        y={118}
+        w={160}
+        h={44}
+        label="headless Chrome"
+        sub="514 ms · 390–605 MB"
+        dashed
+      />
       <ArrowUp x={460} y={118} len={30} label="replaced" />
       <Note x={0} y={140}>
-        load test, pre-production:
+        load test, KEDA autoscaling:
       </Note>
       <Note x={0} y={156}>
-        75,000 posters · 57–71/s · 100% success
+        49,995 posters · 0 failures · 3 min 40 s
       </Note>
     </Canvas>
   );
