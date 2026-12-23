@@ -21,9 +21,9 @@ export const stats = [
   { value: "~5 yrs", label: "backend engineering", detail: "Nov 2021 → present" },
   { value: "34", label: "services on the fleet", detail: "Terraform + Argo CD on AWS EKS" },
   {
-    value: "2,275",
+    value: "2,330",
     label: "pull requests at Praja",
-    detail: "17 repositories · 226 reviewed for others",
+    detail: "18 repositories · 226 reviewed for others",
   },
   { value: "~30%", label: "off the AWS bill", detail: "≈$600/day → ≈$405–435/day, Oct–Nov 2026" },
 ];
@@ -62,6 +62,18 @@ export const results = [
     value: "~100\u00d7 cheaper",
     label: "AI poster ranking (o3 \u2192 JEV)",
     detail: "~$383 \u2192 ~$4 a month, and 40\u2013120 s \u2192 5\u20137 s per creative.",
+  },
+  {
+    value: "~1/10 the cost",
+    label: "Speech to text on our own cluster",
+    detail:
+      "A self-hosted model on CPU workers that scale to zero, matching Gemini Flash Lite accuracy in our tests while audio stays in our AWS account.",
+  },
+  {
+    value: "5m05s \u2192 2m37s",
+    label: "Rails test check in CI",
+    detail:
+      "No outside calls in specs and 12 workers on nodes that are ready before the image is built.",
   },
 ];
 
@@ -250,6 +262,15 @@ export const projects: Project[] = [
     kind: "ML",
   },
   {
+    slug: "speech-to-text",
+    title: "Speech to text, from a hosted model to our own service",
+    summary:
+      "A Python service that splits recordings at pauses and transcribes them on CPU, behind a BullMQ queue with retries and dead-worker recovery. KEDA scales workers from zero to 20. Same accuracy as Gemini Flash Lite in our tests, at about a tenth of the cost.",
+    period: "2026",
+    stack: ["Python", "BullMQ", "FFmpeg", "KEDA", "Bazel"],
+    kind: "ML",
+  },
+  {
     slug: "aws-cost-optimization",
     title: "Taking ~30% off the AWS bill without touching the product",
     summary:
@@ -304,6 +325,15 @@ export const projects: Project[] = [
     kind: "Backend",
   },
   {
+    slug: "mongodb-upgrade",
+    title: "MongoDB 6 to 8 under a live chat service",
+    summary:
+      "Six rolling steps with a backup before each one, after moving the app to a driver that speaks both versions. All 475 tests passed against 8.0 before the database moved. No outage.",
+    period: "2026",
+    stack: ["MongoDB", "Kubernetes", "Terraform", "NestJS"],
+    kind: "Backend",
+  },
+  {
     slug: "seeker",
     title: "Seeker: a search engine built from first principles",
     summary:
@@ -336,6 +366,7 @@ export const roles = [
       "Built the video-poster, FFmpeg HLS, GPU background-removal and browserless poster pipelines on NestJS, Go and Python.",
       "Moved all 34 services from Flux to Argo CD with zero uninstalls; cut ingress over to a hardened APISIX.",
       "Cut the AWS bill ~30% and posters-feed p50 from 703 to ~398 ms with OpenTelemetry traces.",
+      "Moved call transcription onto a self-hosted speech-to-text service at about a tenth of the cost.",
     ],
   },
   {
@@ -370,25 +401,33 @@ export const roles = [
 export const skillGroups = [
   {
     name: "Languages",
-    items: ["TypeScript", "Ruby", "Go", "Python", "SQL", "HCL"],
+    items: ["TypeScript", "Ruby", "Go", "Python", "Dart", "SQL", "HCL"],
   },
   {
     name: "Backend & data",
     items: [
       "NestJS",
       "Ruby on Rails",
+      "Socket.IO",
       "BullMQ",
       "Sidekiq",
+      "Asynq",
       "Aurora MySQL",
       "MongoDB",
       "Redis",
+      "Dragonfly",
       "OpenSearch",
     ],
+  },
+  {
+    name: "Web & mobile",
+    items: ["Next.js", "Flutter", "Remotion"],
   },
   {
     name: "Infrastructure & cloud",
     items: [
       "AWS",
+      "Azure",
       "Kubernetes",
       "Terraform",
       "Helm",
@@ -401,11 +440,30 @@ export const skillGroups = [
   },
   {
     name: "CI/CD & observability",
-    items: ["GitHub Actions", "Jenkins", "OpenTelemetry", "Prometheus", "Grafana", "Loki", "Tempo"],
+    items: [
+      "GitHub Actions",
+      "Jenkins",
+      "CircleCI",
+      "OpenTelemetry",
+      "Prometheus",
+      "Grafana",
+      "Loki",
+      "Tempo",
+      "k6",
+    ],
   },
   {
     name: "Media & AI",
-    items: ["FFmpeg", "sharp / libvips", "ONNX Runtime", "RMBG-1.4", "Gemini on Vertex AI", "JEV"],
+    items: [
+      "FFmpeg",
+      "sharp / libvips",
+      "ONNX Runtime",
+      "RMBG-1.4",
+      "SCRFD",
+      "Speech to text",
+      "Gemini on Vertex AI",
+      "JEV",
+    ],
   },
 ];
 
@@ -451,8 +509,8 @@ export const expertise: Expertise[] = [
     keywords: ["FFmpeg / HLS", "sharp / libvips", "Go capture-service", "CloudFront"],
   },
   {
-    area: "Applied vision & ML infrastructure",
-    keywords: ["ONNX Runtime", "RMBG-1.4 / SCRFD", "WCAG contrast", "GPU nodes"],
+    area: "Applied ML infrastructure",
+    keywords: ["ONNX Runtime", "RMBG-1.4 / SCRFD", "Speech to text", "GPU nodes"],
   },
   {
     area: "Search & information retrieval",
