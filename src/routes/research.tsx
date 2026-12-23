@@ -24,8 +24,8 @@ export const Route = createFileRoute("/research")({
 });
 
 const nav = [
-  { href: "/#expertise", label: "Expertise" },
-  { href: "/#contact", label: "Contact" },
+  { href: "/classic#expertise", label: "Expertise" },
+  { href: "/classic#contact", label: "Contact" },
   { href: "/neuronlab", label: "NeuronLab" },
   { href: "/engineering", label: "Engineering profile" },
 ];
@@ -40,7 +40,7 @@ function Research() {
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-6 py-4">
-          <a href="/" className="shrink-0 font-mono text-sm font-medium tracking-tight">
+          <a href="/classic" className="shrink-0 font-mono text-sm font-medium tracking-tight">
             {"Manikanta Gopi"}
           </a>
           <nav className="hidden gap-5 md:flex">
@@ -55,7 +55,11 @@ function Research() {
             ))}
           </nav>
           <MobileNav
-            items={[{ href: "/", label: "Home" }, ...nav, { href: "/resume.pdf", label: "Resume" }]}
+            items={[
+              { href: "/classic", label: "Home" },
+              ...nav,
+              { href: "/resume.pdf", label: "Resume" },
+            ]}
           />
         </div>
       </header>
@@ -88,7 +92,7 @@ function Research() {
                 This page is where the longer notes will land, one question at a time. Until the
                 first one is finished, the measured work already written up sits on the home page.
               </p>
-              <a href="/#research" className={`${secondaryCtaClass} mt-6`}>
+              <a href="/classic#research" className={`${secondaryCtaClass} mt-6`}>
                 {research.length} notes on the home page →
               </a>
             </div>
@@ -135,7 +139,10 @@ function Research() {
 
       <footer className="border-t border-border">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-8">
-          <a href="/" className="font-mono text-xs text-muted-foreground hover:text-foreground">
+          <a
+            href="/classic"
+            className="font-mono text-xs text-muted-foreground hover:text-foreground"
+          >
             ← Home
           </a>
           <a

@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { MobileNav } from "@/components/mobile-nav";
+import { VersionSwitch } from "@/components/version-switch";
 import {
   profile,
   stats,
@@ -59,7 +60,7 @@ const nav = [
 ];
 
 const mobileNav = [
-  { href: "/", label: "Research" },
+  { href: "/classic", label: "Research" },
   ...nav,
   { href: "/resume.pdf", label: "Resume" },
 ];
@@ -99,7 +100,7 @@ function Section({
   return (
     <section id={id} className="scroll-mt-20 border-t border-border py-12 md:py-16">
       <div className={shell}>
-        <div className="grid gap-6 lg:grid-cols-[180px_minmax(0,1fr)] lg:gap-14">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[180px_minmax(0,1fr)] lg:gap-14">
           <div className="lg:sticky lg:top-24 lg:self-start">
             <span className="rule-label">{index}</span>
             <h2 className="mt-1.5 text-2xl font-normal tracking-tight md:text-3xl">{title}</h2>
@@ -117,12 +118,12 @@ function EngineeringProfile() {
       <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur">
         <div className={`${shell} flex items-center justify-between gap-4 py-4`}>
           <a
-            href="/"
+            href="/classic"
             className="shrink-0 font-mono text-sm tracking-tight text-muted-foreground transition-colors hover:text-foreground"
           >
             ← Research
           </a>
-          <nav className="hidden gap-5 md:flex">
+          <nav className="hidden gap-5 lg:flex">
             {nav.map((item) => (
               <a
                 key={item.href}
@@ -141,7 +142,10 @@ function EngineeringProfile() {
               Resume
             </a>
           </nav>
-          <MobileNav items={mobileNav} />
+          <div className="flex items-center gap-3">
+            <VersionSwitch current="classic" />
+            <MobileNav items={mobileNav} className="lg:hidden" />
+          </div>
         </div>
       </header>
 
@@ -345,7 +349,7 @@ function EngineeringProfile() {
             © {new Date().getFullYear()} {profile.name}
           </p>
           <a
-            href="/"
+            href="/classic"
             className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground transition-colors hover:text-foreground"
           >
             ← Research notes

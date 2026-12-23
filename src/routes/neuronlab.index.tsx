@@ -25,7 +25,7 @@ export const Route = createFileRoute("/neuronlab/")({
 });
 
 const navItems = [
-  { href: "/", label: "Research" },
+  { href: "/classic", label: "Research" },
   { href: "/engineering", label: "Engineering" },
   { href: "/neuronlab", label: "NeuronLab", current: true },
 ];
@@ -37,11 +37,11 @@ function NeuronLabIndex() {
     <div className="min-h-screen bg-background text-foreground">
       <header className="page-head sticky top-0 z-40 bg-background/92 backdrop-blur">
         <div className={`${shell} flex h-16 items-center justify-between`}>
-          <Link to="/" className="font-mono text-sm tracking-wide">
+          <Link to="/classic" className="font-mono text-sm tracking-wide">
             {profile.name}
           </Link>
           <nav className="hidden items-center gap-8 md:flex">
-            <Link to="/" className="rule-label hover:text-foreground">
+            <Link to="/classic" className="rule-label hover:text-foreground">
               Research
             </Link>
             <Link to="/engineering" className="rule-label hover:text-foreground">

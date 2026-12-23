@@ -10,15 +10,22 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ClassicRouteImport } from './routes/classic'
 import { Route as EngineeringRouteImport } from './routes/engineering'
 import { Route as LearningsRouteImport } from './routes/learnings'
 import { Route as ResearchRouteImport } from './routes/research'
+import { Route as V1RouteImport } from './routes/v1'
 import { Route as NeuronlabIndexRouteImport } from './routes/neuronlab.index'
 import { Route as NeuronlabLessonIdRouteImport } from './routes/neuronlab.$lessonId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClassicRoute = ClassicRouteImport.update({
+  id: '/classic',
+  path: '/classic',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EngineeringRoute = EngineeringRouteImport.update({
@@ -36,6 +43,11 @@ const ResearchRoute = ResearchRouteImport.update({
   path: '/research',
   getParentRoute: () => rootRouteImport,
 } as any)
+const V1Route = V1RouteImport.update({
+  id: '/v1',
+  path: '/v1',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const NeuronlabIndexRoute = NeuronlabIndexRouteImport.update({
   id: '/neuronlab/',
   path: '/neuronlab/',
@@ -49,26 +61,32 @@ const NeuronlabLessonIdRoute = NeuronlabLessonIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/classic': typeof ClassicRoute
   '/engineering': typeof EngineeringRoute
   '/learnings': typeof LearningsRoute
   '/research': typeof ResearchRoute
+  '/v1': typeof V1Route
   '/neuronlab/$lessonId': typeof NeuronlabLessonIdRoute
   '/neuronlab/': typeof NeuronlabIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/classic': typeof ClassicRoute
   '/engineering': typeof EngineeringRoute
   '/learnings': typeof LearningsRoute
   '/research': typeof ResearchRoute
+  '/v1': typeof V1Route
   '/neuronlab/$lessonId': typeof NeuronlabLessonIdRoute
   '/neuronlab': typeof NeuronlabIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/classic': typeof ClassicRoute
   '/engineering': typeof EngineeringRoute
   '/learnings': typeof LearningsRoute
   '/research': typeof ResearchRoute
+  '/v1': typeof V1Route
   '/neuronlab/$lessonId': typeof NeuronlabLessonIdRoute
   '/neuronlab/': typeof NeuronlabIndexRoute
 }
@@ -76,34 +94,42 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/classic'
     | '/engineering'
     | '/learnings'
     | '/research'
+    | '/v1'
     | '/neuronlab/$lessonId'
     | '/neuronlab/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/classic'
     | '/engineering'
     | '/learnings'
     | '/research'
+    | '/v1'
     | '/neuronlab/$lessonId'
     | '/neuronlab'
   id:
     | '__root__'
     | '/'
+    | '/classic'
     | '/engineering'
     | '/learnings'
     | '/research'
+    | '/v1'
     | '/neuronlab/$lessonId'
     | '/neuronlab/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ClassicRoute: typeof ClassicRoute
   EngineeringRoute: typeof EngineeringRoute
   LearningsRoute: typeof LearningsRoute
   ResearchRoute: typeof ResearchRoute
+  V1Route: typeof V1Route
   NeuronlabLessonIdRoute: typeof NeuronlabLessonIdRoute
   NeuronlabIndexRoute: typeof NeuronlabIndexRoute
 }
@@ -115,6 +141,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/classic': {
+      id: '/classic'
+      path: '/classic'
+      fullPath: '/classic'
+      preLoaderRoute: typeof ClassicRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/engineering': {
@@ -138,6 +171,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResearchRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/v1': {
+      id: '/v1'
+      path: '/v1'
+      fullPath: '/v1'
+      preLoaderRoute: typeof V1RouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/neuronlab/': {
       id: '/neuronlab/'
       path: '/neuronlab'
@@ -157,9 +197,11 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ClassicRoute: ClassicRoute,
   EngineeringRoute: EngineeringRoute,
   LearningsRoute: LearningsRoute,
   ResearchRoute: ResearchRoute,
+  V1Route: V1Route,
   NeuronlabLessonIdRoute: NeuronlabLessonIdRoute,
   NeuronlabIndexRoute: NeuronlabIndexRoute,
 }

@@ -96,7 +96,7 @@ function Learnings() {
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-6 py-4">
-          <a href="/" className="shrink-0 font-mono text-sm font-medium tracking-tight">
+          <a href="/classic" className="shrink-0 font-mono text-sm font-medium tracking-tight">
             {"Manikanta Gopi"}
           </a>
           <nav className="hidden gap-5 md:flex">
@@ -113,7 +113,7 @@ function Learnings() {
           </nav>
           <MobileNav
             items={[
-              { href: "/", label: "Research" },
+              { href: "/classic", label: "Research" },
               ...nav,
               { href: "/resume.pdf", label: "Resume" },
             ]}
@@ -216,7 +216,10 @@ function Learnings() {
 
       <footer className="border-t border-border">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-8">
-          <a href="/" className="font-mono text-xs text-muted-foreground hover:text-foreground">
+          <a
+            href="/classic"
+            className="font-mono text-xs text-muted-foreground hover:text-foreground"
+          >
             ← Research notes
           </a>
           <a
