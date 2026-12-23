@@ -34,24 +34,23 @@ button{cursor:pointer}
 #stage.in #c{transform:scale(3.4);opacity:0}
 #stage.in .ui{opacity:0}
 .ui{transition:opacity .25s}
-#hero{position:absolute;top:clamp(60px,10vh,104px);left:0;right:0;text-align:center;padding:0 20px;pointer-events:none}
+#hero{text-shadow:0 0 18px #03101a,0 0 5px #03101a;position:absolute;top:clamp(60px,10vh,104px);left:0;right:0;text-align:center;padding:0 20px;pointer-events:none}
 #hero h1{font-size:clamp(46px,8vw,92px);line-height:1;letter-spacing:-.025em}
 #hero p{font-size:clamp(19px,2.2vw,25px);line-height:1.3;color:#cfd4ca;margin:14px auto 0;max-width:25em;text-wrap:balance}
-#switch{position:absolute;z-index:3;top:max(12px,1.2vw);left:50%;transform:translateX(-50%)}
-#era{position:absolute;top:max(14px,1.8vw);left:var(--g);right:var(--g);display:grid;grid-template-columns:1fr 1fr;gap:24px;font-size:17px;line-height:1.3;opacity:0;transition:opacity .4s}
+#switch{position:absolute;z-index:4;top:14px;left:var(--g)}
+#era{position:absolute;top:20px;left:calc(var(--g) + 130px);right:var(--g);display:flex;justify-content:flex-end;align-items:flex-start;gap:10px;font-size:17px;line-height:1.3;opacity:0;transition:opacity .4s}
 #era.on{opacity:1}#era p{text-shadow:0 0 8px #000,0 0 3px #000}
-#era div{display:flex;gap:10px;align-items:baseline}
-#era div+div{justify-self:end;text-align:right;flex-direction:row-reverse}
+#era div{display:flex;gap:10px;align-items:baseline;background:#04090bcc;border-radius:4px;padding:4px 12px 5px}
 #era i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--lit)}
 #era div+div i{background:var(--red)}
 #era p{max-width:24em}
-@media(max-width:1000px){#era{top:60px}}
+@media(max-width:1000px){#era{top:58px;left:var(--g);justify-content:space-between}}
 @media(max-width:600px){#era{font-size:15px;gap:14px}#era div{gap:7px}}
 </style>
 <div id="stage">
-<canvas id="c" role="img" aria-label="A trail winding into a dark forest. A child follows a red ball along it and grows up as you scroll. Lit houses stand beside the trail."></canvas>
-<div id="switch" class="ui"><!--versions--></div>
+<canvas id="c" role="img" aria-label="A night forest under a full moon. A child follows a red ball along the trail and grows up as you scroll, past lit houses, deer, foxes, bears and owls."></canvas>
 <div id="hero" class="ui"><h1>Manikanta Gopi</h1><p>A walk through the problems I have solved, and the tools that helped.</p></div>
+<div id="switch" class="ui"><!--versions--></div>
 <div id="era" class="ui" aria-live="off"><div><i></i><p id="me"></p></div><div><i></i><p id="ai"></p></div></div>
 
 <style>
@@ -64,7 +63,7 @@ button{cursor:pointer}
 #trail span{position:absolute;right:34px;top:2px;white-space:nowrap;font-size:16px;opacity:0;pointer-events:none;background:#000c;padding:0 8px}
 #trail button:hover span,#trail button:focus-visible span{opacity:1}
 @media(max-width:800px),(max-height:560px){#trail{display:none}}
-#cap{position:absolute;left:0;right:0;bottom:0;padding:70px var(--g) max(18px,2.4vh);background:linear-gradient(#0000,#000d 38%,#000);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 28px;align-items:end;pointer-events:none}
+#cap{position:absolute;left:0;right:0;bottom:0;padding:0 var(--g) max(18px,2.4vh);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 28px;align-items:end;pointer-events:none}
 #cap>*{pointer-events:auto}
 #cap h2{font-size:clamp(25px,3vw,36px);line-height:1.08;letter-spacing:-.01em}
 #cap p{color:var(--dim);margin-top:6px;max-width:36em}
@@ -159,7 +158,9 @@ svg.o,.o svg{display:block;width:100%;height:auto;overflow:visible}
 <script src="/forest/matter.min.js"></script>
 <script src="/forest/logos.js"></script>
 <script src="/forest/data.js"></script>
-<script src="/forest/forest.js"></script>
-<script src="/forest/inside.js"></script>
+<script src="/forest/night/paint.js"></script>
+<script src="/forest/night/walker.js"></script>
+<script src="/forest/night/forest.js"></script>
+<script src="/forest/night/inside.js"></script>
 </body>
 </html>

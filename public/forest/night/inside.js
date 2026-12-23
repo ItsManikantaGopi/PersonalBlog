@@ -55,12 +55,16 @@ function build(i, r) {
   const h = $("house"),
     L = layout(p.rooms, 100, (100 * h.clientHeight) / h.clientWidth, 1.15),
     s = 100 / ((100 * h.clientHeight) / h.clientWidth);
-  L.forEach((o) => {
+  L.forEach((o, n) => {
     const e = document.createElement("button");
     e.className = "room";
     e.r = o.r;
     e.setAttribute("aria-pressed", "false");
     e.style.cssText = `left:${o.x}%;top:${o.y * s}%;width:${o.w}%;height:${o.h * s}%`;
+    e.style.setProperty(
+      "--c",
+      ["#ffd9a8", "#bfe8c4", "#bfe0fb", "#e3d0fa", "#ffd0dd", "#fff0a8"][n % 6],
+    );
     e.innerHTML =
       `<span class="sign"><img src="${o.r.src}" alt=""></span>` +
       (LOGO[o.r.n]
@@ -87,10 +91,15 @@ function roof(p) {
   const x = c.getContext("2d"),
     s = Math.min(h / 150, w / (p.w + 40));
   x.setTransform(d * s, 0, 0, d * s, (w * d) / 2, h * d);
-  paint(x, () => TOP[p.n](w / s - 4 > p.w * 1.5 ? p.w : w / s - 4, 0, 1));
+  paint(x, () => {
+    S = STYLE[p.n];
+    TOP[p.n](w / s - 4 > p.w * 1.5 ? p.w : w / s - 4, 0);
+  });
   x.setTransform(d, 0, 0, d, 0, 0);
-  x.fillStyle = "#38423b";
+  x.fillStyle = STYLE[p.n][5];
   x.fillRect(0, h - 5, w, 5);
+  $("house").style.setProperty("--trim", STYLE[p.n][5]);
+  $("house").style.setProperty("--wall", STYLE[p.n][0]);
 }
 
 function pick(r, sys) {

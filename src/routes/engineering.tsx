@@ -117,12 +117,15 @@ function EngineeringProfile() {
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur">
         <div className={`${shell} flex items-center justify-between gap-4 py-4`}>
-          <a
-            href="/classic"
-            className="shrink-0 font-mono text-sm tracking-tight text-muted-foreground transition-colors hover:text-foreground"
-          >
-            ← Research
-          </a>
+          <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+            <VersionSwitch current="classic" />
+            <a
+              href="/classic"
+              className="shrink-0 font-mono text-sm tracking-tight text-muted-foreground transition-colors hover:text-foreground"
+            >
+              ← Research
+            </a>
+          </div>
           <nav className="hidden gap-5 lg:flex">
             {nav.map((item) => (
               <a
@@ -142,10 +145,7 @@ function EngineeringProfile() {
               Resume
             </a>
           </nav>
-          <div className="flex items-center gap-3">
-            <VersionSwitch current="classic" />
-            <MobileNav items={mobileNav} className="lg:hidden" />
-          </div>
+          <MobileNav items={mobileNav} className="lg:hidden" />
         </div>
       </header>
 

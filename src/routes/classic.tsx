@@ -122,9 +122,12 @@ function Home() {
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur">
         <div className={`${shell} flex items-center justify-between gap-4 py-4`}>
-          <a href="#top" className="shrink-0 font-mono text-sm tracking-tight">
-            {profile.name}
-          </a>
+          <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+            <VersionSwitch current="classic" />
+            <a href="#top" className="shrink-0 font-mono text-sm tracking-tight">
+              {profile.name}
+            </a>
+          </div>
           <nav className="hidden gap-6 lg:flex">
             {nav.map((item) => (
               <a
@@ -136,10 +139,7 @@ function Home() {
               </a>
             ))}
           </nav>
-          <div className="flex items-center gap-3">
-            <VersionSwitch current="classic" />
-            <MobileNav items={nav} className="lg:hidden" />
-          </div>
+          <MobileNav items={nav} className="lg:hidden" />
         </div>
       </header>
 
