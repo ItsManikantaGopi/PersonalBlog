@@ -71,10 +71,17 @@ let W,
   flash = 0,
   stage = 0,
   Z = 1;
-const cx = (z) => 175 * Math.sin(z / 430) + 70 * Math.sin(z / 190 + 1) - 59; /* the winding trail */
+/* The winding trail. It swings away from each tower just as he reaches it, so he never has to
+   leave the road to make room, and the camera never has to chase him. */
+const cx = (z) => {
+  const a = ((z - KID) * Math.PI) / GAP;
+  return 150 * Math.cos(a) + 38 * Math.sin(2 * a);
+};
 const mixn2 = (a, b, k) => a + (b - a) * k;
 const site = (i) => ({ z: i * GAP + SITE, sg: i % 2 ? 1 : -1 });
-const off = (p) => Math.max(150, Math.min(350, W / 2 / ((F / SITE) * K) - (p.w || 200) / 2 + 105));
+/* how far the camera looks past him to a tower, and how far the tower stands from the road */
+const aim = (p) => Math.max(20, Math.min(235, W / 2 / ((F / SITE) * K) - (p.w || 0) / 2 - 26));
+const off = (p) => aim(p) + Math.max(60, Math.min(150, W / 2 / ((F / KID) * K) - 86)) - 28;
 
 /* ---------- logos and room objects ---------- */
 const svgURI = (s) => "data:image/svg+xml," + encodeURIComponent(s);
@@ -669,12 +676,8 @@ function camAt(p) {
     nr = n ? clamp(1 - Math.abs(p - n * GAP) / 480) : 0,
     e = nr * nr * (3 - 2 * nr),
     tx = cx(p + 560) * 0.8 + cx(p + 250) * 0.2;
-  const hf = W / 2 / ((F / SITE) * K),
-    bx = n ? cx(s.z) + s.sg * (n == LAST ? 190 : off(PLACES[n])) : 0,
-    stop =
-      n == LAST
-        ? bx - s.sg * 95
-        : bx - s.sg * Math.max(20, Math.min(235, hf - (PLACES[n].w || 0) / 2 - 26));
+  const bx = n ? cx(s.z) + s.sg * (n == LAST ? 190 : off(PLACES[n])) : 0,
+    stop = n == LAST ? bx - s.sg * 95 : bx - s.sg * aim(PLACES[n]);
   return mixn(tx, stop, e);
 }
 let bank = 0,
@@ -826,7 +829,7 @@ function frame() {
     near = pos + 112,
     it = [],
     zk = pos + KID,
-    zb = pos + BALL;
+    zb = pos + BALL + 44 * (1 - lean * lean); /* the ball changes sides ahead of him */
   for (const w of trail) if (w.z > near && w.z < far) it.push([w.z, 0, w]);
   for (let z = Math.ceil(near / 74) * 74; z < pos + 1300; z += 74)
     for (const s of [-1, 1]) if (rnd(z * s + 3) > 0.3) it.push([z + s * 6, 1, s]);
@@ -839,20 +842,11 @@ function frame() {
   if (END + KID + 14 < far) it.push([END + KID + 14, 6, 0]);
   it.push([zb, 4, 0], [zk, 5, 0]);
   it.sort((a, b) => b[0] - a[0]);
-  const nS = clamp(Math.round(si), 1, LAST),
-    near01 = nS < LAST ? clamp(1 - Math.abs(si - nS) / 0.35) : 0,
-    end01 = clamp((pos - END + 230) / 200),
+  const end01 = arrival(pos),
     gr1 = grown(si),
     tall = mixn(104, 172, gr1);
-  const keep = (x, z, lim, m) => {
-    const hw = W / 2 / ((F / (z - pos)) * K) - m,
-      sg = site(nS).sg,
-      r = sg * (x - camX),
-      top = W < 700 ? lim - 66 : lim;
-    return camX + sg * clamp(Math.min(r, mixn(600, top, near01)), -hw, hw);
-  };
-  const walker = mixn2(keep(cx(zk), zk, -46, 46), endX() + 128, end01),
-    ballX = walker + lean * (40 + 12 * gr1),
+  const walker = walkX(pos),
+    ballX = walker + (cx(zb) - cx(zk)) * (1 - end01) + lean * (40 + 12 * gr1),
     wx = P(walker, 0, zk)[0];
   for (const [z, ty, o] of it) {
     const d = z - pos;
@@ -1046,6 +1040,13 @@ let walk = 0,
   speed = 0,
   lean = -1;
 const endX = () => cx(END + SITE) + site(LAST).sg * 190 - site(LAST).sg * 95;
+/* he is always on the road; only at the very end does he step off it, to the fire */
+const arrival = (p) => {
+    const k = clamp((p - END + 560) / 540);
+    return k * k * (3 - 2 * k);
+  },
+  walkX = (p) =>
+    mixn(cx(p + KID), endX() + Math.min(128, W / 2 / ((F / KID) * K) - 84), arrival(p));
 function step(dt) {
   const goal = clamp(scrollY / PX, 0, END),
     was = pos,
@@ -1075,7 +1076,7 @@ function step(dt) {
     quiet = 0;
   } else quiet += dt;
   if (quiet > 1.2) back = 0;
-  const head = Math.atan((cx(pos + KID + 45) - cx(pos + KID - 45)) / 90) * 0.8,
+  const head = Math.atan((walkX(pos + 40) - walkX(pos - 40)) / 80) * 0.85,
     facing = pos < 30 || pos > END - 40 ? Math.PI : back ? Math.PI + head : head;
   let d = (facing - turn) % (Math.PI * 2);
   if (d > Math.PI) d -= Math.PI * 2;

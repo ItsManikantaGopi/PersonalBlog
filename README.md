@@ -4,10 +4,10 @@ Professional portfolio and engineering writing site for Manikanta Gopi.
 
 The site comes in five versions, with a small menu in the top left corner of each to switch between them:
 
-- `/` — **V2, the forest**: a night walk past problems solved, grouped by technology. This is what people see first.
+- `/` — **V4, white ink**: a walk past problems solved, in thin white lines on a plain black page. This is what people see first.
 - `/v1` — **V1, the road**: a ball rolling past one building per area of work.
+- `/v2` — **V2, the forest**: the same walk through a painted night forest.
 - `/v3` — **V3, anime**: the same walk as a battle anime.
-- `/v4` — **V4, white ink**: the fighter from V3 in V1's style: thin lines on a plain black page.
 - `/classic` — **Current**: research notes, with expertise, the notes themselves (question, method, finding, figure), and contact.
 
 The current site keeps one monochrome theme — white type and white-stroke diagrams on a black page, serif for prose and mono for structure. It also includes:
