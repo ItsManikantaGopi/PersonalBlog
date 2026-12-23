@@ -63,7 +63,7 @@ function build(i, r) {
     e.style.cssText = `left:${o.x}%;top:${o.y * s}%;width:${o.w}%;height:${o.h * s}%`;
     e.style.setProperty(
       "--c",
-      ["#ff3350", "#2b8cff", "#ffa51f", "#14c9a0", "#a24bff", "#ff4fa0"][n % 6],
+      ["#ffd9a8", "#bfe8c4", "#bfe0fb", "#e3d0fa", "#ffd0dd", "#fff0a8"][n % 6],
     );
     e.innerHTML =
       `<span class="sign"><img src="${o.r.src}" alt=""></span>` +
@@ -89,11 +89,17 @@ function roof(p) {
   c.width = w * d;
   c.height = h * d;
   const x = c.getContext("2d"),
-    s = h / 262;
+    s = Math.min(h / 150, w / (p.w + 40));
   x.setTransform(d * s, 0, 0, d * s, (w * d) / 2, h * d);
-  paint(x, () => crown(p, w / s - 80, 4));
-  dlg.style.setProperty("--en", EN[p.n]);
-  dlg.style.setProperty("--roof", STYLE[p.n].roof);
+  paint(x, () => {
+    S = STYLE[p.n];
+    TOP[p.n](w / s - 4 > p.w * 1.5 ? p.w : w / s - 4, 0);
+  });
+  x.setTransform(d, 0, 0, d, 0, 0);
+  x.fillStyle = STYLE[p.n][5];
+  x.fillRect(0, h - 5, w, 5);
+  $("house").style.setProperty("--trim", STYLE[p.n][5]);
+  $("house").style.setProperty("--wall", STYLE[p.n][0]);
 }
 
 function pick(r, sys) {
@@ -124,14 +130,10 @@ function stand(e) {
   const x = c.getContext("2d"),
     gr = grown(at0),
     hh = Math.min(H * mixn(0.62, 0.86, gr), w * 1.05);
-  x.setTransform(d, 0, 0, d, w * 0.38 * d, (H - hh * 0.05 - 2) * d);
-  {
-    const en = EN[PLACES[at0].n];
-    aura(x, hh, hh * 0.3, en, 0.35 + gr * 0.4, -1);
-    person(x, hh, gr, 0, 0, Math.PI, { wave: true, en, pw: 0.3 + gr * 0.5 });
-  }
+  x.setTransform(d, 0, 0, d, w * 0.4 * d, (H - hh * 0.05 - 2) * d);
+  person(x, hh, gr, 0, 0, Math.PI, { wave: true });
   x.setTransform(d, 0, 0, d, 0, 0);
-  drawBall(x, w * 0.8, H - hh * 0.2 - 3, hh * 0.12, ballStage(at0), d, EN[PLACES[at0].n]);
+  drawBall(x, w * 0.8, H - hh * 0.12 - 3, hh * 0.1, ballStage(at0), d);
 }
 
 /* ---------- blocks ---------- */

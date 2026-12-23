@@ -23,15 +23,15 @@ function versionMenu(current: VersionId) {
 
 const versionCss = `<style>
 .versions{position:relative;font:500 13px/1 ui-sans-serif,system-ui,sans-serif;color:#fff}
-.versions summary{display:flex;align-items:center;gap:7px;height:32px;padding:0 10px;background:#0c0b11;border-radius:5px;cursor:pointer;list-style:none;user-select:none}
+.versions summary{display:flex;align-items:center;gap:7px;height:32px;padding:0 10px;background:#0b0b0b;border-radius:5px;cursor:pointer;list-style:none;user-select:none}
 .versions summary::-webkit-details-marker{display:none}
 .versions summary::after{content:"";width:5px;height:5px;margin-top:-3px;border:solid;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
 .versions[open] summary::after{margin-top:3px;transform:rotate(225deg)}
-.versions nav{position:absolute;top:36px;left:0;display:grid;min-width:128px;padding:4px;background:#0c0b11;border:1px solid #fff3;border-radius:6px}
+.versions nav{position:absolute;top:36px;left:0;display:grid;width:max-content;min-width:128px;padding:4px;background:#0b0b0b;border:1px solid #fff3;border-radius:6px}
 .versions a{display:flex;align-items:center;height:34px;padding:0 9px;border-radius:4px;color:#ddd;font:inherit;text-decoration:none;white-space:nowrap}
 .versions a:hover{background:#fff2;color:#fff}
 .versions a[aria-current]{color:#fff;font-weight:700!important}
-.versions :focus-visible{outline:2px solid #ffd43a;outline-offset:1px}
+.versions :focus-visible{outline:2px solid #fff;outline-offset:1px}
 </style>`;
 
 const escape = (s: string) =>

@@ -241,7 +241,7 @@ function washable(ctx) {
       set(v) {
         if (wash.on && typeof v == "string" && v[0] == "#" && v.length < 8) {
           let m = wash.memo.get(v);
-          if (!m) wash.memo.set(v, (m = rgb(shadeBy(v, wash.L))));
+          if (!m) wash.memo.set(v, (m = rgb(shadeBy(wash.map ? wash.map(v) : v, wash.L))));
           v = m;
         }
         d.set.call(this, v);
@@ -402,7 +402,7 @@ function paintTree(kind, set, seed, L) {
   const [w, h] = SIZE[kind],
     cv = cnv(w, h),
     c = cv.getContext("2d"),
-    tn = (x) => rgb(shadeBy(x, L)),
+    tn = (x) => rgb(shadeBy(wash.map ? wash.map(x) : x, L)),
     col = (LEAF[set] || LEAF.night).map(tn),
     wd = WOOD.map(tn),
     R = (i) => rnd(seed * 31 + i * 2.7);
@@ -884,14 +884,14 @@ const cloud = (seed, zone) =>
     c.globalCompositeOperation = "source-atop";
     lay(md, -0.2, -0.26, 0.92);
     lay(hi, -0.32, -0.42, 0.78, 0.22);
-    lay(rgb(mix(L.cloud, "#ffffff", 0.45)), -0.5, -0.62, 0.46, 0.55);
+    if (!wash.map) lay(rgb(mix(L.cloud, "#ffffff", 0.45)), -0.5, -0.62, 0.46, 0.55);
     c.globalCompositeOperation = "destination-out";
     const g = c.createLinearGradient(0, h - 120, 0, h - 26);
     g.addColorStop(0, "rgba(0,0,0,0)");
     g.addColorStop(1, "rgba(0,0,0,1)");
     c.fillStyle = g;
     c.fillRect(0, h - 120, w, 120);
-    return cv;
+    return wash.map ? contour(cv, 1.8) : cv;
   });
 const woods = (zone, row) =>
   bit("w" + zone + "_" + row, () => {
@@ -923,7 +923,9 @@ const tuft = (seed, zone) =>
       c = cv.getContext("2d"),
       L = light(zone),
       R = (i) => rnd(seed * 23 + i * 1.7),
-      cols = [L.deep, L.deep, L.grass, L.grass, L.lit].map((v) => rgb(v));
+      cols = (wash.map ? NIGHT.blades : [L.deep, L.deep, L.grass, L.grass, L.lit]).map((v) =>
+        rgb(v),
+      );
     c.lineCap = "round";
     for (let i = 0; i < 26; i++) {
       const x = 34 + R(i) * 82,
@@ -942,7 +944,7 @@ const tuft = (seed, zone) =>
       for (let i = 0; i < 2; i++) {
         const x = 48 + i * 50,
           y = 36 + R(i + 220) * 22,
-          f = [rgb(shadeBy("#ff2440", L)), rgb(shadeBy("#a80c34", L))];
+          f = ["#ff2440", "#a80c34"].map((v) => rgb(shadeBy(wash.map ? wash.map(v) : v, L)));
         c.beginPath();
         c.moveTo(x, y);
         c.quadraticCurveTo(x + 3, y + 40, 75 + (x - 75) * 0.6, h);
@@ -965,6 +967,14 @@ const tuft = (seed, zone) =>
           c.stroke();
         }
       }
+    if (wash.map) {
+      c.globalCompositeOperation = "destination-out";
+      const f = c.createLinearGradient(0, h - 26, 0, h);
+      f.addColorStop(0, "rgba(0,0,0,0)");
+      f.addColorStop(1, "#000");
+      c.fillStyle = f;
+      c.fillRect(0, h - 26, w, 26);
+    }
     return cv;
   });
 /* a dark leafy branch that frames the top corners, as if the camera hid in a tree */
@@ -1498,7 +1508,7 @@ const BEAST = {
   fox(c, s, en) {
     const b = "#f6f2ff",
       d = "#a394d8",
-      rd = "#ee1f3c";
+      rd = "#ee1f3d";
     under(c, 40);
     for (let i = 0; i < 3; i++) {
       const w = still ? 0 : Math.sin(t * 1.8 + s + i * 1.2) * 7,

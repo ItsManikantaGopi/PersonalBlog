@@ -33,7 +33,8 @@ function taper(c, x1, y1, r1, x2, y2, r2, f) {
    one bold contour around the whole figure and thinner lines inside it.
    c canvas, h height, gr 0 child to 1 adult, ph step phase, am how much he walks 0 to 1,
    yaw 0 away from us, PI towards us. o.en energy colour, o.pw power 0 to 1 */
-const INK = "#0a0711";
+/* V4 swaps this for white */
+let INK = "#0a0711";
 function person(c, h, gr, ph, am, yaw, o = {}) {
   const L = (a, b, k = gr) => a + (b - a) * k,
     ca = Math.cos(yaw),
@@ -715,7 +716,8 @@ function person(c, h, gr, ph, am, yaw, o = {}) {
       poly(f, skin, 0.9);
       if (!ink) {
         const e = L(1.28, 0.92),
-          glow = pw > 0.55,
+          glow = pw > 0.55 && !wash.map,
+          FL = wash.map ? "#000000" : INK,
           u = (x, y) => [x * R, y * R];
         c.save();
         c.beginPath();
@@ -757,7 +759,7 @@ function person(c, h, gr, ph, am, yaw, o = {}) {
             c.beginPath();
             c.moveTo(X(0.14), R * 0.2);
             c.lineTo(X(0.64), R * 0.16);
-            c.strokeStyle = INK;
+            c.strokeStyle = FL;
             c.lineWidth = R * 0.08;
             c.stroke();
           } else {
@@ -788,7 +790,7 @@ function person(c, h, gr, ph, am, yaw, o = {}) {
             c.fill();
             c.beginPath();
             c.ellipse(X(0.4), R * (y0 - ht * 0.1), R * 0.065, R * ht * 0.42, 0, 0, 7);
-            c.fillStyle = INK;
+            c.fillStyle = FL;
             c.fill();
             c.beginPath();
             c.arc(X(0.4) - R * 0.05, R * (y0 - ht * 0.44), R * 0.045, 0, 7);
@@ -803,12 +805,12 @@ function person(c, h, gr, ph, am, yaw, o = {}) {
                 [X(0.68), R * (y0 - ht * 0.82)],
                 [X(0.3), R * (y0 - ht * 0.6)],
               ],
-              INK,
+              FL,
             );
             c.beginPath();
             c.moveTo(X(0.3), R * (y0 + ht * 0.68));
             c.lineTo(X(0.56), R * (y0 + ht * 0.58));
-            c.strokeStyle = INK;
+            c.strokeStyle = FL;
             c.lineWidth = R * 0.035;
             c.stroke();
           }
@@ -844,12 +846,12 @@ function person(c, h, gr, ph, am, yaw, o = {}) {
           c.rotate(-0.35);
           c.fillStyle = "#fff6e2";
           c.fillRect(-R * 0.2, -R * 0.075, R * 0.4, R * 0.15);
-          c.strokeStyle = INK;
+          c.strokeStyle = FL;
           c.lineWidth = ow * 0.6;
           c.strokeRect(-R * 0.2, -R * 0.075, R * 0.4, R * 0.15);
           c.restore();
         } else {
-          c.strokeStyle = INK;
+          c.strokeStyle = FL;
           c.lineWidth = R * 0.055;
           c.beginPath();
           c.moveTo(-R * 0.2, R * 0.77);
@@ -1162,7 +1164,12 @@ function drawBall(c, sx, sy, r, st, dpr = D, en = "#ff5a3c") {
       d[k] = P * s + sp + gl;
       d[k + 1] = G * s + sp + gl;
       d[k + 2] = B * s + sp + gl * 0.8;
-      if (l > 0.925) {
+      if (wash.map) {
+        d[k] =
+          d[k + 1] =
+          d[k + 2] =
+            Math.max(cr * 255 * (0.55 + 0.45 * s), sp, ink * 120, 255 * clamp((l - 0.9) / aa));
+      } else if (l > 0.925) {
         const q = 1 - clamp((l - 0.925) / aa);
         d[k] *= q;
         d[k + 1] *= q;

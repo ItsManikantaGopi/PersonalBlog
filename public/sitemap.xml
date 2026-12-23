@@ -16,6 +16,16 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://manikantagopi.com/v3</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://manikantagopi.com/v4</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://manikantagopi.com/engineering</loc>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
