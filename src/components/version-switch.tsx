@@ -1,20 +1,56 @@
+import { useEffect, useRef } from "react";
 import { versions, type VersionId } from "@/lib/versions";
 
-/** Plain links on purpose: the other versions are separate documents, not client routes. */
+/**
+ * A small menu for moving between versions of the site.
+ * Plain links on purpose: the other versions are separate documents, not client routes.
+ */
 export function VersionSwitch({ current }: { current: VersionId }) {
+  const ref = useRef<HTMLDetailsElement>(null);
+
+  useEffect(() => {
+    const menu = ref.current;
+    if (!menu) return;
+    const onClick = (e: MouseEvent) => {
+      if (!menu.contains(e.target as Node)) menu.open = false;
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || !menu.open) return;
+      menu.open = false;
+      menu.querySelector("summary")?.focus();
+    };
+    document.addEventListener("click", onClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("click", onClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, []);
+
   return (
-    <nav aria-label="Site version" className="flex shrink-0 border border-border">
-      {versions.map((v) => (
-        <a
-          key={v.id}
-          href={v.href}
-          title={v.title}
-          aria-current={v.id === current ? "page" : undefined}
-          className="inline-flex h-9 items-center border-l border-border px-2 font-mono sm:px-3 text-xs text-muted-foreground transition-colors first:border-l-0 hover:text-foreground aria-[current=page]:bg-foreground aria-[current=page]:text-background"
-        >
-          {v.label}
-        </a>
-      ))}
-    </nav>
+    <details ref={ref} className="group relative shrink-0 font-mono text-xs">
+      <summary className="flex h-8 cursor-pointer list-none items-center gap-2 border border-border px-2.5 text-muted-foreground transition-colors select-none hover:text-foreground [&::-webkit-details-marker]:hidden">
+        {versions.find((v) => v.id === current)?.label}
+        <span
+          aria-hidden
+          className="-mt-0.5 size-1.5 rotate-45 border-r border-b border-current group-open:mt-1 group-open:rotate-[225deg]"
+        />
+      </summary>
+      <nav
+        aria-label="Site version"
+        className="absolute top-9 left-0 grid min-w-32 border border-border bg-background p-1 shadow-lg"
+      >
+        {versions.map((v) => (
+          <a
+            key={v.id}
+            href={v.href}
+            aria-current={v.id === current ? "page" : undefined}
+            className="flex h-8 items-center px-2 whitespace-nowrap text-muted-foreground hover:bg-muted hover:text-foreground aria-[current=page]:font-semibold aria-[current=page]:text-foreground"
+          >
+            {v.label}
+          </a>
+        ))}
+      </nav>
+    </details>
   );
 }

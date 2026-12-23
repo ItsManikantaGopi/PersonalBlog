@@ -4,9 +4,9 @@
  * and the document each route serves.
  */
 export const versions = [
-  { id: "classic", label: "Current", title: "The current site: research notes", href: "/classic" },
-  { id: "road", label: "V1", title: "V1: a ball on a road of buildings", href: "/v1" },
-  { id: "forest", label: "V2", title: "V2: a walk through the forest", href: "/" },
+  { id: "classic", label: "Current site", href: "/classic" },
+  { id: "road", label: "V1 Road", href: "/v1" },
+  { id: "forest", label: "V2 Forest", href: "/" },
 ] as const;
 
 export type VersionId = (typeof versions)[number]["id"];
