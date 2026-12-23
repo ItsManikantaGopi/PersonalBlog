@@ -40,17 +40,20 @@ let W,
   cap = 2,
   L = light(0),
   ambient = -1;
-/* The winding trail. It swings away from each tower just as he reaches it, so he never has to
-   leave the road to make room, and the camera never has to chase him. */
-const cx = (z) => {
-  const a = ((z - KID) * Math.PI) / GAP;
-  return 150 * Math.cos(a) + 38 * Math.sin(2 * a);
-};
+/* The winding trail. It is furthest from each tower exactly where the tower stands, so it never
+   runs under a wall or curls in behind one, and he can simply follow it. */
+const cx = (z) => 140 * Math.cos(((z - SITE - 60) * Math.PI) / GAP);
 const mixn2 = (a, b, k) => a + (b - a) * k;
 const site = (i) => ({ z: i * GAP + SITE, sg: i % 2 ? 1 : -1 });
-/* how far the camera looks past him to a tower, and how far the tower stands from the road */
-const aim = (p) => Math.max(20, Math.min(235, W / 2 / ((F / SITE) * K) - (p.w || 0) / 2 - 26));
-const off = (p) => aim(p) + Math.max(60, Math.min(150, W / 2 / ((F / KID) * K) - 86)) - 28;
+/* Where a tower and the camera stand, measured from the road beside the tower. The wall always keeps
+   clear of the road, whatever the screen; the camera then fits him on one side and the tower on the other. */
+const ROAD = 104,
+  CAMP = 300,
+  reach = (z) => W / 2 / ((F / z) * K);
+const view = () => Math.abs(cx(SITE) - cx(KID)) + Math.min(170, reach(KID) - 46);
+const off = ({ w = 0 }) =>
+    Math.max(w / 2 + ROAD + 36, view() + Math.min(235, reach(SITE) - w / 2 - 26)),
+  aim = (p) => off(p) - view();
 
 /* ---------- logos and room objects ---------- */
 const svgURI = (s) => "data:image/svg+xml," + encodeURIComponent(s);
@@ -995,10 +998,10 @@ function size() {
 function camAt(p) {
   const n = clamp(Math.round(p / GAP), 0, LAST),
     s = site(n),
-    nr = n ? clamp(1 - Math.abs(p - n * GAP) / 480) : 0,
+    nr = n ? clamp((1 - Math.abs(p - n * GAP) / 600) * 1.35) : 0,
     e = nr * nr * (3 - 2 * nr),
     tx = cx(p + 560) * 0.8 + cx(p + 250) * 0.2;
-  const bx = n ? cx(s.z) + s.sg * (n == LAST ? 190 : off(PLACES[n])) : 0,
+  const bx = n ? cx(s.z) + s.sg * (n == LAST ? CAMP : off(PLACES[n])) : 0,
     stop = n == LAST ? bx - s.sg * 95 : bx - s.sg * aim(PLACES[n]);
   return mixn(tx, stop, e);
 }
@@ -1311,7 +1314,7 @@ function frame() {
     } else if (ty == 2) {
       const p = PLACES[o],
         s = site(o),
-        x = cx(z) + s.sg * (o == LAST ? 190 : off(p));
+        x = cx(z) + s.sg * (o == LAST ? CAMP : off(p));
       g.globalAlpha = clamp((d - 215) / 130) * clamp((2500 - d) / 600);
       if (g.globalAlpha <= 0.01) {
         g.globalAlpha = 1;
@@ -1335,7 +1338,10 @@ function frame() {
       g.globalAlpha = 1;
     } else if (ty == 3) {
       const s = site(o);
-      g.globalAlpha = clamp((d - 130) / 120) * clamp((2000 - d) / 500);
+      g.globalAlpha =
+        clamp((d - 130) / 120) *
+        clamp((2000 - d) / 500) *
+        (o > 1 ? clamp((pos - (o - 1) * GAP - 170) / 150) : 1);
       at(cx(z) - s.sg * 176, 0, z, () => sign(PLACES[o], 1, d, o));
       g.globalAlpha = 1;
     } else if (ty == 7) {
@@ -1352,7 +1358,7 @@ function frame() {
         ANIMAL[o.k](g, o.id);
       });
       g.globalAlpha = 1;
-    } else if (ty == 6) at(endX() + 26, 0, z, () => fire(0));
+    } else if (ty == 6) at(endX() + 62, 0, z, () => fire(0));
     else if (ty == 4) {
       const hop = stage > 2 ? 7 + (still ? 0 : Math.sin(t * 1.6) * 3) : 0,
         p = P(ballX, R + hop, zb),
@@ -1594,14 +1600,13 @@ let walk = 0,
   last = 0,
   speed = 0,
   lean = -1;
-const endX = () => cx(END + SITE) + site(LAST).sg * 190 - site(LAST).sg * 95;
+const endX = () => cx(END + SITE) + site(LAST).sg * (CAMP - 95);
 /* he is always on the road; only at the very end does he step off it, to the fire */
 const arrival = (p) => {
     const k = clamp((p - END + 560) / 540);
     return k * k * (3 - 2 * k);
   },
-  walkX = (p) =>
-    mixn(cx(p + KID), endX() + Math.min(128, W / 2 / ((F / KID) * K) - 84), arrival(p));
+  walkX = (p) => mixn(cx(p + KID), endX() - 44, arrival(p));
 function step(dt) {
   const goal = clamp(scrollY / PX, 0, END),
     was = pos,
@@ -1645,7 +1650,7 @@ function step(dt) {
     s = site(n),
     want = camAt(pos);
   bank += (bankTo - bank) * (still ? 1 : 1 - Math.exp(-dt * 3));
-  lean += ((n == LAST || !n ? (n ? 1 : -1) : s.sg) - lean) * (still ? 1 : 1 - Math.exp(-dt * 1.6));
+  lean += ((n == LAST || !n ? -1 : s.sg) - lean) * (still ? 1 : 1 - Math.exp(-dt * 1.6));
   camX = still || !dt ? want : camX + (want - camX) * (1 - Math.exp(-dt * 3.4));
   const st = ballStage(pos / GAP);
   if (st != stage) {
