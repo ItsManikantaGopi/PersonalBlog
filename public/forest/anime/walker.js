@@ -33,8 +33,7 @@ function taper(c, x1, y1, r1, x2, y2, r2, f) {
    one bold contour around the whole figure and thinner lines inside it.
    c canvas, h height, gr 0 child to 1 adult, ph step phase, am how much he walks 0 to 1,
    yaw 0 away from us, PI towards us. o.en energy colour, o.pw power 0 to 1 */
-/* V4 swaps this for white */
-let INK = "#0a0711";
+const INK = "#0a0711";
 function person(c, h, gr, ph, am, yaw, o = {}) {
   const L = (a, b, k = gr) => a + (b - a) * k,
     ca = Math.cos(yaw),
@@ -76,7 +75,7 @@ function person(c, h, gr, ph, am, yaw, o = {}) {
       return [r * ca + f * sa, -(u * 0.977 + d * 0.2), d];
     },
     wd = (w, z) => Math.abs(ca) * w + Math.abs(sa) * z,
-    ow = Math.max(0.9, h * (wash.map ? 0.0078 : 0.0072));
+    ow = Math.max(0.9, h * 0.0072);
   let ink = 1;
   const parts = [],
     add = (d, f) => parts.push([d, f]);
@@ -716,8 +715,8 @@ function person(c, h, gr, ph, am, yaw, o = {}) {
       poly(f, skin, 0.9);
       if (!ink) {
         const e = L(1.28, 0.92),
-          glow = pw > 0.55 && !wash.map,
-          FL = wash.map ? "#000000" : INK,
+          glow = pw > 0.55,
+          FL = INK,
           u = (x, y) => [x * R, y * R];
         c.save();
         c.beginPath();
@@ -1164,17 +1163,7 @@ function drawBall(c, sx, sy, r, st, dpr = D, en = "#ff5a3c") {
       d[k] = P * s + sp + gl;
       d[k + 1] = G * s + sp + gl;
       d[k + 2] = B * s + sp + gl * 0.8;
-      if (wash.map) {
-        const v = Math.max(
-          cr * 255 * (0.55 + 0.45 * s),
-          sp,
-          ink * 120,
-          255 * clamp((l - 0.9) / aa),
-        );
-        d[k] = 6 + v * 0.976;
-        d[k + 1] = 10 + v * 0.96;
-        d[k + 2] = 34 + v * 0.867;
-      } else if (l > 0.925) {
+      if (l > 0.925) {
         const q = 1 - clamp((l - 0.925) / aa);
         d[k] *= q;
         d[k + 1] *= q;

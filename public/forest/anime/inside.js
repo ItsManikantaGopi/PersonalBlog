@@ -63,9 +63,7 @@ function build(i, r) {
     e.style.cssText = `left:${o.x}%;top:${o.y * s}%;width:${o.w}%;height:${o.h * s}%`;
     e.style.setProperty(
       "--c",
-      (INKED ? INKED.rooms : ["#ff3350", "#2b8cff", "#ffa51f", "#14c9a0", "#a24bff", "#ff4fa0"])[
-        n % 6
-      ],
+      ["#ff3350", "#2b8cff", "#ffa51f", "#14c9a0", "#a24bff", "#ff4fa0"][n % 6],
     );
     e.innerHTML =
       `<span class="sign"><img src="${o.r.src}" alt=""></span>` +
@@ -90,7 +88,7 @@ function roof(p) {
     d = Math.min(devicePixelRatio || 1, 2);
   c.width = w * d;
   c.height = h * d;
-  const x = INKED ? washable(c.getContext("2d")) : c.getContext("2d"),
+  const x = c.getContext("2d"),
     s = h / 262;
   x.setTransform(d * s, 0, 0, d * s, (w * d) / 2, h * d);
   paint(x, () => crown(p, w / s - 80, 4));
@@ -124,11 +122,10 @@ function stand(e) {
   if (!w || !H) return;
   c.width = Math.round(w * d);
   c.height = Math.round(H * d);
-  const x = INKED ? washable(c.getContext("2d")) : c.getContext("2d"),
+  const x = c.getContext("2d"),
     gr = grown(at0),
     hh = Math.min(H * mixn(0.62, 0.86, gr), w * 1.05);
   x.setTransform(d, 0, 0, d, w * 0.38 * d, (H - hh * 0.05 - 2) * d);
-  wash.on = !!INKED;
   {
     const en = EN[PLACES[at0].n];
     aura(x, hh, hh * 0.3, en, 0.35 + gr * 0.4, -1);

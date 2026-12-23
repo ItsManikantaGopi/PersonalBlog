@@ -12,7 +12,7 @@ export const Route = createFileRoute("/v4")({
           version: "ink",
           title: `${profile.name} — White ink`,
           description:
-            "The anime walk as a night episode: white ink on black, with colour kept for shadows, power and the technology icons.",
+            "The walk through the forest in thin white lines on a black page, with a tower for every group of technologies I work with.",
           path: "/v4",
         }),
     },

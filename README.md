@@ -7,7 +7,7 @@ The site comes in five versions, with a small menu in the top left corner of eac
 - `/` — **V2, the forest**: a night walk past problems solved, grouped by technology. This is what people see first.
 - `/v1` — **V1, the road**: a ball rolling past one building per area of work.
 - `/v3` — **V3, anime**: the same walk as a battle anime.
-- `/v4` — **V4, white ink**: V3 as a night episode, white ink on black with colour only in shadows, power and icons.
+- `/v4` — **V4, white ink**: the fighter from V3 in V1's style: thin lines on a plain black page.
 - `/classic` — **Current**: research notes, with expertise, the notes themselves (question, method, finding, figure), and contact.
 
 The current site keeps one monochrome theme — white type and white-stroke diagrams on a black page, serif for prose and mono for structure. It also includes:
@@ -46,8 +46,7 @@ V1 to V4 are plain HTML and canvas, served as they are by `src/lib/variant-page.
   - `data.js` — the problems, houses and rooms. Edit this to change what they say.
   - `logos.js` — technology logos from open icon sets and the projects themselves. Each mark belongs to its owner.
   - `matter.min.js` — [Matter.js](https://brm.io/matter-js/) 0.20.0 (MIT), used for the falling blocks.
-- `public/forest/night/` — V2's drawing code, and `public/forest/anime/` — V3's. Both have the same parts: `paint.js` (colours, trees, sky, animals), `walker.js` (the person and the ball), `forest.js` (the trail and the scroll) and `inside.js` (the rooms and falling blocks).
-- `public/forest/anime/ink.js` — turns V3 into V4.
+- `public/forest/night/` (V2), `anime/` (V3) and `line/` (V4) — each version's drawing code, in the same four parts: `paint.js` (colours, trees, sky, animals), `walker.js` (the person and the ball), `forest.js` (the trail and the scroll) and `inside.js` (the rooms and falling blocks).
 - `src/lib/versions.ts` — the names and addresses behind the version menu. To change the homepage, serve another page from `src/routes/index.tsx` and swap the addresses here.
 
 Diagrams live in `src/components/diagram.tsx`: hand-drawn SVG in a single ink

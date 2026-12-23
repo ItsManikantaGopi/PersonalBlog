@@ -1,10 +1,7 @@
 /* The trail: one long shot, painted back to front on a 2D canvas. */
 const $ = (i) => document.getElementById(i);
-/* V4 loads night.js first: white ink on black paper */
-const INKED = typeof NIGHT == "object" ? NIGHT : null,
-  BLK = "#0a0711",
-  HALO = INKED ? 0.62 : 1,
-  PANE = INKED ? ["#03050f", "#0c1434"] : ["#fff6e0", "#ffe2b0"];
+const BLK = "#0a0711",
+  PANE = ["#fff6e0", "#ffe2b0"];
 const GAP = 1200,
   PX = 1.3,
   F = 430,
@@ -100,14 +97,6 @@ PLACES.forEach((p, i) =>
     m.src = r.src;
     pic[r.n] = m;
     roomOf[r.n] = i;
-    if (INKED)
-      m.addEventListener(
-        "load",
-        () => {
-          r.src = m.src = INKED.plate(m);
-        },
-        { once: true },
-      );
   }),
 );
 
@@ -350,7 +339,6 @@ for (const n in EN) {
     side: "#15102a",
     trim: "#4c4070",
   };
-  if (INKED) Object.assign(STYLE[n], INKED.style, { dark: hex(mix(e, "#0b1238", 0.7)) });
 }
 const GLYPH = {
   School: "M-26 -4L0 -17L26 -4L0 9ZM-14 3V14Q0 23 14 14V3M26 -4V13",
@@ -372,7 +360,7 @@ const glow = (x, y, r, c, a) => {
   wash.on = false;
   g.globalCompositeOperation = "lighter";
   const q = g.createRadialGradient(x, -y, 0, x, -y, r);
-  q.addColorStop(0, rgb(c, a * HALO));
+  q.addColorStop(0, rgb(c, a));
   q.addColorStop(1, rgb(c, 0));
   g.fillStyle = q;
   g.fillRect(x - r, -y - r, r * 2, r * 2);
@@ -1095,8 +1083,8 @@ function frame() {
     sy = hor * L.sy,
     sr = L.sr * K,
     sun = g.createRadialGradient(sx, sy, sr * 0.9, sx, sy, sr * 1.5 + 230 * K);
-  sun.addColorStop(0, rgb(L.sun, 0.7 * HALO));
-  sun.addColorStop(0.35, rgb(L.sun, 0.24 * HALO));
+  sun.addColorStop(0, rgb(L.sun, 0.7));
+  sun.addColorStop(0.35, rgb(L.sun, 0.24));
   sun.addColorStop(1, rgb(L.sun, 0));
   g.fillStyle = sun;
   g.fillRect(0, 0, W, hor + 10);
@@ -1127,7 +1115,7 @@ function frame() {
   ]) {
     const w = 900 * z * K,
       x = ((((X * W * 1.3 + drift * sp - camX * 0.07 * z) % (W + w)) + W + w) % (W + w)) - w;
-    g.globalAlpha = L.star > 0.5 && !INKED ? 0.75 : 1;
+    g.globalAlpha = L.star > 0.5 ? 0.75 : 1;
     dissolve(
       (k) => cloud(s, k),
       si,
@@ -1141,10 +1129,7 @@ function frame() {
     const k = 0.9 * K,
       X = ((t * 30 + 900) % (W + 1700 * k)) - 200 * k;
     g.globalAlpha = lng;
-    serpent(g, X, hor * 0.36, k, INKED ? ["#070c28", "#2c3f96"] : ["#3a2f9a", "#8a7bff"], [
-      L.mid,
-      INKED ? 0.1 : 0.3,
-    ]);
+    serpent(g, X, hor * 0.36, k, ["#3a2f9a", "#8a7bff"], [L.mid, 0.3]);
     g.globalAlpha = 1;
   }
   if (si < 8.4)
@@ -1199,17 +1184,6 @@ function frame() {
       g.globalAlpha = 0.55;
       g.fill();
       g.globalAlpha = 1;
-      if (INKED) {
-        g.strokeStyle = k < 0.2 ? "#6676b8" : "#c3cdf0";
-        g.lineWidth = k < 0.2 ? 1.3 : 1.8;
-        g.beginPath();
-        g.moveTo(x, y1);
-        g.lineTo(x + st, y2);
-        g.moveTo(x, y1);
-        g.lineTo(m, mixn(y1, hor, 0.45));
-        g.lineTo(x + st * 0.1, mixn(y1, hor, 0.8));
-        g.stroke();
-      }
     }
   }
   const gr = g.createLinearGradient(0, hor, 0, H);
@@ -1259,23 +1233,14 @@ function frame() {
     g.fillStyle = f;
     g.fill();
   };
-  if (!INKED) lane(-0.09, 1.1, rgb(INK, 0.75));
+  lane(-0.09, 1.1, rgb(INK, 0.75));
   const tr = g.createLinearGradient(0, hor, 0, H);
   tr.addColorStop(0, c(mix(L.path, L.fog, 0.4)));
   tr.addColorStop(0.3, c(L.path));
   tr.addColorStop(1, c(L.pathd));
   lane(0, 1, tr);
   lane(0.68, 1, rgb(L.pathd, 0.62));
-  lane(0.14, 0.22, rgb(L.sun, INKED ? 0.16 : 0.4));
-  if (INKED)
-    for (const e of [Lf, Rt]) {
-      g.beginPath();
-      e.forEach((q, i) => (i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])));
-      g.strokeStyle = "#ffffff";
-      g.lineWidth = 3;
-      g.lineJoin = "round";
-      g.stroke();
-    }
+  lane(0.14, 0.22, rgb(L.sun, 0.4));
   for (let z = Math.ceil((pos + 110) / 19) * 19; z < pos + 1200; z += 19) {
     const a = rnd(z),
       b = rnd(z + 3),
@@ -1317,7 +1282,8 @@ function frame() {
     return camX + sg * clamp(Math.min(r, mixn(600, top, near01)), -hw, hw);
   };
   const walker = mixn2(keep(cx(zk), zk, -46, 46), endX() + 128, end01),
-    ballX = walker + lean * (36 + 10 * gr1);
+    ballX = walker + lean * (36 + 10 * gr1),
+    wx = P(walker, 0, zk)[0];
   wash.on = true;
   for (const [z, ty, o] of it) {
     const d = z - pos;
@@ -1348,7 +1314,7 @@ function frame() {
         wide = a > 0.55,
         p = P(cx(z) + o * (half(z) + 4 + (wide ? 40 + rnd(z + 5) * 420 : rnd(z) * 26)), 0, z),
         h = (wide ? 46 : 38) * (0.75 + rnd(z + 8) * 0.6) * p[2];
-      if (p[0] < -40 || p[0] > W + 40) continue;
+      if (p[0] < -40 || p[0] > W + 40 || (d < KID + 40 && Math.abs(p[0] - wx) < 100 * K)) continue;
       g.globalAlpha = clamp((1250 - d) / 350) * clamp((d - 112) / 80);
       const sp = tuft(Math.floor(rnd(z + 12) * 9), clamp(Math.round(z / GAP - 0.4), 0, 14));
       g.drawImage(sp, p[0] - h * 0.62, p[1] - h + 2, h * 1.25, h);
@@ -1366,7 +1332,7 @@ function frame() {
         const q0 = P(x, 170, z),
           r = 430 * q0[2],
           h = g.createRadialGradient(q0[0], q0[1], 0, q0[0], q0[1], r);
-        h.addColorStop(0, rgb(EN[p.n], INKED ? 0.22 : o == LAST ? 0.12 : 0.12 + 0.34 * L.star));
+        h.addColorStop(0, rgb(EN[p.n], o == LAST ? 0.12 : 0.12 + 0.34 * L.star));
         h.addColorStop(1, rgb(EN[p.n], 0));
         g.fillStyle = h;
         g.fillRect(q0[0] - r, q0[1] - r, r * 2, r * 2);
@@ -1384,7 +1350,14 @@ function frame() {
       at(cx(z) - s.sg * 176, 0, z, () => sign(PLACES[o], 1, d, o));
       g.globalAlpha = 1;
     } else if (ty == 7) {
-      g.globalAlpha = clamp((d - 130) / 120) * clamp((1900 - d) / 500);
+      g.globalAlpha =
+        clamp((d - 130) / 120) *
+        clamp((1900 - d) / 500) *
+        clamp((Math.abs(P(cx(z) + o.sd * o.o, 0, z)[0] - wx) / K - 95) / 60);
+      if (g.globalAlpha < 0.01) {
+        g.globalAlpha = 1;
+        continue;
+      }
       at(cx(z) + o.sd * o.o, 0, z, () => {
         g.scale(o.s * o.f, o.s);
         ANIMAL[o.k](g, o.id, en);
@@ -1451,18 +1424,10 @@ function frame() {
           pw,
         });
         if (pw > 0.5 && rnd(beat() * 1.3) > 0.62) {
-          wash.on = false;
-          const q = rnd(beat()) * 6.28;
-          bolt(
-            g,
-            Math.cos(q) * tall * 0.2,
-            -tall * (0.5 + Math.sin(q) * 0.4),
-            Math.cos(q) * tall * 0.42,
-            -tall * (0.4 + rnd(beat() + 2) * 0.6),
-            en,
-            2.2,
-            beat(),
-          );
+          /* sparks jump beside him, never across him */ wash.on = false;
+          const q = rnd(beat()) > 0.5 ? 1 : -1,
+            y = -tall * (0.25 + rnd(beat() + 3) * 0.55);
+          bolt(g, q * tall * 0.24, y, q * tall * 0.4, y - tall * 0.16, en, 2, beat(), 0);
           wash.on = true;
         }
       });
@@ -1574,7 +1539,6 @@ function rush(en) {
     g.fill();
   }
 }
-const tone = (a, b) => (INKED ? b : a);
 /* the cut-in: his eyes, the moment the ball learns something new */
 function eyes(en, gr) {
   const k = 1 - cutin,
@@ -1600,7 +1564,7 @@ function eyes(en, gr) {
   g.save();
   band(0);
   g.clip();
-  g.fillStyle = tone("#c98a5c", "#000000");
+  g.fillStyle = "#c98a5c";
   g.fillRect(0, 0, W, H);
   const u = Math.min(H * 0.2, W * 0.2),
     X = W / 2 + (1 - clamp(k * 5)) * W * 0.4 - k * 16,
@@ -1622,7 +1586,7 @@ function eyes(en, gr) {
       [9, 0.9],
       [9, -1],
     ],
-    tone("#7f4838", "#1a2866"),
+    "#7f4838",
   );
   g.save();
   g.translate(X, y);
@@ -1691,7 +1655,7 @@ function eyes(en, gr) {
         [1.3, -0.4],
         [0.5, -0.12],
       ],
-      tone("#17121f", "#ffffff"),
+      "#17121f",
     );
   }
   g.restore();
@@ -1712,14 +1676,14 @@ function eyes(en, gr) {
     [3, 0.16],
   ].forEach((q) => hr.push(q));
   hr.push([9, -1]);
-  pl(hr, tone("#17121f", "#ffffff"));
+  pl(hr, "#17121f");
   pl(
     [
       [-0.4, -1],
       [-0.12, 0.02],
       [-0.05, -1],
     ],
-    tone("#f4f1ff", "#000000"),
+    "#f4f1ff",
   );
   for (let i = 0; i < 26; i++) {
     const Y = y + (rnd(B * 3 + i) - 0.5) * h * 1.3,
@@ -1765,11 +1729,9 @@ function drifting(si) {
       const s = Math.min(6.4 * p[2], 9),
         a = t * 0.9 + i;
       dabs(p[0], p[1], s, a);
-      g.fillStyle = INKED
-        ? ["#ffffff", "#8fa2ea", "#ffffff", "#5f78d6"][i % 4]
-        : kind
-          ? ["#ffb42e", "#ff3a34", "#ff7a2a", "#ffe27a"][i % 4]
-          : ["#ff9ac4", "#ff4a8a", "#ffe0ec"][i % 3];
+      g.fillStyle = kind
+        ? ["#ffb42e", "#ff3a34", "#ff7a2a", "#ffe27a"][i % 4]
+        : ["#ff9ac4", "#ff4a8a", "#ffe0ec"][i % 3];
       g.fill();
     } else if (kind == 1) {
       const a = still ? 0.6 : 0.35 + 0.35 * Math.sin(t * 1.1 + i * 1.9);

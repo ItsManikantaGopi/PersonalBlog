@@ -249,7 +249,7 @@ function washable(ctx) {
       set(v) {
         if (wash.on && typeof v == "string" && v[0] == "#" && v.length < 8) {
           let m = wash.memo.get(v);
-          if (!m) wash.memo.set(v, (m = rgb(shadeBy(wash.map ? wash.map(v) : v, wash.L))));
+          if (!m) wash.memo.set(v, (m = rgb(shadeBy(v, wash.L))));
           v = m;
         }
         d.set.call(this, v);
@@ -303,7 +303,6 @@ function dab(c, x, y, s, a, col) {
 }
 /* one volume of leaves, lit from the upper left */
 function clump(c, x, y, r, col, seed, s = 6.5, sun = 1) {
-  if (wash.map) s *= 1.4;
   const R = (i) => rnd(seed * 13.7 + i * 1.31),
     bump = (a) => 0.9 + 0.13 * Math.sin(a * 3 + seed * 2.1) + 0.09 * Math.sin(a * 5 + seed);
   /* leaves hang down and to the right, with a little disorder */
@@ -410,7 +409,7 @@ const SIZE = {
 function paintTree(kind, set, seed, L) {
   const [w, h] = SIZE[kind],
     [cv, c] = fine(w, h),
-    tn = (x) => rgb(shadeBy(wash.map ? wash.map(x) : x, L)),
+    tn = (x) => rgb(shadeBy(x, L)),
     col = (LEAF[set] || LEAF.night).map(tn),
     wd = WOOD.map(tn),
     R = (i) => rnd(seed * 31 + i * 2.7);
@@ -892,14 +891,14 @@ const cloud = (seed, zone) =>
     c.globalCompositeOperation = "source-atop";
     lay(md, -0.2, -0.26, 0.92);
     lay(hi, -0.32, -0.42, 0.78, 0.22);
-    if (!wash.map) lay(rgb(mix(L.cloud, "#ffffff", 0.45)), -0.5, -0.62, 0.46, 0.55);
+    lay(rgb(mix(L.cloud, "#ffffff", 0.45)), -0.5, -0.62, 0.46, 0.55);
     c.globalCompositeOperation = "destination-out";
     const g = c.createLinearGradient(0, h - 120, 0, h - 26);
     g.addColorStop(0, "rgba(0,0,0,0)");
     g.addColorStop(1, "rgba(0,0,0,1)");
     c.fillStyle = g;
     c.fillRect(0, h - 120, w, 120);
-    return wash.map ? contour(cv, 2 * FINE) : cv;
+    return cv;
   });
 const woods = (zone, row) =>
   bit("w" + zone + "_" + row, () => {
@@ -929,9 +928,7 @@ const tuft = (seed, zone) =>
       [cv, c] = fine(w, h, 1.5),
       L = light(zone),
       R = (i) => rnd(seed * 23 + i * 1.7),
-      cols = (wash.map ? NIGHT.blades : [L.deep, L.deep, L.grass, L.grass, L.lit]).map((v) =>
-        rgb(v),
-      );
+      cols = [L.deep, L.deep, L.grass, L.grass, L.lit].map((v) => rgb(v));
     c.lineCap = "round";
     for (let i = 0; i < 26; i++) {
       const x = 34 + R(i) * 82,
@@ -950,7 +947,7 @@ const tuft = (seed, zone) =>
       for (let i = 0; i < 2; i++) {
         const x = 48 + i * 50,
           y = 36 + R(i + 220) * 22,
-          f = ["#ff2440", "#a80c34"].map((v) => rgb(shadeBy(wash.map ? wash.map(v) : v, L)));
+          f = ["#ff2440", "#a80c34"].map((v) => rgb(shadeBy(v, L)));
         c.beginPath();
         c.moveTo(x, y);
         c.quadraticCurveTo(x + 3, y + 40, 75 + (x - 75) * 0.6, h);
@@ -973,8 +970,8 @@ const tuft = (seed, zone) =>
           c.stroke();
         }
       }
-    if (wash.map) {
-      c.globalCompositeOperation = "destination-out";
+    {
+      /* roots fade into the ground */ c.globalCompositeOperation = "destination-out";
       const f = c.createLinearGradient(0, h - 26, 0, h);
       f.addColorStop(0, "rgba(0,0,0,0)");
       f.addColorStop(1, "#000");

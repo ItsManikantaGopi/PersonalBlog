@@ -1263,7 +1263,8 @@ function frame() {
     return camX + sg * clamp(Math.min(r, mixn(600, top, near01)), -hw, hw);
   };
   const walker = mixn2(keep(cx(zk), zk, -46, 46), endX() + 128, end01),
-    ballX = walker + lean * (33 + 9 * gr1);
+    ballX = walker + lean * (33 + 9 * gr1),
+    wx = P(walker, 0, zk)[0];
   wash.on = true;
   for (const [z, ty, o] of it) {
     const d = z - pos;
@@ -1294,7 +1295,7 @@ function frame() {
         wide = a > 0.55,
         p = P(cx(z) + o * (half(z) + 4 + (wide ? 40 + rnd(z + 5) * 420 : rnd(z) * 26)), 0, z),
         h = (wide ? 46 : 38) * (0.75 + rnd(z + 8) * 0.6) * p[2];
-      if (p[0] < -40 || p[0] > W + 40) continue;
+      if (p[0] < -40 || p[0] > W + 40 || (d < KID + 40 && Math.abs(p[0] - wx) < 80 * K)) continue;
       g.globalAlpha = clamp((1250 - d) / 350) * clamp((d - 112) / 80);
       const sp = tuft(Math.floor(rnd(z + 12) * 9), clamp(Math.round(z / GAP - 0.4), 0, 14));
       g.drawImage(sp, p[0] - h * 0.62, p[1] - h + 2, h * 1.25, h);
@@ -1344,7 +1345,14 @@ function frame() {
       at(cx(z) - s.sg * 176, 0, z, () => sign(PLACES[o], 1, d, o));
       g.globalAlpha = 1;
     } else if (ty == 7) {
-      g.globalAlpha = clamp((d - 130) / 120) * clamp((1900 - d) / 500);
+      g.globalAlpha =
+        clamp((d - 130) / 120) *
+        clamp((1900 - d) / 500) *
+        clamp((Math.abs(P(cx(z) + o.sd * o.o, 0, z)[0] - wx) / K - 95) / 60);
+      if (g.globalAlpha < 0.01) {
+        g.globalAlpha = 1;
+        continue;
+      }
       at(cx(z) + o.sd * o.o, 0, z, () => {
         g.scale(o.s * o.f, o.s);
         ANIMAL[o.k](g, o.id);
