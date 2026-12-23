@@ -2,7 +2,14 @@ import { useEffect, useState } from "react";
 
 export type NavItem = { href: string; label: string; current?: boolean };
 
-export function MobileNav({ items }: { items: NavItem[] }) {
+/** `className` sets the width at which the full navigation takes over. */
+export function MobileNav({
+  items,
+  className = "md:hidden",
+}: {
+  items: NavItem[];
+  className?: string;
+}) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -17,7 +24,7 @@ export function MobileNav({ items }: { items: NavItem[] }) {
   }, [open]);
 
   return (
-    <div className="md:hidden">
+    <div className={className}>
       <button
         type="button"
         aria-label={open ? "Close menu" : "Open menu"}
