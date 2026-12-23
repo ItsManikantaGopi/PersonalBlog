@@ -76,7 +76,7 @@ function person(c, h, gr, ph, am, yaw, o = {}) {
       return [r * ca + f * sa, -(u * 0.977 + d * 0.2), d];
     },
     wd = (w, z) => Math.abs(ca) * w + Math.abs(sa) * z,
-    ow = Math.max(0.9, h * 0.0072);
+    ow = Math.max(0.9, h * (wash.map ? 0.0078 : 0.0072));
   let ink = 1;
   const parts = [],
     add = (d, f) => parts.push([d, f]);
@@ -1165,10 +1165,15 @@ function drawBall(c, sx, sy, r, st, dpr = D, en = "#ff5a3c") {
       d[k + 1] = G * s + sp + gl;
       d[k + 2] = B * s + sp + gl * 0.8;
       if (wash.map) {
-        d[k] =
-          d[k + 1] =
-          d[k + 2] =
-            Math.max(cr * 255 * (0.55 + 0.45 * s), sp, ink * 120, 255 * clamp((l - 0.9) / aa));
+        const v = Math.max(
+          cr * 255 * (0.55 + 0.45 * s),
+          sp,
+          ink * 120,
+          255 * clamp((l - 0.9) / aa),
+        );
+        d[k] = 6 + v * 0.976;
+        d[k + 1] = 10 + v * 0.96;
+        d[k + 2] = 34 + v * 0.867;
       } else if (l > 0.925) {
         const q = 1 - clamp((l - 0.925) / aa);
         d[k] *= q;

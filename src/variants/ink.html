@@ -115,42 +115,44 @@ dialog[open]{animation:open .32s cubic-bezier(.1,.9,.3,1)}
 #chips img{width:44px;height:44px;padding:5px;object-fit:contain}
 #chips [aria-current]{box-shadow:4px 4px 0 var(--en)}
 
-/* V4: white ink on black, no colour anywhere */
-:root{--ink:#000;--red:#fff;--en:#fff;--dim:#c8c8c8}
-body{background:#000}
-#c,dialog{filter:grayscale(1)}
-#hero h1{color:#fff;-webkit-text-stroke:clamp(8px,1.1vw,15px) #000;text-shadow:none}
-#hero p,#era div{border:2px solid #fff}
+/* V4: a night episode in white ink. Colour is kept for shadows, power and icons */
+:root{--ink:#03040c;--red:#fff;--dim:#c3cdf0}
+body{background:#02030a}
+#hero h1{color:#fff;-webkit-text-stroke:clamp(8px,1.1vw,15px) #02030a;text-shadow:clamp(4px,.5vw,7px) clamp(5px,.6vw,9px) 0 #3a50c8}
+#hero p,#era div{border:2px solid #fff;box-shadow:4px 4px 0 #26378c}
 #era div,#era div+div{border-left:2px solid #fff}
-#cap p{color:#e2e2e2}
-.btn{background:#000;color:#fff;border-color:#fff;box-shadow:none}
-.btn:hover:enabled{box-shadow:5px 5px 0 #6b6b6b}
-.btn.main{background:#fff;color:#000}
-#trail button::after{background:#000;border-color:#fff}
-#trail button.done::after{background:#8d8d8d}
+#cap p{color:#dfe5fb}
+#cap nav a{text-decoration-color:#6f86e8}
+.btn{background:#03040c;color:#fff;border-color:#fff;box-shadow:4px 4px 0 #26378c}
+.btn:hover:enabled{box-shadow:6px 6px 0 #3a50c8}
+.btn.main{background:#fff;color:#03040c;box-shadow:4px 4px 0 #3a50c8}
+#trail button::after{background:#03040c;border-color:#fff}
+#trail button.done::after{background:#3a50c8}
 #trail button[aria-current]::after{background:#fff}
 #trail span{border:1.5px solid #fff}
-:focus-visible{outline-color:#fff}
-dialog{background:radial-gradient(#ffffff24 1.4px,transparent 1.9px) 0 0/11px 11px,linear-gradient(118deg,#000 44%,#fff 44.1%,#fff 44.35%,#0c0c0c 44.45%) fixed}
-#top h2{text-shadow:none}
+:focus-visible{outline-color:#8fa2ea}
+dialog{background:radial-gradient(#8fa2ea30 1.4px,transparent 1.9px) 0 0/11px 11px,linear-gradient(118deg,#02030a 44%,#fff 44.1%,#fff 44.3%,#0a1132 44.4%) fixed}
+#top h2{text-shadow:3px 4px 0 #26378c}
 #house{outline-color:#fff}
-.room::before{background:#000;border-top-color:#fff}
-.room::after{border:1.5px solid #8d8d8d}
+.room::before{background:#03040c;border-top-color:#fff}
+.room::after{border:1.5px solid #8fa2ea}
+.room[aria-pressed=true]{--c:color-mix(in srgb,var(--en) 62%,#16225c)!important}
 .room[aria-pressed=true]::after{border:4px solid #fff}
-.room .sign,#tech .sign{background:#000;border-color:#fff;box-shadow:none}
-.block,.block:nth-child(n){background:#000;color:#fff;border-color:#fff;box-shadow:none}
-.block img{background:#000;border-color:#8d8d8d}
-.block:hover{background:#2e2e2e}
-.block[aria-pressed=true]{background:#fff!important;color:#000;outline:0}
-#pit{background:none}
-#story{background:#000;color:#fff;border-color:#fff;outline:0;border-width:3px}
-#story dt,#story .res dt{background:#fff;color:#000}
-#chips button{background:#000;color:#cfcfcf;border-color:#8d8d8d}
-#chips button:hover{background:#242424}
+.room .sign,#tech .sign{background:#03050f;border-color:#fff;box-shadow:5px 5px 0 #26378c}
+.block,.block:nth-child(n){background:#060a22;color:#fff;border-color:#fff;box-shadow:inset 0 -6px 0 #1a2866}
+.block img{background:#03050f;border-color:#5f78d6}
+.block:hover{background:#142057}
+.block[aria-pressed=true]{background:#fff!important;color:#03040c;outline:0;box-shadow:inset 0 -6px 0 #aebbe8}
+#pit{background:linear-gradient(transparent,color-mix(in srgb,var(--en) 18%,transparent))}
+#story{background:#03040c;color:#fff;border-color:#fff;outline:0;border-width:3px;box-shadow:7px 7px 0 #1a2866}
+#story dt,#story .res dt{background:#fff;color:#03040c}
+#story .res dt{background:var(--en)}
+#chips button{background:#060a22;color:#c3cdf0;border-color:#5f78d6}
+#chips button:hover{background:#142057}
 #chips b{color:#fff}
-#chips [aria-current]{border-color:#fff;box-shadow:none}
+#chips [aria-current]{border-color:#fff;box-shadow:4px 4px 0 #26378c}
 .o path,.o circle,.o rect,.o ellipse{stroke:#fff;stroke-width:2.4}
-.o .f,.o .f *,.o .d,.o .d *{fill:#000}.o .r{fill:#fff}.o .k,.o .rk{stroke:#fff}
+.o .f,.o .f *{fill:#0b1238}.o .d,.o .d *{fill:#26378c}.o .r{fill:var(--en)}.o .k{stroke:#fff}.o .rk{stroke:var(--en)}
 #switch{position:absolute;z-index:4;top:14px;left:var(--g)}
 </style></head>
 <body>

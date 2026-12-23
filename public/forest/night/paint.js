@@ -23,6 +23,14 @@ const rgb = (c, a) => {
   c = arr(c);
   return a == null ? `rgb(${c.map(Math.round).join()})` : `rgba(${c.map(Math.round).join()},${a})`;
 };
+/* how much finer than its nominal size each painting is made; set from the screen in forest.js */
+let FINE = 1;
+const fine = (w, h, k = 1) => {
+  const c = cnv(w * FINE * k, h * FINE * k),
+    x = c.getContext("2d");
+  x.scale(FINE * k, FINE * k);
+  return [c, x];
+};
 const cnv = (w, h) => {
   const c = document.createElement("canvas");
   c.width = Math.max(1, Math.round(w));
@@ -370,8 +378,7 @@ const SIZE = {
 };
 function paintTree(kind, set, seed, L) {
   const [w, h] = SIZE[kind],
-    cv = cnv(w, h),
-    c = cv.getContext("2d"),
+    [cv, c] = fine(w, h),
     tn = (x) => rgb(shadeBy(x, L)),
     col = LEAF[set].map(tn),
     wd = WOOD.map(tn),
@@ -696,7 +703,8 @@ function paintAhead(budget, zone) {
     const q = queue.shift();
     if (!store.has(q[0])) make(...q);
   }
-  if (store.size > 64) for (const [k, v] of store) if (Math.abs(v.zone - zone) > 4) store.delete(k);
+  if (store.size > 40)
+    for (const [k, v] of store) if (v.zone < zone - 3 || v.zone > zone + 4) store.delete(k);
 }
 
 /* ---------- clouds, far woods, flowers ---------- */
@@ -715,8 +723,7 @@ const cloud = (seed, zone) =>
   bit("c" + seed + "_" + zone, () => {
     const w = 900,
       h = 380,
-      cv = cnv(w, h),
-      c = cv.getContext("2d"),
+      [cv, c] = fine(w, h),
       L = light(zone),
       hi = rgb(L.cloud),
       md = rgb(mix(L.cloud, L.cloudd, 0.42)),
@@ -758,8 +765,7 @@ const woods = (zone, row) =>
   bit("w" + zone + "_" + row, () => {
     const w = 1500,
       h = 210,
-      cv = cnv(w, h),
-      c = cv.getContext("2d"),
+      [cv, c] = fine(w, h, 0.8),
       L = light(Math.max(0, zone - 0.3)),
       k = row ? 0.52 : 0.74,
       sets = GROVE[clamp(zone + 1, 0, 14)];
@@ -781,8 +787,7 @@ const tuft = (seed, zone) =>
   bit("g" + seed + "_" + zone, () => {
     const w = 150,
       h = 120,
-      cv = cnv(w, h),
-      c = cv.getContext("2d"),
+      [cv, c] = fine(w, h, 1.5),
       L = light(zone),
       R = (i) => rnd(seed * 23 + i * 1.7),
       cols = [L.deep, L.deep, L.grass, L.grass, L.lit].map((v) => rgb(v));
@@ -825,8 +830,7 @@ const tuft = (seed, zone) =>
 /* a dark leafy branch that frames the top corners, as if the camera hid in a tree */
 const canopy = (zone) =>
   bit("k" + zone, () => {
-    const cv = cnv(760, 330),
-      c = cv.getContext("2d"),
+    const [cv, c] = fine(760, 330),
       L = light(zone),
       sets = GROVE[clamp(zone, 0, 14)],
       col = LEAF[sets[0]].map((v, i) =>

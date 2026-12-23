@@ -3,8 +3,8 @@ const $ = (i) => document.getElementById(i);
 /* V4 loads night.js first: white ink on black paper */
 const INKED = typeof NIGHT == "object" ? NIGHT : null,
   BLK = "#0a0711",
-  HALO = INKED ? 0.42 : 1,
-  PANE = INKED ? ["#000000", "#1a1a1a"] : ["#fff6e0", "#ffe2b0"];
+  HALO = INKED ? 0.62 : 1,
+  PANE = INKED ? ["#03050f", "#0c1434"] : ["#fff6e0", "#ffe2b0"];
 const GAP = 1200,
   PX = 1.3,
   F = 430,
@@ -41,7 +41,6 @@ const EN = {
   Library: "#ffd43a",
   Camp: "#ff7a2e",
 };
-if (INKED) for (const n in EN) EN[n] = "#ffffff";
 const power = (si) => {
   const a = clamp(Math.floor(si), 1, LAST),
     b = Math.min(LAST, a + 1);
@@ -351,7 +350,7 @@ for (const n in EN) {
     side: "#15102a",
     trim: "#4c4070",
   };
-  if (INKED) STYLE[n] = INKED.style;
+  if (INKED) Object.assign(STYLE[n], INKED.style, { dark: hex(mix(e, "#0b1238", 0.7)) });
 }
 const GLYPH = {
   School: "M-26 -4L0 -17L26 -4L0 9ZM-14 3V14Q0 23 14 14V3M26 -4V13",
@@ -981,6 +980,7 @@ function size() {
   D = Math.min(devicePixelRatio || 1, cap);
   cv.width = W * D;
   cv.height = H * D;
+  FINE = FINE > 1 ? FINE : clamp(D * (W < 700 ? 0.7 : 0.85), 1, 1.7);
   K = Math.min(H / 820, Math.max(W / 440, 0.74), 1.45);
   hor = W < 700 ? Math.min(H * 0.425, H - 238 - 262 * K) : H * 0.425;
   $("track").style.height = END * PX + H + "px";
@@ -1141,9 +1141,9 @@ function frame() {
     const k = 0.9 * K,
       X = ((t * 30 + 900) % (W + 1700 * k)) - 200 * k;
     g.globalAlpha = lng;
-    serpent(g, X, hor * 0.36, k, INKED ? ["#000000", "#4a4a4a"] : ["#3a2f9a", "#8a7bff"], [
+    serpent(g, X, hor * 0.36, k, INKED ? ["#070c28", "#2c3f96"] : ["#3a2f9a", "#8a7bff"], [
       L.mid,
-      INKED ? 0 : 0.3,
+      INKED ? 0.1 : 0.3,
     ]);
     g.globalAlpha = 1;
   }
@@ -1200,8 +1200,8 @@ function frame() {
       g.fill();
       g.globalAlpha = 1;
       if (INKED) {
-        g.strokeStyle = k < 0.2 ? "#6e6e6e" : "#9c9c9c";
-        g.lineWidth = 1.4;
+        g.strokeStyle = k < 0.2 ? "#6676b8" : "#c3cdf0";
+        g.lineWidth = k < 0.2 ? 1.3 : 1.8;
         g.beginPath();
         g.moveTo(x, y1);
         g.lineTo(x + st, y2);
@@ -1271,8 +1271,8 @@ function frame() {
     for (const e of [Lf, Rt]) {
       g.beginPath();
       e.forEach((q, i) => (i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])));
-      g.strokeStyle = "#e6e6e6";
-      g.lineWidth = 2.4;
+      g.strokeStyle = "#ffffff";
+      g.lineWidth = 3;
       g.lineJoin = "round";
       g.stroke();
     }
@@ -1366,7 +1366,7 @@ function frame() {
         const q0 = P(x, 170, z),
           r = 430 * q0[2],
           h = g.createRadialGradient(q0[0], q0[1], 0, q0[0], q0[1], r);
-        h.addColorStop(0, rgb(EN[p.n], INKED ? 0.1 : o == LAST ? 0.12 : 0.12 + 0.34 * L.star));
+        h.addColorStop(0, rgb(EN[p.n], INKED ? 0.22 : o == LAST ? 0.12 : 0.12 + 0.34 * L.star));
         h.addColorStop(1, rgb(EN[p.n], 0));
         g.fillStyle = h;
         g.fillRect(q0[0] - r, q0[1] - r, r * 2, r * 2);
@@ -1622,7 +1622,7 @@ function eyes(en, gr) {
       [9, 0.9],
       [9, -1],
     ],
-    tone("#7f4838", "#1e1e1e"),
+    tone("#7f4838", "#1a2866"),
   );
   g.save();
   g.translate(X, y);
@@ -1765,9 +1765,11 @@ function drifting(si) {
       const s = Math.min(6.4 * p[2], 9),
         a = t * 0.9 + i;
       dabs(p[0], p[1], s, a);
-      g.fillStyle = kind
-        ? ["#ffb42e", "#ff3a34", "#ff7a2a", "#ffe27a"][i % 4]
-        : ["#ff9ac4", "#ff4a8a", "#ffe0ec"][i % 3];
+      g.fillStyle = INKED
+        ? ["#ffffff", "#8fa2ea", "#ffffff", "#5f78d6"][i % 4]
+        : kind
+          ? ["#ffb42e", "#ff3a34", "#ff7a2a", "#ffe27a"][i % 4]
+          : ["#ff9ac4", "#ff4a8a", "#ffe0ec"][i % 3];
       g.fill();
     } else if (kind == 1) {
       const a = still ? 0.6 : 0.35 + 0.35 * Math.sin(t * 1.1 + i * 1.9);
@@ -1946,11 +1948,13 @@ function step(dt) {
   paintAhead(still ? 1e4 : 7, zone + 1);
   frame();
 }
-/* slow machines get a lighter picture */
+/* A machine that stays slow for seconds gets a slightly lighter picture, but the lines never go soft:
+   on a sharp screen it stops at one and a half. Moments spent painting trees do not count. */
 const tune = (dt) => {
-  slow = dt > 0.03 ? slow + 1 : Math.max(0, slow - 1);
-  if (slow > 45 && cap > 1) {
-    cap -= 0.5;
+  if (queue.length) return;
+  slow = dt > 0.034 ? slow + 1 : Math.max(0, slow - 2);
+  if (slow > 120 && cap > 1.5) {
+    cap = 1.5;
     slow = 0;
     size();
   }

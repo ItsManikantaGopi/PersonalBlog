@@ -10,9 +10,9 @@ export const Route = createFileRoute("/v4")({
       GET: () =>
         variantResponse(ink, {
           version: "ink",
-          title: `${profile.name} — Black and white`,
+          title: `${profile.name} — White ink`,
           description:
-            "The anime walk in pure black and white: white ink on a black page, with a tower for every group of technologies I work with.",
+            "The anime walk as a night episode: white ink on black, with colour kept for shadows, power and the technology icons.",
           path: "/v4",
         }),
     },

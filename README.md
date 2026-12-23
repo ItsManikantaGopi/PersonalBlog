@@ -7,7 +7,7 @@ The site comes in five versions, with a small menu in the top left corner of eac
 - `/` — **V2, the forest**: a night walk past problems solved, grouped by technology. This is what people see first.
 - `/v1` — **V1, the road**: a ball rolling past one building per area of work.
 - `/v3` — **V3, anime**: the same walk as a battle anime.
-- `/v4` — **V4, black and white**: V3 in white ink on black.
+- `/v4` — **V4, white ink**: V3 as a night episode, white ink on black with colour only in shadows, power and icons.
 - `/classic` — **Current**: research notes, with expertise, the notes themselves (question, method, finding, figure), and contact.
 
 The current site keeps one monochrome theme — white type and white-stroke diagrams on a black page, serif for prose and mono for structure. It also includes:

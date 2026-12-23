@@ -1,60 +1,68 @@
-/* V4: white ink on black paper. Same walk, same fighter, no colour at all.
-   Loaded before forest.js. Anything that was an ink line turns white, anything that
-   was a body of colour turns black, and light is left as white strokes. */
+/* V4: the night episode. White ink on black paper, and only three things carry colour:
+   shadows are deep blue, power glows in each tower's own colour, and icons keep theirs.
+   Loaded before forest.js. */
 const NIGHT = (() => {
-  const G = (v) =>
-    "#" +
-    Math.round(clamp(v, 0, 1) * 255)
-      .toString(16)
-      .padStart(2, "0")
-      .repeat(3);
+  /* from night black, through blue shadow, to white ink */
+  const RAMP = ["#02030a", "#0f1a4e", "#3a50a6", "#aebbe8", "#ffffff"].map(arr),
+    G = (v) => {
+      v = clamp(v, 0, 1) * 4;
+      const i = Math.min(3, Math.floor(v));
+      return (
+        "#" +
+        mix(RAMP[i], RAMP[i + 1], v - i)
+          .map((q) => Math.round(q).toString(16).padStart(2, "0"))
+          .join("")
+      );
+    };
   INK = "#ffffff";
-  const sky = (at, low, cloudd, hill, sx, sy, sr, star) => ({
+  const sky = (at, mid, low, sx, sy, sr, star) => ({
     at,
-    top: "#000000",
-    mid: "#000000",
-    low: G(low),
-    fog: "#000000",
-    grass: G(0.02),
-    lit: G(0.42),
-    deep: "#000000",
-    path: G(0.07),
-    pathd: G(0.02),
-    cloud: "#000000",
-    cloudd: G(cloudd),
-    hill: G(hill),
+    top: "#010208",
+    mid,
+    low,
+    fog: "#040718",
+    grass: "#04071a",
+    lit: "#22357e",
+    deep: "#02030a",
+    path: "#0c1438",
+    pathd: "#050920",
+    cloud: "#050a22",
+    cloudd: "#40589f",
+    hill: "#050920",
     sun: "#ffffff",
     sx,
     sy,
     sr,
-    ray: 0.05,
+    ray: 0.06,
     star,
     amb: "#ffffff",
     ak: 0,
   });
+  /* the sky drifts from blue to teal to violet and home again, always dark */
   DAY.splice(
     0,
     DAY.length,
-    sky(0, 0.1, 0.7, 0.02, 0.6, 0.84, 104, 0.7),
-    sky(2.6, 0.06, 0.7, 0.02, 0.74, 0.26, 40, 0.8),
-    sky(5.6, 0.08, 0.75, 0.02, 0.66, 0.4, 52, 0.9),
-    sky(8, 0.14, 0.75, 0.02, 0.62, 0.78, 128, 0.8),
-    sky(9.7, 0.12, 0.7, 0.02, 0.52, 0.72, 190, 0.9),
-    sky(11, 0.08, 0.65, 0.02, 0.66, 0.44, 74, 1),
-    sky(12.6, 0.1, 0.65, 0.02, 0.66, 0.5, 150, 1),
+    sky(0, "#070d30", "#1c2f7a", 0.6, 0.84, 104, 0.8),
+    sky(2.6, "#060f34", "#1a3a80", 0.74, 0.26, 40, 0.85),
+    sky(5.6, "#04142e", "#12486c", 0.66, 0.4, 52, 0.9),
+    sky(8, "#0e0b34", "#35277c", 0.62, 0.78, 128, 0.85),
+    sky(9.7, "#140a30", "#4a2470", 0.52, 0.72, 190, 0.9),
+    sky(11, "#0a0b34", "#2c2f86", 0.66, 0.44, 74, 1),
+    sky(12.6, "#050d2e", "#16367a", 0.66, 0.5, 150, 1),
   );
   /* leaves are only drawn where the light touches them */
-  const leaf = {
-    blossom: [0, 0, 0.2, 0.86, 1],
-    spring: [0, 0, 0.12, 0.7, 1],
-    summer: [0, 0, 0.05, 0.56, 1],
-    teal: [0, 0, 0.07, 0.6, 1],
-    gold: [0, 0, 0.16, 0.8, 1],
-    maple: [0, 0, 0.1, 0.7, 1],
-    plum: [0, 0, 0.04, 0.5, 1],
-    night: [0, 0, 0.03, 0.46, 0.95],
-  };
-  for (const n in leaf) LEAF[n] = leaf[n].map(G);
+  const lit = ["#dfe6ff", "#ffffff"],
+    leaf = {
+      blossom: ["#0b0820", "#1c1450", "#41308e"],
+      spring: ["#050b20", "#0c2150", "#1d4a86"],
+      summer: ["#04081c", "#0a1a4a", "#17357c"],
+      teal: ["#030a1c", "#082348", "#125070"],
+      gold: ["#0a0920", "#1a1a50", "#36398c"],
+      maple: ["#0c0720", "#24124e", "#4f2a80"],
+      plum: ["#080620", "#17104e", "#352886"],
+      night: ["#03071a", "#081844", "#142f72"],
+    };
+  for (const n in leaf) LEAF[n] = [...leaf[n], ...lit];
   WOOD.splice(0, 3, "#000000", G(0.05), G(0.7));
   const map = {
     "#c98a5c": 1,
@@ -132,33 +140,31 @@ const NIGHT = (() => {
     return G((r * 0.3 + g * 0.59 + b * 0.11) / 255);
   };
   wash.L = light(0);
-  /* logos: coloured parts become white, white parts become black, so each mark still reads */
+  /* logos keep their colours, lifted a little for the dark; black or white marks swap so they still read */
   const plate = (m) => {
     const c = cnv(m.naturalWidth || 96, m.naturalHeight || 96),
       x = c.getContext("2d");
     x.drawImage(m, 0, 0, c.width, c.height);
-    const d = x.getImageData(0, 0, c.width, c.height);
-    for (let i = 0; i < d.data.length; i += 4) {
-      const l = (d.data[i] * 0.3 + d.data[i + 1] * 0.59 + d.data[i + 2] * 0.11) / 255,
-        v = l > 0.93 ? 0 : 255 * mixn(1, 0.62, (l - 0.35) / 0.55);
-      d.data[i] = d.data[i + 1] = d.data[i + 2] = v;
+    const d = x.getImageData(0, 0, c.width, c.height),
+      p = d.data;
+    for (let i = 0; i < p.length; i += 4) {
+      const l = (p[i] * 0.3 + p[i + 1] * 0.59 + p[i + 2] * 0.11) / 255,
+        sat = (Math.max(p[i], p[i + 1], p[i + 2]) - Math.min(p[i], p[i + 1], p[i + 2])) / 255;
+      if (sat < 0.16) {
+        const v = 255 * (1 - l);
+        p[i] = p[i + 1] = p[i + 2] = l > 0.9 ? 6 : Math.max(v, 150);
+      } else {
+        const k = clamp((0.6 - l) * 1.15);
+        for (let q = 0; q < 3; q++) p[i + q] = mixn(p[i + q], 255, k);
+      }
     }
     x.putImageData(d, 0, 0);
     return c.toDataURL();
   };
   return {
-    map: wash.map,
     plate,
-    style: {
-      en: "#ffffff",
-      roof: "#050505",
-      dark: "#3c3c3c",
-      lit: "#ffffff",
-      wall: "#000000",
-      side: "#000000",
-      trim: "#262626",
-    },
-    rooms: ["#5a5a5a", "#3a3a3a", "#4a4a4a", "#2e2e2e", "#525252", "#404040"],
-    blades: ["#000000", "#3a3a3a", "#8a8a8a", "#d8d8d8", "#ffffff"],
+    style: { roof: "#070c28", lit: "#ffffff", wall: "#03050f", side: "#0b1238", trim: "#1a2866" },
+    rooms: ["#22337c", "#1b2a68", "#263a8a", "#182560", "#202f74", "#1d2d6e"],
+    blades: ["#02030a", "#142057", "#3a50a6", "#d3dcfa", "#ffffff"],
   };
 })();

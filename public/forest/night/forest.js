@@ -965,6 +965,7 @@ function size() {
   D = Math.min(devicePixelRatio || 1, cap);
   cv.width = W * D;
   cv.height = H * D;
+  FINE = FINE > 1 ? FINE : clamp(D * (W < 700 ? 0.7 : 0.85), 1, 1.7);
   K = Math.min(H / 820, Math.max(W / 400, 0.8), 1.45);
   hor = H * 0.425;
   $("track").style.height = END * PX + H + "px";
@@ -1657,11 +1658,13 @@ function step(dt) {
   paintAhead(still ? 1e4 : 7, zone + 1);
   frame();
 }
-/* slow machines get a lighter picture */
+/* A machine that stays slow for seconds gets a slightly lighter picture, but the lines never go soft:
+   on a sharp screen it stops at one and a half. Moments spent painting trees do not count. */
 const tune = (dt) => {
-  slow = dt > 0.03 ? slow + 1 : Math.max(0, slow - 1);
-  if (slow > 45 && cap > 1) {
-    cap -= 0.5;
+  if (queue.length) return;
+  slow = dt > 0.034 ? slow + 1 : Math.max(0, slow - 2);
+  if (slow > 120 && cap > 1.5) {
+    cap = 1.5;
     slow = 0;
     size();
   }
