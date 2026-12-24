@@ -9,3 +9,5 @@ routeTree.gen.ts
 public/forest/logos.js
 public/forest/matter.min.js
 src/variants/*.html
+public/ride/three
+public/ride/art/art.js
