@@ -662,8 +662,8 @@ const PLACES = [
   },
   {
     n: "Observatory",
-    w: 310,
-    h: 210,
+    w: 345,
+    h: 235,
     who: "Learning to ask better questions",
     ai: "2024. GPT-4o sees and hears. o1 starts to reason.",
     stone: ["2024", "GPT-4o, o1"],

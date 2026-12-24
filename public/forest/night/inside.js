@@ -160,7 +160,8 @@ function drop(r) {
     b.k = k;
     b.setAttribute("aria-pressed", "false");
     b.innerHTML =
-      `<span>${esc(s.n)}</span>` + ic.map((x) => `<img src="${pic[x].src}" alt="">`).join("");
+      `<span>${esc(s.n)}</span>` +
+      ic.map((x) => `<img src="${pic[x].src}" alt="${esc(x)}" title="${esc(x)}">`).join("");
     b.onclick = () => tell(k, true);
     pit.append(b);
     return b;
