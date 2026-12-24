@@ -14,8 +14,17 @@ try {
     'This version needs 3D graphics, which this browser has turned off. <a href="/v6" style="pointer-events:auto">Open the drawn version</a>';
   throw new Error("no WebGL");
 }
+/* how much this machine can draw. Measured once while loading, and only ever lowered after that */
+const TIERS = [
+  { px: phone ? 1.6 : 1.6, grass: 1, trees: true },
+  { px: phone ? 1.35 : 1.25, grass: 0.7, trees: false },
+  { px: 1, grass: 0.45, trees: false },
+  { px: 0.85, grass: 0.25, trees: false },
+  { px: 0.75, grass: 0.12, trees: false },
+];
+let tier = phone ? 1 : 0;
 R.shadowMap.enabled = true;
-R.shadowMap.type = T.PCFSoftShadowMap;
+R.shadowMap.type = T.PCFShadowMap;
 /* keeps every colour the colour it was given: a red logo stays that red */
 R.toneMapping = T.NeutralToneMapping;
 R.toneMappingExposure = 1;
@@ -204,7 +213,7 @@ function daylight(u) {
 const hemi = new T.HemisphereLight(0xffffff, 0x888866, 1),
   sun = new T.DirectionalLight(0xffffff, 3);
 sun.castShadow = true;
-sun.shadow.mapSize.set(phone ? 1024 : 2048, phone ? 1024 : 2048);
+sun.shadow.mapSize.set(1024, 1024);
 Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 1, far: 90 });
 sun.shadow.bias = -0.0006;
 sun.shadow.normalBias = 0.03;
@@ -424,6 +433,7 @@ const noiseTex = (() => {
   const land = new T.Mesh(g, m);
   land.receiveShadow = true;
   land.frustumCulled = false;
+  land.renderOrder = 1;
   scene.add(land);
 }
 const FOG_V = "varying float fd;",
@@ -482,7 +492,7 @@ const sky = new T.Mesh(
   }),
 );
 sky.frustumCulled = false;
-sky.renderOrder = -10;
+sky.renderOrder = 4; // last: only where nothing stands in front of it
 scene.add(sky);
 
 /* mountains, too far away to reach */
@@ -557,7 +567,7 @@ scene.add(range);
       h = new T.Group();
     m.position.z = dist;
     m.frustumCulled = false;
-    m.renderOrder = -5 - dist / 1000;
+    m.renderOrder = 2 + dist / 1000;
     h.rotation.y = turn;
     h.add(m);
     range.add(h);
@@ -634,7 +644,7 @@ const clouds = [];
 }
 
 /* ---------- grass that moves in the wind ---------- */
-const grassN = phone ? 9000 : 22000;
+const grassN = phone ? 6500 : 14000;
 let grass;
 {
   const qn = 96,
@@ -653,42 +663,26 @@ let grass;
   const g = new T.InstancedBufferGeometry(),
     p = [],
     h = [];
-  for (let b = 0; b < 4; b++) {
-    const a = b * 1.7,
+  for (let b = 0; b < 5; b++) {
+    const a = b * 1.4,
       s = 0.6 + 0.4 * rnd(b + 2),
-      ox = (rnd(b) - 0.5) * 0.34,
-      oz = (rnd(b + 7) - 0.5) * 0.34,
-      X = Math.cos(a) * 0.035,
-      Z = Math.sin(a) * 0.035;
-    p.push(
-      ox - X,
-      0,
-      oz - Z,
-      ox + X,
-      0,
-      oz + Z,
-      ox - X * 0.7,
-      s * 0.5,
-      oz - Z * 0.7,
-      ox - X * 0.7,
-      s * 0.5,
-      oz - Z * 0.7,
-      ox + X,
-      0,
-      oz + Z,
-      ox + X * 0.7,
-      s * 0.5,
-      oz + Z * 0.7,
-      ox - X * 0.7,
-      s * 0.5,
-      oz - Z * 0.7,
-      ox + X * 0.7,
-      s * 0.5,
-      oz + Z * 0.7,
-      ox + X * 2,
-      s,
-      oz + Z * 2,
-    );
+      ox = (rnd(b) - 0.5) * 0.36,
+      oz = (rnd(b + 7) - 0.5) * 0.36,
+      X = Math.cos(a) * 0.036,
+      Z = Math.sin(a) * 0.036,
+      at_ = (k, h) => p.push(ox + X * k, s * h, oz + Z * k);
+    /* the tallest bends in the middle, the rest are one stroke each */
+    if (b) (at_(-1, 0), at_(1, 0), at_(2, 1));
+    else
+      (at_(-1, 0),
+        at_(1, 0),
+        at_(-0.7, 0.5),
+        at_(-0.7, 0.5),
+        at_(1, 0),
+        at_(0.7, 0.5),
+        at_(-0.7, 0.5),
+        at_(0.7, 0.5),
+        at_(2, 1));
   }
   g.setAttribute("position", new T.Float32BufferAttribute(p, 3));
   const o = new Float32Array(grassN * 4);
@@ -1544,8 +1538,8 @@ const fireLight = new T.PointLight("#ff8a3a", 0, 16, 1.6),
 
 /* ---------- forest ---------- */
 /* real trees stand near him; further on they are pictures of the same trees, in the same places */
-const CH = phone ? 26 : 40,
-  SEE = phone ? 38 : 72,
+const CH = phone ? 20 : 24,
+  SEE = phone ? 32 : 54,
   groves = [];
 const isNear = (k, d) => k * CH < d + SEE && (k + 1) * CH > d - 26;
 function plant(name, list, tint, shadow) {
@@ -1602,7 +1596,7 @@ function plant(name, list, tint, shadow) {
         ).multiply(o.matrixWorld);
         I.setMatrixAt(i, a);
       });
-      I.castShadow = !!shadow;
+      I.castShadow = I.userData.cast = !!shadow;
       I.receiveShadow = false;
       I.computeBoundingSphere();
       scene.add(I);
@@ -1736,7 +1730,7 @@ const near = {
     R.setRenderTarget(null);
     return rt.texture;
   };
-  const N = phone ? 1500 : 3400;
+  const N = phone ? 1300 : 2600;
   for (let i = 0; i < N; i++) {
     const z = Z0 + (Z1 - Z0) * rnd(i * 1.37 + 2),
       side = rnd(i * 2.1) < 0.45 ? 1 : -1,
@@ -2049,12 +2043,16 @@ const eye = new V3(),
   qt = new T.Quaternion();
 let W = 0,
   Hh = 0,
-  scale = 1,
   portrait = false;
 function size() {
-  W = innerWidth;
-  Hh = innerHeight;
-  R.setPixelRatio(Math.min(devicePixelRatio || 1, phone ? 1.75 : 2) * scale);
+  const w = canvas.clientWidth,
+    h = canvas.clientHeight,
+    px = Math.min(devicePixelRatio || 1, TIERS[tier].px);
+  /* a phone's address bar comes and goes: that is not a new size */
+  if (w == W && h == Hh && px == R.getPixelRatio()) return;
+  W = w;
+  Hh = h;
+  R.setPixelRatio(px);
   R.setSize(W, Hh, false);
   portrait = W < Hh;
   cam.aspect = W / Hh;
@@ -2062,12 +2060,21 @@ function size() {
 }
 addEventListener("resize", size);
 size();
-let slow = 0;
+const setTier = (n) => {
+  tier = Math.min(TIERS.length - 1, n);
+  grass.geometry.instanceCount = Math.round(grassN * TIERS[tier].grass);
+  for (const [, I] of groves) I.castShadow = I.userData.cast && TIERS[tier].trees;
+  size();
+};
+let capH = $("cap").offsetHeight,
+  capS = capH,
+  camV = 0;
+new ResizeObserver(() => (capH = $("cap").offsetHeight)).observe($("cap"));
 
 /* the shot for a moment that has one of its own: angle, height, distance, view, look up */
 const shotOf = (q, s) => {
   const b = BEATS[q],
-    sway = still ? 0 : 0.13 * Math.sin(s.rest * 0.33);
+    sway = still ? 0 : 0.1 * Math.sin(s.t * 0.3);
   if (b.it) {
     const r = rnd(q * 3.7),
       up = q > MOUNTB;
@@ -2092,38 +2099,38 @@ function camera(s, x, y, z, head, lift) {
   const a = SHOTS[i],
     b = SHOTS[i + 1],
     k = ease((s.u - a[0]) / (b[0] - a[0])),
-    n = ease(1 - Math.abs(s.near) / 0.46),
-    q = Math.round(s.q),
-    own = shotOf(q, s);
-  /* between the last moments there is no ride to look at */
-  const ride =
-    q > CAMP || s.q > CAMP
-      ? shotOf(Math.min(Q, Math.floor(s.q)), s)
-      : [...a.slice(1).map((v, j) => v + (b[j + 1] - v) * k), 0];
-  const m = s.q > CAMP ? ease(s.q - Math.floor(s.q)) : n,
-    to = s.q > CAMP ? shotOf(Math.min(Q, Math.floor(s.q) + 1), s) : own,
-    f = (j) => lerp(ride[j], to[j], m),
-    fast = clamp((Math.abs(s.v) - 6) / 13);
+    /* from the shot of one moment to the shot of the next, leaning back towards the open road on the way */
+    q0 = Math.min(Q - 1, Math.floor(s.q)),
+    e = ease(s.q - q0),
+    A = shotOf(q0, s),
+    B = shotOf(q0 + 1, s),
+    mid = q0 >= CAMP ? 0 : 0.62 * Math.sin(Math.PI * clamp(s.q - q0)) ** 2,
+    f = (j) => {
+      const own = lerp(A[j], B[j], e);
+      return mid ? lerp(own, j < 4 ? a[j + 1] + (b[j + 1] - a[j + 1]) * k : 0, mid) : own;
+    };
+  camV += (clamp((Math.abs(s.v) - 5) / 13) - camV) * (1 - Math.exp(-s.dt * 2.2));
   const ang = head + f(0),
-    d = f(2) * (portrait ? 1.16 : 1) + fast * 0.4;
+    d = f(2) * (portrait ? 1.16 : 1) + camV * 0.5;
   tmp.set(x + Math.sin(ang) * d, 0, z - Math.cos(ang) * d);
   tmp.y = Math.max(y + f(1) + lift * 0.3, H(tmp.x, tmp.z) + 0.6);
-  const shake = still ? 0 : fast * 0.05;
-  tmp.x += Math.sin(s.t * 21) * shake * 0.5;
-  tmp.y += Math.sin(s.t * 27) * shake;
+  const jump_ = Math.abs(tmp.y - eye.y) > 4 || still;
+  tmp.y = jump_
+    ? tmp.y
+    : Math.max(H(tmp.x, tmp.z) + 0.3, eye.y + (tmp.y - eye.y) * (1 - Math.exp(-s.dt * 7)));
   eye.copy(tmp);
-  const ahead = lerp(2.6, 0.35, n) * (Math.cos(f(0)) > 0 ? 1 : 0);
+  const ahead = lerp(0.35, 2.4, mid / 0.62);
   look.set(x + slope(z) * ahead, y + 1.4 + lift * 0.55 + f(4), z + ahead);
   cam.position.copy(eye);
-  cam.fov = f(3) + (portrait ? 13 : 0) + fast * 7;
+  cam.fov = f(3) + (portrait ? 13 : 0) + camV * 6;
   /* keep him above the words at the bottom, and leave the left side free for what he found */
-  const cap = parseFloat(document.body.style.getPropertyValue("--capH")) || 180,
-    it = BEATS[q].it ? n : 0;
+  capS += (capH - capS) * (1 - Math.exp(-s.dt * 3));
+  const it = lerp(BEATS[q0].it ? 1 : 0, BEATS[q0 + 1].it ? 1 : 0, e) * (1 - mid * 0.9);
   cam.setViewOffset(
     W,
     Hh,
     -W * (portrait ? 0.1 : 0.12) * it,
-    Math.min(cap * 0.42, Hh * 0.2) - 20 - (portrait ? Hh * 0.05 * it : 0),
+    Math.min(capS * 0.42, Hh * 0.2) - 20 - (portrait ? Hh * 0.05 * it : 0),
     W,
     Hh,
   );
@@ -2138,7 +2145,14 @@ const onScreen = (nx, ny, far, out) => {
 };
 const metresPerPx = (far) => (2 * far * Math.tan((cam.fov * Math.PI) / 360)) / Hh;
 
-let shotTaken = false;
+let calm = 3,
+  late = 0,
+  gapMs = 0,
+  before = 0,
+  settled = false,
+  every = 1, // draw every frame of the screen, or every second one
+  tick0 = 0,
+  due = 16.7; // milliseconds a frame should take on this screen
 let lastD = 0;
 const showAt = new V3(),
   ropePts = Array.from({ length: ROPE }, () => new V3()),
@@ -2177,7 +2191,7 @@ function draw(s) {
     v = Math.abs(s.v),
     pc = s.pc ?? pace(s.u),
     here = land_(s.d),
-    bullet = r * clamp((pc - 5) / 2), // fast enough to stop the clock in mid air
+    bullet = r * clamp((pc - 5) / 2) * s.flow, // fast enough to stop the clock in mid air
     jr = s.jumping ? s.jk : 0;
 
   /* the horse */
@@ -2238,7 +2252,7 @@ function draw(s) {
   const run = clamp((pc - 2.7) / 0.9),
     m1 = clamp(v / 0.5),
     ft = 1 - r,
-    fastR = clamp((pc - 5) / 6),
+    fastR = clamp((pc - 5) / 6) * (0.25 + 0.75 * s.flow),
     fj = jr && r < 0.5 ? Math.sin(Math.PI * clamp(jr)) ** 0.4 : r > 0.02 && r < 0.98 ? 0.8 : 0;
   put(ra.Idle, ft * (1 - m1) * (1 - fj), s.t / 4.2);
   put(ra.Walk, ft * m1 * (1 - run) * (1 - fj), phase.walk);
@@ -2314,7 +2328,7 @@ function draw(s) {
   }
 
   /* the camera first: what he finds is held up in front of it */
-  camera(s, him.position.x, lerp(y, y + 0.55, r) + s.jy * 0.5, z, head, r);
+  camera(s, x - 0.5 * clamp(b * beside) * (1 - r), y + 0.55 * r + s.jy * 0.35, z, head, r);
   const pack = rb.Chest.getWorldPosition(new V3()),
     hand = rb.HandR.getWorldPosition(new V3()),
     far = 2.5,
@@ -2540,20 +2554,26 @@ function draw(s) {
   sun.target.position.set(x, y, z + 3);
   sun.position.copy(sun.target.position).addScaledVector(now.dir, 40);
 
-  /* the photograph for the poster */
-  if (s.fin > 0.85 && !shotTaken) {
-    shotTaken = true;
-    face();
-  }
   R.render(scene, cam);
 
-  /* slower machines get fewer pixels, never less than sharp enough to read */
-  slow = lerp(slow, s.dt, 0.04);
-  if (s.t > 4 && slow > 0.03 && scale > 0.62) {
-    scale -= 0.12;
-    slow = 0.016;
-    if (scale < 0.8) grass.geometry.instanceCount = grassN * 0.6;
-    size();
+  /* if it still cannot keep up, one step down. If that did not help, the screen itself is slow
+     (a battery saver, say), so the step is taken back and nothing changes again */
+  const now_ms = performance.now();
+  gapMs = Math.min(100, now_ms - tick0);
+  tick0 = now_ms;
+  if (s.t > calm && !settled) {
+    late = lerp(late || due, gapMs, 0.03);
+    if (before && s.t > calm + 2.5) {
+      if (late > before * 0.92) {
+        setTier(tier - 1);
+        settled = true;
+      }
+      before = 0;
+    } else if (!before && late > due * 1.28 && tier < TIERS.length - 1) {
+      before = late;
+      setTier(tier + 1);
+      calm = s.t + 1;
+    }
   }
 }
 const tmpC = C(0);
@@ -2567,6 +2587,7 @@ function face() {
   sun.intensity = 2.2;
   hemi.intensity = 2.6;
   hemi.color.set("#ffffff");
+  const w0 = W;
   R.setPixelRatio(1);
   R.setSize(440, 360, false);
   spots.forEach((s) => (s.g.visible = false));
@@ -2584,6 +2605,7 @@ function face() {
   sun.intensity = o[1];
   hemi.intensity = o[2];
   hemi.color.copy(o[3]);
+  if (w0) W = 0;
   size();
 }
 
@@ -2601,6 +2623,10 @@ if (location.hash == "#lab")
     reins,
     phase,
     land_,
+    get tier() {
+      return tier;
+    },
+    setTier,
     tack,
     brandMat,
     spots,
@@ -2618,4 +2644,140 @@ if (location.hash == "#lab")
     hemi,
     paint,
   };
-start(draw);
+/* everything is sent to the graphics card now, not when he meets it: every picture, every shape,
+   every shader. Then a few frames are timed, to choose how much to draw */
+{
+  const step = () => new Promise((r) => setTimeout(r)),
+    say = (n) => ($("load").textContent = `Saddling up… ${n}%`),
+    frame = (q) => {
+      const p = at(q);
+      S.q = S.goal = q;
+      Object.assign(S, {
+        u: p.u,
+        d: p.d,
+        near: q - Math.round(q),
+        v: 0,
+        rush: 0,
+        dt: 0.016,
+        wdt: 0.016,
+        fin: clamp(q - CAMP, 0, 2),
+      });
+      draw(S);
+    };
+  frame(0);
+  face();
+  /* pictures */
+  const maps = new Set();
+  scene.traverse((o) => {
+    for (const m of [].concat(o.material || [])) {
+      if (m.map) maps.add(m.map);
+      if (m.uniforms)
+        for (const k in m.uniforms)
+          if (m.uniforms[k].value?.isDataTexture) maps.add(m.uniforms[k].value);
+    }
+  });
+  let n = 0;
+  for (const m of maps) {
+    if (!m.isRenderTargetTexture) R.initTexture(m);
+    if (++n % 12 == 0) {
+      say(Math.round((n / maps.size) * 40));
+      await step();
+    }
+  }
+  /* shapes and shaders: once with everything in view, on a very small picture */
+  const was = [];
+  scene.traverse((o) => {
+    was.push([o, o.visible, o.frustumCulled]);
+    o.visible = true;
+    o.frustumCulled = false;
+  });
+  await Promise.race([
+    R.compileAsync(scene, cam).catch(() => 0),
+    new Promise((r) => setTimeout(r, 6000)),
+  ]);
+  say(70);
+  await step();
+  const tiny = new T.WebGLRenderTarget(16, 16);
+  R.setRenderTarget(tiny);
+  R.render(scene, cam);
+  R.setRenderTarget(null);
+  tiny.dispose();
+  for (const [o, v, c] of was) ((o.visible = v), (o.frustumCulled = c));
+  /* what never moves is not worked out again on every frame */
+  const alive = new Set([
+    him,
+    horse,
+    scarf,
+    reins,
+    rope,
+    range,
+    camp,
+    heaven,
+    sky,
+    sun,
+    sun.target,
+    hemi,
+    rays,
+    star,
+    starGlow,
+    lamp,
+  ]);
+  for (const o of scene.children)
+    if (
+      !alive.has(o) &&
+      !spots.some((p) => p.g == o) &&
+      !cups.some((p) => p.c == o) &&
+      !herd.some((h) => h.s == o) &&
+      !birds.includes(o) &&
+      !dust.some((p) => p.m == o)
+    ) {
+      o.updateMatrixWorld(true);
+      o.matrixWorldAutoUpdate = false;
+      o.traverse((c) => (c.matrixAutoUpdate = false));
+    }
+  say(85);
+  await step();
+  if (!still) {
+    /* how fast is this screen? */
+    const beats = await Promise.race([
+      new Promise((ok) => {
+        const T_ = [];
+        const f = (t) => (T_.push(t), T_.length < 14 ? requestAnimationFrame(f) : ok(T_));
+        requestAnimationFrame(f);
+      }),
+      new Promise((ok) => setTimeout(ok, 900, null)),
+    ]);
+    if (beats)
+      due = clamp(
+        beats
+          .slice(1)
+          .map((t, i) => t - beats[i])
+          .sort((a, b) => a - b)[6],
+        6,
+        34,
+      );
+    const gl = R.getContext(),
+      one = new Uint8Array(4),
+      time = (q) => {
+        const t = performance.now();
+        frame(q);
+        gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, one); // waits until it is really drawn
+        return performance.now() - t;
+      };
+    let ms = 0;
+    for (;;) {
+      setTier(tier);
+      time(20);
+      ms = Math.max(...[20, 34, 48].map((q) => Math.min(time(q), time(q))));
+      if (ms < Math.max(due, 16) * 0.66 || tier == TIERS.length - 1) break;
+      tier++;
+      await step();
+    }
+    if (due < 12 && ms > due * 0.6) {
+      every = 2;
+      due *= 2;
+    }
+  }
+  R.info.reset();
+}
+start(draw, every);

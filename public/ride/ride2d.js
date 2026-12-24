@@ -277,19 +277,29 @@ let W,
   D,
   K,
   G,
+  aim,
+  capWas,
   L = light(0),
   si = 0,
   amb = -1;
 const PPM = 150; // the frames were taken at this many pixels to a metre
 function size() {
-  W = innerWidth;
-  H_ = innerHeight;
+  const w = cv.clientWidth,
+    h = cv.clientHeight,
+    cap = $("cap").offsetHeight;
+  if (w == W && h == H_ && cap == capWas) return;
+  const same = w == W && h == H_;
+  capWas = cap;
+  W = w;
+  H_ = h;
   D = Math.min(devicePixelRatio || 1, 2);
-  cv.width = Math.round(W * D);
-  cv.height = Math.round(H_ * D);
-  const cap = $("cap").offsetHeight;
+  if (!same) {
+    cv.width = Math.round(W * D);
+    cv.height = Math.round(H_ * D);
+  }
   K = clamp(Math.min(H_ / 820, Math.max(W / 900, 0.62)), 0.42, 1.35);
-  G = Math.min(H_ - cap - 26 * K, H_ * 0.74); // where the trail is
+  aim = Math.min(H_ - cap - 26 * K, H_ * 0.74); // where the trail is
+  G ??= aim;
 }
 addEventListener("resize", size);
 new ResizeObserver(size).observe($("cap"));
@@ -1011,6 +1021,7 @@ let hp = 0,
 function draw(s) {
   const dd = Math.abs(s.d - lastD) > 6 ? 0 : s.d - lastD;
   lastD = s.d;
+  G += (aim - G) * (still ? 1 : 1 - Math.exp(-s.dt * 4)); // words of another length move the trail gently
   const v = Math.abs(s.v),
     pc = pace(s.u),
     r = riding(s.q),
@@ -1020,7 +1031,7 @@ function draw(s) {
     back = off ? 1 - r : 0,
     beat = BEATS[Math.round(s.q)],
     n = still ? 1 : ease(1 - Math.abs(s.near) / 0.4), // how close to a find
-    bullet = r * clamp((pc - 5) / 2),
+    bullet = r * clamp((pc - 5) / 2) * s.flow,
     fast = clamp((v - 6) / 13);
   zoom =
     lerp(1.5, 1.02, clamp((s.u - 0.3) / 6.5)) *
@@ -1198,7 +1209,9 @@ function draw(s) {
     goes = mv > 0.4 || bullet > 0.5,
     rel = pc / gr,
     shy = 1 - ease((s.q - MEETB - 0.1) / 0.7);
+  const hp0 = hp;
   hp += clamp(dd / (gr * lerp(3.7, 8.4, clamp((pc - 6) / 13))), -0.09, 0.09);
+  if (bullet > 0.5 && hp - hp0 < s.dt * 0.8) hp = hp0 + s.dt * 0.8;
   hw += dd / (1.9 * gr);
   wp += dd / 1.5;
   rp += dd / 3.3;

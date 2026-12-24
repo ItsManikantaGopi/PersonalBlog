@@ -16,12 +16,9 @@ button,a{color:inherit;font:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid #ffd43a;outline-offset:3px}
 #stage{position:fixed;inset:0;overflow:hidden;background:var(--ink);touch-action:pan-y}
-#c{position:absolute;inset:0;display:block;width:100%;height:100%;opacity:0;transition:opacity .28s}
+#c{position:absolute;inset:0;display:block;width:100%;height:100vh;height:100lvh;opacity:0;transition:opacity .28s}
 #stage.ready #c{opacity:1}#stage.cut #c{opacity:0}
 #shade{position:absolute;inset:auto 0 0;height:calc(var(--capH,180px) + 70px);background:linear-gradient(transparent,color-mix(in srgb,var(--ink) 58%,transparent) 70px,color-mix(in srgb,var(--ink) 92%,transparent));pointer-events:none}
-#wind{position:absolute;inset:-10%;pointer-events:none;opacity:calc(var(--dash,0)*.5);background:repeating-conic-gradient(from 0deg at 50% 42%,#fff0 0 2.6deg,#fff9 2.8deg 2.95deg,#fff0 3.2deg 7.1deg);mask:radial-gradient(circle at 50% 42%,transparent 44%,#000 78%)}
-@media(prefers-reduced-motion:no-preference){#wind{animation:wind .5s steps(4) infinite}}
-@keyframes wind{to{transform:rotate(9deg)}}
 #load{position:absolute;inset:0;display:grid;place-items:center;font:var(--h2);transition:opacity .4s;pointer-events:none;text-align:center;padding:24px}
 #stage.ready #load{opacity:0}
 #hero{position:absolute;top:clamp(66px,11vh,112px);left:0;right:0;text-align:center;padding:0 18px;pointer-events:none}
@@ -96,7 +93,7 @@ dialog::backdrop{background:#000a}
 <div id="track" aria-hidden="true"></div>
 <div id="stage">
 <canvas id="c" role="img" aria-label="A rider and his horse in a wide, sunlit valley with snowy mountains, a river and pine forest, seen from behind. He walks alone, a falling star turns into a foal marked AI, it grows as you go on, and he ends up galloping on its back through autumn woods, a red canyon and snow, roping one tool at a time."></canvas>
-<div id="wind"></div><div id="shade"></div>
+<div id="shade"></div>
 <div id="load">Saddling up…</div>
 <div id="hero"><h1>Manikanta Gopi</h1><p>I walked. Then AI came along, and now I ride.</p></div>
 <div id="switch"><!--versions--></div>
