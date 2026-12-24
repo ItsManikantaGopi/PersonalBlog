@@ -272,8 +272,8 @@ function box(x, y, w, h, d, f, dk, lt) {
   path([c, b, e, k], f);
 }
 /* rooms as a map: more problems solved, bigger room */
-function layout(rooms, w, h, vert = 1.25) {
-  const it = rooms.map((r) => ({ r, v: r.s.length ** 0.8 + 1.1 })).sort((a, b) => b.v - a.v),
+function layout(rooms, w, h, vert = 1.25, pow = 0.8) {
+  const it = rooms.map((r) => ({ r, v: r.s.length ** pow + 1.1 })).sort((a, b) => b.v - a.v),
     out = [];
   (function cut(l, x, y, w, h) {
     if (l.length == 1) {
@@ -293,6 +293,50 @@ function layout(rooms, w, h, vert = 1.25) {
     }
   })(it, 0, 0, w, h);
   return out;
+}
+/* the name under each logo, or beside it in a wide window: on one, two or three lines, whichever comes out largest */
+const NAME = (s) => `500 ${s}px ${FONT}`,
+  LEAD = 1.02;
+let wide = {};
+const span = (s) => (wide[s] = wide[s] || ((g.font = NAME(100)), g.measureText(s).width));
+function nameFit(n, w, h) {
+  const side = w > h * 1.75 ? Math.min(h * 0.72, w * 0.32) : 0,
+    tw = side ? w - side - 24 : w - 11,
+    tall = side ? 0.8 : 0.46;
+  const a = n.split(/ (?!\/)|(?<=-)(?=[a-z])/),
+    sp = n.includes(" ") ? " " : "",
+    all = [[n]];
+  let best = null;
+  for (let i = 1; i < a.length; i++) {
+    all.push([a.slice(0, i).join(sp), a.slice(i).join(sp)]);
+    for (let j = i + 1; j < a.length; j++)
+      all.push([a.slice(0, i).join(sp), a.slice(i, j).join(sp), a.slice(j).join(sp)]);
+  }
+  for (const l of all) {
+    const f = Math.min(21, (tw / Math.max(...l.map(span))) * 100, (h * tall) / l.length / LEAD);
+    if (!best || f > best.f + 0.6) best = { f, l, side };
+  }
+  best.w = Math.max(...best.l.map(span)) / 100;
+  return best;
+}
+/* on the front, use the split of windows that leaves the names and logos the most room */
+function front(rooms, w, h) {
+  let best = null;
+  for (const pow of [0.8, 0.6, 0.4, 0.2, 0])
+    for (const v of [0.4, 0.55, 0.7, 0.9, 1.25, 1.7, 2.3]) {
+      const l = layout(rooms, w, h, v, pow);
+      let f = 99,
+        m = 99;
+      for (const o of l) {
+        o.t = nameFit(o.r.n, o.w - 8, o.h - 8);
+        f = Math.min(f, o.t.f);
+        m = Math.min(m, o.t.side || Math.min(o.w - 8, o.h - 16 - o.t.f * o.t.l.length * LEAD));
+      }
+      const q = f * 2 + Math.min(f, 17) * 5 + Math.min(m, 44) * 0.4 + pow * 3;
+      if (!best || q > best.q) best = { q, l, f };
+    }
+  for (const o of best.l) o.t.f = Math.min(o.t.f, best.f * 1.2);
+  return best.l;
 }
 
 /* ---------- storybook houses: wall, wall shade, roof, roof shade, roof light, trim ---------- */
@@ -791,7 +835,7 @@ function house(i, p) {
   for (let y = b + 18; y < b + h; y += 18) line(-w / 2, y, w / 2, y, S[1], 1);
   hits.push({ i, q: rectScreen(-w / 2, b, w, h + 48) });
   /* the windows carry the logos and stay bright at any hour */
-  (p.lay = p.lay || layout(p.rooms, w - 16, h - 8)).forEach((o) => {
+  (p.lay = p.lay || front(p.rooms, w - 16, h - 8)).forEach((o) => {
     const x = -w / 2 + 8 + o.x + 3.5,
       y = b + h + 1 - o.y - o.h + 3,
       ww = o.w - 7,
@@ -808,19 +852,40 @@ function house(i, p) {
       ],
       "#fff0d0",
     );
-    const m = pic[o.r.n];
+    const m = pic[o.r.n],
+      q = o.t,
+      th = q.f * LEAD * q.l.length,
+      pad = Math.min(8, hh * 0.07),
+      lh = hh - th - pad * 2.4,
+      bx = q.side || ww * 0.72,
+      by = q.side || lh * 0.94;
+    let a = q.side,
+      c = 0;
     if (m.complete && m.naturalWidth) {
-      const s = Math.min((ww * 0.72) / m.naturalWidth, (hh * 0.72) / m.naturalHeight, 0.92),
-        a = m.naturalWidth * s,
-        c = m.naturalHeight * s;
-      g.drawImage(m, x + ww / 2 - a / 2, -(y + hh / 2) - c / 2, a, c);
+      const s = Math.min(bx / m.naturalWidth, by / m.naturalHeight, 0.92);
+      a = m.naturalWidth * s;
+      c = m.naturalHeight * s;
     }
+    const lx = q.side ? x + (ww - a - 9 - q.w * q.f) / 2 : x + ww / 2 - a / 2,
+      ly = q.side ? y + hh / 2 : y + hh - pad - lh / 2;
+    if (c) g.drawImage(m, lx, -ly - c / 2, a, c);
+    g.font = NAME(q.f);
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillStyle = "#33304f";
+    q.l.forEach((s, j) =>
+      g.fillText(
+        s,
+        q.side ? lx + a + 9 + (q.w * q.f) / 2 : x + ww / 2,
+        -((q.side ? y + hh / 2 - th / 2 : y + pad * 0.8) + th - (j + 0.5) * q.f * LEAD),
+      ),
+    );
     wash.on = true;
     hits.push({ i, r: o.r, q: rectScreen(x, y, ww, hh) });
   });
   if (p.n != "Cloud") {
-    ivy(-w / 2 + 4, b + h * 0.8, 26, i * 9);
-    ivy(w / 2 - 4, b + h * 0.5, 16, i * 9 + 40);
+    ivy(-w / 2 - 8, b + h * 0.8, 26, i * 9);
+    ivy(w / 2 + 10, b + h * 0.5, 16, i * 9 + 40);
   }
   rect(-w / 2 - 6, b + h, w + 12, 48, S[5]);
   rect(-w / 2 - 6, b + h + 43, w + 12, 5, S[4]);
@@ -993,6 +1058,19 @@ function size() {
     }
     return true;
   });
+  /* on a phone the widest houses get narrower and taller, so every name stays on screen */
+  const room = reach(SITE) + view() - ROAD - 42;
+  for (const p of PLACES)
+    if (p.w) {
+      p.w0 = p.w0 || p.w;
+      p.h0 = p.h0 || p.h;
+      const w = clamp(room, 240, p.w0);
+      if (w != p.w) {
+        p.w = w;
+        p.h = p.h0 * (p.w0 / w) ** 0.8;
+        p.lay = null;
+      }
+    }
 }
 /* where the camera looks at any point: down the trail, or at the house beside it */
 function camAt(p) {
@@ -1710,4 +1788,8 @@ step(0);
 requestAnimationFrame(loop);
 document.fonts?.ready.then(bankY);
 Object.values(pic).forEach((m) => m.addEventListener("load", () => still && step(0)));
-document.fonts?.ready.then(() => still && step(0));
+document.fonts?.ready.then(() => {
+  wide = {};
+  PLACES.forEach((p) => (p.lay = null));
+  still && step(0);
+});
