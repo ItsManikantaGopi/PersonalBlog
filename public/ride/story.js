@@ -222,9 +222,9 @@
     MOUNTB = BEATS.findIndex((b) => b.kind == "mount"),
     CAMP = Q - 2;
   /* inside a moment he covers most of the ground in the middle and hardly moves at the ends */
-  const SLOW = 0.1;
-  const glide = (f) => SLOW * f + (1 - SLOW) * f * f * f * (f * (6 * f - 15) + 10);
-  const slopeOf = (f) => SLOW + (1 - SLOW) * 30 * f * f * (1 - f) * (1 - f);
+  const SLOW = 0.34;
+  const glide = (f) => SLOW * f + (1 - SLOW) * f * f * (3 - 2 * f);
+  const slopeOf = (f) => SLOW + (1 - SLOW) * 6 * f * (1 - f);
   const at = (q) => {
     q = clamp(q, 0, Q);
     const i = Math.min(Q - 1, Math.floor(q)),
@@ -236,7 +236,7 @@
       d: a.d + (b.d - a.d) * glide(f),
       f,
       i,
-      rush: slopeOf(f) / 1.8,
+      rush: slopeOf(f) / 1.33,
     };
   };
   const qOf = (u) => {
@@ -416,6 +416,8 @@
 
   /* ---- the state both versions draw from ---- */
   const S = {
+    qv: 0,
+    flow: 0,
     q: 0,
     goal: 0,
     u: 0,
@@ -436,14 +438,14 @@
     ready: false,
   };
   let auto = false,
-    autoQ = 0,
     bagged = -1,
     chapter = -1,
     shown = null,
     idle = 0,
     lastY = -1;
 
-  const track = $("track");
+  const track = $("track"),
+    dialog = $("dlg");
   track.style.height = `calc(${Q * PXQ}px + 100vh)`;
   const scrollToQ = (q) => scrollTo({ top: q * PXQ, behavior: "instant" });
 
@@ -471,7 +473,7 @@
     $("stage").classList.add("cut");
     setTimeout(() => {
       S.q = clamp(q + (q > S.q ? -0.62 : 0.3), 0, Q);
-      S.v = 0;
+      S.v = S.qv = 0;
       setTimeout(() => {
         $("stage").classList.remove("cut");
         cutting = false;
@@ -558,62 +560,75 @@
   };
 
   /* moves time on, then hands over to whoever draws */
-  const TEMPO = 0.62; // moments a second between finds
+  /* only touch the page when something has changed */
+  const seen = {};
+  const once = (k, v, f) => seen[k] !== v && ((seen[k] = v), f(v));
+  let dts = 1 / 60;
   function tick(dt) {
-    dt = Math.min(dt, 0.05);
+    /* an even clock: one late frame must not show as a jolt */
+    dts += (Math.min(dt, 0.05) - dts) * 0.2;
+    dt = dts;
     S.dt = dt;
     S.t += dt;
-    const near = S.q - Math.round(S.q);
-    /* from the throw of the rope to the find in his hand, the clock runs at less than half its speed.
-       When it rides by itself, it also waits long enough for the card to be read */
-    const hold =
-      lerp(1, 0.42, 1 - clamp((Math.abs(near + 0.13) - 0.2) / 0.1)) *
-      (auto && Math.abs(near) < 0.07 ? 0.4 : 1) *
-      (S.q > CAMP && S.q < CAMP + 1 ? 0.7 : 1);
-    const open = document.querySelector("dialog[open]");
-    if (auto && !open) {
-      autoQ = Math.min(Q, S.q + dt * TEMPO * hold);
-      S.goal = autoQ;
-      scrollToQ(autoQ);
-      lastY = scrollY;
-      if (autoQ >= Q) {
-        auto = false;
-        mark();
-      }
-    } else {
-      if (Math.abs(scrollY - lastY) > 1) idle = 0;
+    const open = dialog.open;
+    if (auto && !open) S.goal = Q;
+    else {
+      const y = scrollY;
+      if (Math.abs(y - lastY) > 1) idle = 0;
       else idle += dt;
-      lastY = scrollY;
-      const raw = clamp(scrollY / PXQ, 0, Q);
+      lastY = y;
+      const raw = clamp(y / PXQ, 0, Q);
       /* let go, and he settles on the nearest find */
-      S.goal = idle > 0.16 ? Math.round(raw + (raw > S.q ? 0.2 : -0.2)) : raw;
-      S.goal = clamp(S.goal, 0, Q);
+      S.goal = clamp(idle > 0.16 ? Math.round(raw + (raw > S.q ? 0.2 : -0.2)) : raw, 0, Q);
     }
     const was = S.q,
       gap = S.goal - S.q;
     if (still) S.q = Math.round(S.goal);
     else if (Math.abs(gap) > 7 && !cutting && !auto) cut(S.goal);
     else {
-      const top =
-        TEMPO * hold * (auto ? 1 : 1.12) * (Math.abs(gap) > 2.5 ? 1.5 : 1) * (gap < 0 ? 1.7 : 1);
-      S.q += clamp(gap * (1 - Math.exp(-dt * 7)), -top * dt, top * dt);
-      if (Math.abs(gap) < 0.002) S.q = S.goal;
+      /* he slows for each find and picks up again after it, on one smooth curve. Riding by itself
+         it slows more, so the card can be read, but never stops */
+      const by = 0.5 + 0.5 * Math.cos((S.q + 0.05) * Math.PI * 2),
+        hurry = auto ? 0 : clamp(Math.abs(gap) - 1),
+        top =
+          (auto ? 0.56 : 0.74) *
+          lerp(1, auto ? 0.3 : 0.5, by * (1 - 0.7 * hurry)) *
+          (1 + 0.6 * hurry) *
+          (gap < 0 ? 1.6 : 1),
+        want = open ? 0 : clamp(gap * 2.4, -top, top);
+      S.qv += (want - S.qv) * (1 - Math.exp(-dt * 9));
+      S.q = clamp(S.q + S.qv * dt, 0, Q);
+      if (Math.abs(gap) < 0.002 && Math.abs(S.qv) < 0.02) ((S.q = S.goal), (S.qv = 0));
+      if (auto && S.q >= Q - 0.002) {
+        auto = false;
+        scrollToQ(Q);
+        lastY = scrollY;
+        mark();
+      }
     }
+    S.flow += ((Math.abs(gap) > 0.07 ? 1 : 0) - S.flow) * (1 - Math.exp(-dt * 4.5));
     const p = at(S.q),
       d0 = S.d;
     S.u = p.u;
     S.d = p.d;
     S.moving = Math.abs(S.q - was) > 1e-5;
     S.rest = S.moving ? 0 : S.rest + dt;
-    S.v = lerp(S.v, dt ? (S.d - d0) / dt : 0, 1 - Math.exp(-dt * 9));
+    S.v = lerp(S.v, dt ? (S.d - d0) / dt : 0, 1 - Math.exp(-dt * 10));
     /* how fast the world itself runs: almost stopped at a find */
-    S.rush = lerp(S.rush, S.moving ? clamp(p.rush * 1.15) : 0, 1 - Math.exp(-dt * 8));
-    S.wdt = dt * lerp(0.22, 1, S.rush);
+    S.rush = lerp(S.rush, clamp((p.rush * Math.abs(S.qv)) / 0.5), 1 - Math.exp(-dt * 6));
+    S.wdt = dt * lerp(0.35, 1, S.rush);
     S.w += S.wdt;
     S.near = S.q - Math.round(S.q);
 
     for (const l of LOGS)
-      if (!S.jumping && S.moving && S.q > was && S.q < l.q && l.q - S.q < 0.17) jumpNow();
+      if (
+        !S.jumping &&
+        S.moving &&
+        S.q > was &&
+        S.q < l.q &&
+        l.q - S.q < clamp(S.qv * 0.45, 0.1, 0.32)
+      )
+        jumpNow();
     if (S.jumping) {
       S.jk += dt / 0.95;
       S.jy = Math.max(0, 4 * 1.15 * S.jk * (1 - S.jk)) * (S.q > MOUNTB ? 1.15 : 0.75);
@@ -638,16 +653,16 @@
 
     S.n = BEATS[Math.round(S.q)].ch;
     if (S.n != chapter) chapterIs(S.n);
-    $("prev").disabled = S.goal < 0.5;
-    $("next").disabled = S.goal > Q - 0.5;
+    once("prev", !auto && S.goal < 0.5, (v) => ($("prev").disabled = v));
+    once("next", S.q > Q - 0.5, (v) => ($("next").disabled = v));
     S.fin = clamp(S.q - CAMP, 0, 2);
-    const hz = clamp(S.q / 0.5);
-    $("hero").style.opacity = 1 - hz;
-    $("hero").style.visibility = hz == 1 ? "hidden" : "";
-    $("era").style.opacity = S.q > 0.6 && S.q < CAMP ? 1 : 0;
-    $("poster").classList.toggle("on", S.q > Q - 0.25);
-    $("stage").classList.toggle("end", S.q > CAMP + 0.4);
-    document.body.style.setProperty("--dash", clamp((Math.abs(S.v) - 9) / 14));
+    once("hero", Math.round(clamp(S.q / 0.5) * 50) / 50, (v) => {
+      $("hero").style.opacity = 1 - v;
+      $("hero").style.visibility = v == 1 ? "hidden" : "";
+    });
+    once("era", S.q > 0.6 && S.q < CAMP ? 1 : 0, (v) => ($("era").style.opacity = v));
+    once("poster", S.q > Q - 0.25, (v) => $("poster").classList.toggle("on", v));
+    once("end", S.q > CAMP + 0.4, (v) => $("stage").classList.toggle("end", v));
   }
 
   /* ---- controls ---- */
@@ -665,16 +680,32 @@
   $("ride").onclick = () => {
     if (S.q > Q - 0.5) return go(0);
     auto = !auto;
-    autoQ = S.q;
     idle = 1;
     if (!auto) go(Math.ceil(S.q - 0.3));
     mark();
   };
   $("jump").onclick = jumpNow;
   $("c").addEventListener("click", jumpNow);
-  const stop = () => auto && ((auto = false), mark());
+  const stop = () => {
+    if (!auto) return;
+    auto = false;
+    scrollToQ(S.q);
+    lastY = scrollY;
+    mark();
+  };
   addEventListener("wheel", stop, { passive: true });
-  addEventListener("touchmove", stop, { passive: true });
+  /* a tap only jumps; a drag takes over from where he is */
+  addEventListener("touchstart", () => auto && scrollToQ(S.q), { passive: true });
+  addEventListener(
+    "touchmove",
+    () => {
+      if (!auto) return;
+      auto = false;
+      lastY = scrollY;
+      mark();
+    },
+    { passive: true },
+  );
   addEventListener("keydown", (e) => {
     if (document.querySelector("dialog[open]") || e.target.closest?.("button,a,summary")) return;
     if (e.key == " " || e.key == "ArrowUp") {
@@ -714,19 +745,22 @@
   $("total").textContent = ITEMS.length;
   $("wtools").textContent = ITEMS.length;
 
-  /* runs the clock; `draw` paints one frame */
-  function start(draw) {
+  /* runs the clock; `draw` paints one frame. On a fast screen that is too much to ask of the machine,
+     every second frame is drawn: an even 60 looks smoother than an uneven 120 */
+  function start(draw, every = 1) {
     S.ready = true;
     S.q = S.goal = Math.round(clamp(scrollY / PXQ, 0, Q));
     lastY = scrollY;
     $("stage").classList.add("ready");
-    let last = performance.now();
+    let last = performance.now(),
+      n = 0;
     const loop = (now) => {
+      requestAnimationFrame(loop);
+      if (++n % every) return;
       const dt = (now - last) / 1000;
       last = now;
       tick(dt);
       draw(S);
-      requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);
   }
