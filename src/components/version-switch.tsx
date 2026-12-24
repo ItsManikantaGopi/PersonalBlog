@@ -1,3 +1,4 @@
+import { RotateCw } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { versions, type VersionId } from "@/lib/versions";
 
@@ -52,5 +53,24 @@ export function VersionSwitch({ current }: { current: VersionId }) {
         ))}
       </nav>
     </details>
+  );
+}
+
+/** Loads the page again from the top. */
+export function RefreshButton() {
+  return (
+    <button
+      type="button"
+      aria-label="Refresh and start again"
+      title="Refresh and start again"
+      onClick={() => {
+        window.history.replaceState(null, "", window.location.pathname);
+        window.scrollTo({ top: 0, behavior: "instant" });
+        window.location.reload();
+      }}
+      className="flex size-8 shrink-0 cursor-pointer items-center justify-center border border-border text-muted-foreground transition-colors hover:text-foreground"
+    >
+      <RotateCw aria-hidden className="size-3.5" />
+    </button>
   );
 }

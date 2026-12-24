@@ -1,37 +1,78 @@
 import { expertise, profile } from "@/data/portfolio";
 import { versions, type VersionId } from "@/lib/versions";
 
-/** The same small menu as <VersionSwitch />, for the pages that are plain HTML. */
-function versionMenu(current: VersionId) {
+/**
+ * The small bar at the top of the pages that are plain HTML: the same version
+ * menu as <VersionSwitch />, a menu of every stop on the road, and a refresh
+ * button. The stops come from the row of dots that each page already draws.
+ */
+function topBar(current: VersionId) {
   const label = versions.find((v) => v.id === current)?.label;
   const links = versions
     .map(
       (v) => `<a href="${v.href}"${v.id === current ? ' aria-current="page"' : ""}>${v.label}</a>`,
     )
     .join("");
-  return `<details class="versions"><summary>${label}</summary><nav aria-label="Site version">${links}</nav></details>
+  return `<div class="topbar">
+<details class="versions"><summary>${label}</summary><nav aria-label="Site version">${links}</nav></details>
+<details class="versions sections" hidden><summary>Sections</summary><nav aria-label="Sections"></nav></details>
+<button type="button" class="refresh" aria-label="Refresh and start again" title="Refresh and start again"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.7-4M13.6 1.6v3h-3"/></svg><span>Refresh</span></button>
+</div>
 <script>
 {
-  const menu = document.querySelector("details.versions");
-  document.addEventListener("click", (e) => menu.contains(e.target) || (menu.open = false));
-  menu.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") { menu.open = false; menu.firstElementChild.focus(); }
+  const menus = [...document.querySelectorAll("details.versions")];
+  document.addEventListener("click", (e) => menus.forEach((m) => m.contains(e.target) || (m.open = false)));
+  menus.forEach((m) => m.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { m.open = false; m.firstElementChild.focus(); }
+    e.stopPropagation();
+  }));
+  document.querySelector(".refresh").onclick = () => {
+    scrollTo({ top: 0, behavior: "instant" });
+    location.reload();
+  };
+  addEventListener("DOMContentLoaded", () => {
+    const stops = [...document.querySelectorAll("#trail button, #dots button")];
+    const menu = menus[1], list = menu.lastElementChild;
+    const items = stops.map((stop) => {
+      const item = document.createElement("button");
+      item.type = "button";
+      const name = stop.getAttribute("aria-label");
+      item.textContent = name === "Camp" ? "Camp (contact)" : name;
+      item.onclick = () => { menu.open = false; stop.click(); };
+      list.append(item);
+      return item;
+    });
+    menu.hidden = !stops.length;
+    menu.addEventListener("toggle", () => {
+      if (!menu.open) return;
+      items.forEach((item) => item.removeAttribute("aria-current"));
+      const here = items[stops.findIndex((stop) => stop.hasAttribute("aria-current"))];
+      here?.setAttribute("aria-current", "true");
+      here?.scrollIntoView({ block: "nearest" });
+    });
   });
 }
 </script>`;
 }
 
-const versionCss = `<style>
+const topBarCss = `<style>
+.topbar{display:flex;gap:6px}
 .versions{position:relative;font:500 13px/1 ui-sans-serif,system-ui,sans-serif;color:#fff}
 .versions summary{display:flex;align-items:center;gap:7px;height:32px;padding:0 10px;background:#0b0b0b;border-radius:5px;cursor:pointer;list-style:none;user-select:none}
 .versions summary::-webkit-details-marker{display:none}
 .versions summary::after{content:"";width:5px;height:5px;margin-top:-3px;border:solid;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
 .versions[open] summary::after{margin-top:3px;transform:rotate(225deg)}
 .versions nav{position:absolute;top:36px;left:0;display:grid;width:max-content;min-width:128px;padding:4px;background:#0b0b0b;border:1px solid #fff3;border-radius:6px}
-.versions a{display:flex;align-items:center;height:34px;padding:0 9px;border-radius:4px;color:#ddd;font:inherit;text-decoration:none;white-space:nowrap}
-.versions a:hover{background:#fff2;color:#fff}
-.versions a[aria-current]{color:#fff;font-weight:700!important}
-.versions :focus-visible{outline:2px solid #fff;outline-offset:1px}
+.versions a,.versions nav button{display:flex;align-items:center;height:34px;padding:0 9px;border-radius:4px;color:#ddd;font:inherit;text-decoration:none;white-space:nowrap}
+.versions a:hover,.versions nav button:hover{background:#fff2;color:#fff}
+.versions nav [aria-current]{color:#fff;font-weight:700!important}
+.versions nav button{width:100%;border:0;background:none;text-align:left;cursor:pointer}
+.sections nav{max-height:calc(100dvh - 64px);overflow-y:auto;overscroll-behavior:contain}
+.sections nav [aria-current]{box-shadow:inset 2px 0 #f2452e}
+.refresh{display:flex;align-items:center;gap:7px;height:32px;min-width:32px;justify-content:center;padding:0 10px;border:0;border-radius:5px;background:#0b0b0b;color:#fff;font:500 13px/1 ui-sans-serif,system-ui,sans-serif;cursor:pointer}
+.refresh:hover,.versions summary:hover{background:#262626}
+@media(max-width:600px){.refresh{padding:0 9px}.refresh span{display:none}}
+.refresh:focus-visible,.versions :focus-visible{outline:2px solid #fff;outline-offset:1px}
 </style>`;
 
 const escape = (s: string) =>
@@ -78,13 +119,13 @@ export function variantResponse(html: string, page: VariantPage) {
     `<meta property="og:image" content="${image}">`,
     `<meta name="twitter:card" content="summary_large_image">`,
     `<script type="application/ld+json">${JSON.stringify(person).replace(/</g, "\\u003c")}</script>`,
-    versionCss,
+    topBarCss,
   ].join("\n");
 
   // Functions, not strings: `$` in the inserted text must not be read as a pattern.
   const body = html
     .replace("<!--head-->", () => head)
-    .replace("<!--versions-->", () => versionMenu(page.version));
+    .replace("<!--versions-->", () => topBar(page.version));
 
   return new Response(body, {
     headers: {

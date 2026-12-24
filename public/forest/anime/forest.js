@@ -1859,8 +1859,24 @@ document
       PLACES.map((p) => `<button aria-label="${p.n}"><span>${p.n}</span></button>`).join("") +
       "</nav>",
   );
+/* a far stop picked by name: fade out, land a few steps short of it and walk in */
+const jump = (i) => {
+  const goal = i * GAP,
+    from = clamp(goal + (i ? -420 : 420), 0, END);
+  if (still || Math.abs(goal - pos) < GAP * 1.6) return go(i);
+  cv.style.transition = "opacity .22s";
+  cv.style.opacity = 0;
+  setTimeout(() => {
+    pos = from;
+    speed = 0;
+    camX = camAt(pos);
+    scrollTo({ top: goal * PX, behavior: "instant" });
+    setTimeout(() => (cv.style.opacity = 1), 80);
+    setTimeout(() => (cv.style.transition = cv.style.opacity = ""), 400);
+  }, 230);
+};
 const dots = [...$("trail").children];
-dots.forEach((b, i) => (b.onclick = () => go(i)));
+dots.forEach((b, i) => (b.onclick = () => jump(i)));
 $("prev").onclick = () => go(cur - 1);
 $("next").onclick = () => go(cur + 1);
 function arrive(n) {
