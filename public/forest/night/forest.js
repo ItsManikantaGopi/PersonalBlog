@@ -757,7 +757,10 @@ const ivy = (x, y, n, s) => {
 function house(i, p) {
   const w = p.w,
     h = p.h,
-    b = p.b || 18;
+    b = p.lift || p.b || 18;
+  if (p.q < 1) {
+    g.scale(p.q, p.q);
+  }
   S = STYLE[p.n];
   g.beginPath();
   g.ellipse(w * 0.12, 2, w * 0.66, 22, 0, 0, 7);
@@ -899,7 +902,15 @@ function house(i, p) {
   g.fillStyle = "#fffaf0";
   g.fillText(p.n, 0, -(b + h + 23));
   wash.on = true;
-  TOP[p.n](w, b + h + 48);
+  {
+    const k = p.k || 1;
+    g.save();
+    g.translate(0, -b - h - 48);
+    if (/Apps|Cloud/.test(p.n)) g.scale(1, k);
+    else g.scale(k, k);
+    TOP[p.n](/Apps|Cloud|Obs|AI/.test(p.n) ? w : w / k, 0);
+    g.restore();
+  }
 }
 function rectScreen(x, y, w, h) {
   const m = g.getTransform(),
@@ -910,7 +921,8 @@ function rectScreen(x, y, w, h) {
 function camp() {
   S = STYLE.Camp;
   g.save();
-  g.translate(-55, 0);
+  g.translate(8, 0);
+  hut = rectScreen(-110, 0, 220, 190);
   box(-95, 0, 190, 106, 110, S[0], S[1], S[0]);
   for (let y = 16; y < 104; y += 16) line(-95, y, 95, y, S[1], 3);
   gable(190, 104, 92, 18);
@@ -1034,6 +1046,103 @@ const linked = (i) => (i < 9.5 ? 0 : i < 11 ? 2 : 4);
 
 /* ---------- one frame ---------- */
 /* measured after the words change, so the grass always sits just above them */
+const ROOF = {
+    School: 142,
+    "Continual Engine": 94,
+    Apps: 164,
+    Rails: 136,
+    Messaging: 160,
+    Data: 106,
+    Observatory: 150,
+    Cloud: 178,
+    Platform: 178,
+    Media: 124,
+    "AI lab": 142,
+    Library: 152,
+  },
+  roofOf = (p) => ROOF[p.n];
+/* Words never sit on a picture. Each house has to end below whatever is written above it, on any
+   screen: first the roof gets lower, then the walls, and as a last resort the whole house. */
+const SIGN = 48,
+  topOf = (p) => (p.lift + p.h + SIGN + roofOf(p) * p.k) * p.q;
+let words = [],
+  hut = null;
+function fit() {
+  const s = (F / SITE) * K,
+    base = hor + EY * s,
+    box = (e) => e.getBoundingClientRect(),
+    keep = [$("me").textContent, $("ai").textContent],
+    bar = [...document.querySelectorAll("#switch, #trail")].filter((e) => e.offsetWidth);
+  PLACES.forEach((p, i) => {
+    if (!p.w) return;
+    $("me").textContent = p.who;
+    $("ai").textContent = p.ai;
+    const x = W / 2 + site(i).sg * aim(p) * s,
+      r = (p.w / 2 + 40) * s;
+    let low = 12;
+    for (const e of [...bar, ...$("era").children]) {
+      const q = box(e);
+      if (q.right > x - r && q.left < x + r && q.top < H * 0.4) low = Math.max(low, q.bottom);
+    }
+    const room = (base - low - 10) / s,
+      C = roofOf(p),
+      was = p.h;
+    let b = p.b0,
+      h = p.h1,
+      k = 1;
+    const need = () => b + h + SIGN + C * k;
+    if (need() > room) b = Math.max(Math.min(b, 62), b - need() + room);
+    for (const [kk, hh] of [
+      [0.62, 1],
+      [0.62, 0.74],
+      [0.4, 0.74],
+      [0.4, 0.56],
+    ]) {
+      if (need() > room) k = Math.max(kk, k - (need() - room) / C);
+      if (need() > room) h = Math.max(hh * p.h1, h - (need() - room));
+    }
+    p.lift = b;
+    p.h = h;
+    p.k = k;
+    p.q = Math.min(1, room / need());
+    if (Math.abs(was - h) > 0.5) p.lay = null;
+  });
+  $("me").textContent = keep[0];
+  $("ai").textContent = keep[1];
+  /* the title stays above the first house */
+  const hero = $("hero"),
+    t0 = hero.style.transform,
+    p = PLACES[1],
+    z = site(1).z,
+    q = (F / z) * K,
+    hx = W / 2 + (cx(z) + site(1).sg * off(p) - camAt(0)) * q,
+    hr = (p.w / 2 + 40) * q,
+    roof = hor + EY * q - topOf(p) * q;
+  hero.style.transform = "none";
+  for (let v = 1; v > 0.5; v -= 0.05) {
+    hero.style.setProperty("--fit", v);
+    words = [...hero.children].map((e) => {
+      const r = document.createRange();
+      r.selectNodeContents(e);
+      return r.getBoundingClientRect();
+    });
+    if (words.every((r) => r.bottom < roof - 6 || r.right < hx - hr || r.left > hx + hr)) break;
+  }
+  hero.style.transform = t0;
+}
+/* 1 in the open, 0 behind the title while it shows */
+const behind = (x, y, w, h) =>
+  pos < 380 &&
+  words.some((r) => x + w > r.left - 6 && x < r.right + 6 && y < r.bottom + 6 && y + h > r.top)
+    ? clamp(pos / 380)
+    : 1;
+/* 1 in the open, 0 in front of a house, so nothing drifts over a name */
+const bare = (x, y) => {
+  let m = 0;
+  for (const h of hut ? [...hits, { q: hut }] : hits)
+    if (!h.r) m = Math.max(m, Math.min(x - h.q[0], h.q[2] - x, y - h.q[1], h.q[3] - y));
+  return 1 - clamp(m / 9);
+};
 function size() {
   W = innerWidth;
   H = $("stage").clientHeight;
@@ -1064,13 +1173,15 @@ function size() {
     if (p.w) {
       p.w0 = p.w0 || p.w;
       p.h0 = p.h0 || p.h;
+      p.b0 = p.b0 || p.b || 18;
       const w = clamp(room, 240, p.w0);
       if (w != p.w) {
         p.w = w;
-        p.h = p.h0 * (p.w0 / w) ** 0.8;
         p.lay = null;
       }
+      p.h1 = p.h0 * (p.w0 / w) ** 0.8;
     }
+  fit();
 }
 /* where the camera looks at any point: down the trail, or at the house beside it */
 function camAt(p) {
@@ -1117,6 +1228,7 @@ function dissolve(get, si, draw) {
 function frame() {
   g.setTransform(D, 0, 0, D, 0, 0);
   hits = [];
+  hut = null;
   const si = pos / GAP,
     c = (v) => rgb(v);
   const am = Math.round(si * 25);
@@ -1352,7 +1464,10 @@ function frame() {
       if (p[0] + w / 2 < 0 || p[0] - w / 2 > W) continue;
       const sp = treeSprite(o, d < 430 ? 0 : d < 800 ? 1 : d < 1300 ? 2 : d < 1900 ? 3 : 4);
       if (!sp) continue;
-      g.globalAlpha = clamp((d - 112) / 130) * clamp((2700 - d) / 400);
+      g.globalAlpha =
+        clamp((d - 112) / 130) *
+        clamp((2700 - d) / 400) *
+        behind(p[0] - w * 0.4, p[1] - h, w * 0.8, h);
       g.save();
       g.translate(p[0], p[1] + 3);
       if (d < 1500) {
@@ -1372,6 +1487,7 @@ function frame() {
         h = (wide ? 46 : 38) * (0.75 + rnd(z + 8) * 0.6) * p[2];
       if (p[0] < -40 || p[0] > W + 40 || (d < KID + 40 && Math.abs(p[0] - wx) < 80 * K)) continue;
       g.globalAlpha = clamp((1250 - d) / 350) * clamp((d - 112) / 80);
+      g.globalAlpha *= d < SITE ? bare(p[0], p[1] - h) : 1;
       const sp = tuft(Math.floor(rnd(z + 12) * 9), clamp(Math.round(z / GAP - 0.4), 0, 14));
       g.drawImage(sp, p[0] - h * 0.62, p[1] - h + 2, h * 1.25, h);
       g.globalAlpha = 1;
@@ -1470,15 +1586,14 @@ function frame() {
     for (let i = 0; i < 7; i++) {
       const z = pos + 330 + ((((i * 211 - pos) % 1100) + 1100) % 1100),
         sd = i % 2 ? 1 : -1;
-      at(
-        cx(z) + sd * (120 + rnd(i) * 150) + (still ? 0 : Math.sin(t * 0.5 + i * 2) * 40),
-        52 + rnd(i + 3) * 60 + (still ? 0 : Math.sin(t * 1.3 + i) * 16),
-        z,
-        () => {
+      const bx = cx(z) + sd * (120 + rnd(i) * 150) + (still ? 0 : Math.sin(t * 0.5 + i * 2) * 40),
+        by = 52 + rnd(i + 3) * 60 + (still ? 0 : Math.sin(t * 1.3 + i) * 16),
+        bp = P(bx, by, z);
+      if (bare(bp[0], bp[1]) == 1)
+        at(bx, by, z, () => {
           g.rotate(Math.sin(t * 0.8 + i) * 0.3);
           ANIMAL.butterfly(g, i);
-        },
-      );
+        });
     }
     wash.on = false;
   }
@@ -1561,6 +1676,7 @@ function drifting(si) {
         (still ? 0 : Math.sin(t * 0.5 + i) * 34 - (fall ? ((t * 9 + i * 40) % 160) - 80 : 0)),
       p = P(x, y, z);
     if (p[0] < 0 || p[0] > W) continue;
+    if (bare(p[0], p[1]) < 1) continue;
     if (fall) {
       const s = Math.min(6.4 * p[2], 9),
         a = t * 0.9 + i;
@@ -1693,7 +1809,8 @@ let walk = 0,
   quiet = 0,
   last = 0,
   speed = 0,
-  lean = -1;
+  lean = -1,
+  blow = 1;
 const endX = () => cx(END + SITE) + site(LAST).sg * (CAMP - 95);
 /* he is always on the road; only at the very end does he step off it, to the fire */
 const arrival = (p) => {
@@ -1745,6 +1862,7 @@ function step(dt) {
     want = camAt(pos);
   bank += (bankTo - bank) * (still ? 1 : 1 - Math.exp(-dt * 3));
   lean += ((n == LAST || !n ? -1 : s.sg) - lean) * (still ? 1 : 1 - Math.exp(-dt * 1.6));
+  blow += ((n ? -s.sg : 1) - blow) * (still ? 1 : 1 - Math.exp(-dt * 1.6));
   camX = still || !dt ? want : camX + (want - camX) * (1 - Math.exp(-dt * 3.4));
   const st = ballStage(pos / GAP);
   if (st != stage) {
@@ -1753,9 +1871,10 @@ function step(dt) {
   }
   flash = Math.max(0, flash - dt * 0.9);
   if (n != cur) arrive(n);
+  $("era").style.opacity =
+    n && !$("stage").classList.contains("in") ? clamp((95 - (pos - n * GAP)) / 55) : 0;
   const hz = clamp(pos / 380);
   $("hero").style.opacity = $("stage").classList.contains("in") ? 0 : 1 - hz;
-  $("hero").style.transform = `translateY(${-hz * 50}px)`;
   $("hero").style.visibility = hz == 1 ? "hidden" : "";
   /* have the next groves painted before we reach them */
   const zone = pos / GAP;
@@ -1807,5 +1926,6 @@ Object.values(pic).forEach((m) => m.addEventListener("load", () => still && step
 document.fonts?.ready.then(() => {
   wide = {};
   PLACES.forEach((p) => (p.lay = null));
+  fit();
   still && step(0);
 });

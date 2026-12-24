@@ -58,8 +58,9 @@ header{position:absolute;z-index:3;top:0;left:0;right:0;display:flex;justify-con
 #go button{width:48px;height:48px;border:1px solid var(--line);background:#000;cursor:pointer;font-size:20px}
 #go button:hover:enabled{background:var(--ink);color:#000}
 #go button:disabled{opacity:.35;cursor:default}
-@media(max-width:600px){.cap{inset:0}.cap h2{padding-right:112px;font-size:22px}.cap h2:has(+p){min-height:49px}.cap p{font-size:16px;line-height:1.35}.cap nav{column-gap:18px}#go button{width:44px;height:44px}}
+@media(max-width:600px){.cap{inset:0}.cap h2{padding-right:112px;font-size:22px}.cap h2:has(+p){min-height:49px}.cap h2:has(+nav){min-height:46px}.cap p{font-size:16px;line-height:1.35}.cap nav{column-gap:18px}#go button{width:44px;height:44px}}
 @media(max-height:620px){.cap p{font-size:15px;margin-top:3px}}
+@media(max-height:620px) and (max-width:600px){#caps{bottom:4px}.cap h2{font-size:19px}.cap p{font-size:14px;line-height:1.3;margin-top:0}.cap nav{gap:0 18px}.cap nav a{font-size:13px;padding:7px 0}}
 </style>
 <main id="caps">
   <div id="go"><button id="prev" aria-label="Previous building">←</button><button id="next" aria-label="Next building">→</button></div>
@@ -275,7 +276,7 @@ function hall(k,s){
     g.beginPath();g.moveTo(X,-y);g.lineTo(X,-y-72);g.quadraticCurveTo(X+54,-y-122,X+108,-y-72);g.lineTo(X+108,-y);g.closePath();
     g.fillStyle=grey(9,240,o);g.fill();g.strokeStyle=grey(120,255,o);g.lineWidth=1.2;g.stroke();
     text(x[0],X+54,y+56,32,98,a,SERIF);text(x[1],X+54,y+24,15,101,a,SERIF)});
-  text(s.n,0,352,28,300,grey(200,255,k),SERIF);
+  text(s.n,0,364,28,300,grey(200,255,k),SERIF);
 }
 function home(k,s){
   const p=q(66,0,50);rect(p[0],120,24,122,'#242424',EDGE);smoke(p[0]+12,246,.3);

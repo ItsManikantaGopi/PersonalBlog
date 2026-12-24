@@ -494,35 +494,38 @@ function person(c, h, gr, ph, am, yaw, o = {}) {
   });
 
   /* scarf tails stream out behind him */
-  const rib = (len, a0, w, k0, f1, f2) => {
-    const N = 11,
-      A = [],
-      B = [];
-    for (let i = 0; i <= N; i++) {
-      const k = i / N,
-        x = (front ? -1 : 1) * a0 + k * len,
-        y =
-          -(top + h * 0.004) * 0.977 -
-          k * len * 0.2 * wind +
-          (still
-            ? Math.sin(k * 5 + k0) * h * 0.02
-            : Math.sin(T * 5.2 - k * 5.4 + k0) * h * 0.03 * k) +
-          k * k * h * 0.05,
-        W = w * (1.05 - k * 0.25) * (1 + 0.35 * Math.sin(k * 7 - T * 4 + k0));
-      A.push([x, y - W]);
-      B.unshift([x, y + W]);
-    }
-    const tipx = A[N][0];
-    const p = [
-      ...A,
-      [tipx + h * 0.03, A[N][1] - h * 0.006],
-      [tipx - h * 0.01, (A[N][1] + B[0][1]) / 2],
-      [tipx + h * 0.024, B[0][1] + h * 0.008],
-      ...B,
-    ];
-    poly(p, f1, 0.8);
-    if (!ink) poly([...B, ...B.map((q, i) => [q[0], mixn(q[1], A[N - i][1], 0.45)]).reverse()], f2);
-  };
+  const bl = o.blow ?? 1,
+    rib = (len, a0, w, k0, f1, f2) => {
+      const N = 11,
+        A = [],
+        B = [];
+      for (let i = 0; i <= N; i++) {
+        const k = i / N,
+          x = (front ? -1 : 1) * a0 + k * len * bl,
+          y =
+            (1 - Math.abs(bl)) * k * len * 0.7 -
+            (top + h * 0.004) * 0.977 -
+            k * len * 0.2 * wind +
+            (still
+              ? Math.sin(k * 5 + k0) * h * 0.02
+              : Math.sin(T * 5.2 - k * 5.4 + k0) * h * 0.03 * k) +
+            k * k * h * 0.05,
+          W = w * (1.05 - k * 0.25) * (1 + 0.35 * Math.sin(k * 7 - T * 4 + k0));
+        A.push([x, y - W]);
+        B.unshift([x, y + W]);
+      }
+      const tipx = A[N][0];
+      const p = [
+        ...A,
+        [tipx + h * 0.03 * bl, A[N][1] - h * 0.006],
+        [tipx - h * 0.01 * bl, (A[N][1] + B[0][1]) / 2],
+        [tipx + h * 0.024 * bl, B[0][1] + h * 0.008],
+        ...B,
+      ];
+      poly(p, f1, 0.8);
+      if (!ink)
+        poly([...B, ...B.map((q, i) => [q[0], mixn(q[1], A[N - i][1], 0.45)]).reverse()], f2);
+    };
   add(front ? h * 4 : -h * 0.4, () => {
     rib(h * L(0.36, 0.5), h * 0.02, h * L(0.024, 0.02), 1.4, scd, "#6a0a26");
     rib(h * L(0.46, 0.66), h * 0.01, h * L(0.028, 0.023), 0, scf, scd);
