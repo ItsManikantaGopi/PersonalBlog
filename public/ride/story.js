@@ -13,11 +13,10 @@
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const LAST = PLACES.length - 1;
-  const SECS = 4.4; // how long one chapter takes at a steady scroll
-  const PXU = 1050; // pixels of scroll for one chapter
+  const PXQ = 330; // pixels of scroll for one moment
 
-  /* metres per second in each chapter: this is the pace of AI */
-  const PACE = [1.9, 1.9, 2.0, 2.2, 2.0, 4.1, 5.4, 3.0, 8, 12, 14.5, 17, 19.5, 0.4];
+  /* metres per second at full stretch in each chapter: this is the pace of AI */
+  const PACE = [1.9, 1.9, 2.0, 2.2, 2.0, 4.1, 5.4, 3.4, 8, 12, 14.5, 17, 19.5, 0.4];
   const GAIT = [
     "Walking alone",
     "Walking alone",
@@ -35,10 +34,7 @@
     "Resting",
   ];
   const TITLE = [
-    [
-      "Scroll to start walking",
-      "One man, one bag, one long trail. Pick up everything that looks useful.",
-    ],
+    ["It starts with a walk", "One man, one bag, one long trail. Press → for the next find."],
     ["It starts with a question", "How do computers work, and can they learn?"],
     [
       "My first job: teaching models to see",
@@ -46,7 +42,7 @@
     ],
     ["The part people touch", "Screens that stay fast, clear and in order."],
     [
-      "November 2022. Something small follows me",
+      "November 2022. A star falls, and it has legs",
       "ChatGPT arrives. It is young, clumsy, and will not go away.",
     ],
     [
@@ -63,34 +59,8 @@
       "Faster than I can read",
       "A search engine from first principles, and a gem that never loses a job.",
     ],
-    ["End of the trail, for today", ""],
+    ["Everything I picked up still shines", ""],
   ];
-
-  const pace = (u) => {
-    const i = Math.floor(clamp(u, 0, LAST)),
-      k = ease((u - i - 0.25) / 0.5);
-    return lerp(PACE[i], PACE[Math.min(LAST, i + 1)], k);
-  };
-  /* distance travelled at time u, in metres */
-  const STEP = 1 / 64,
-    DIST = [0];
-  for (let i = 1; i <= LAST / STEP; i++)
-    DIST.push(DIST[i - 1] + pace((i - 0.5) * STEP) * SECS * STEP);
-  const distAt = (u) => {
-    const k = clamp(u, 0, LAST) / STEP,
-      i = Math.min(DIST.length - 2, Math.floor(k));
-    return DIST[i] + (DIST[i + 1] - DIST[i]) * (k - i);
-  };
-  const END = distAt(LAST);
-
-  /* the horse */
-  const MEET = 3.72,
-    MOUNT = 6.56,
-    OFF = 12.72;
-  const born = (u) => ease((u - MEET + 0.42) / 0.5); // it trots in from the meadow
-  const grown = (u) => lerp(0.4, 1, ease((u - 4.1) / 2.4)) + 0.08 * ease((u - 8) / 4);
-  const riding = (u) => ease((u - MOUNT) / 0.24) * (1 - ease((u - OFF) / 0.16));
-  const power = (u) => ease((u - 7.5) / 4.5) * (1 - ease((u - 12.6) / 0.3)); // the glow in the brand and the mane
 
   /* what lies on the trail. Every tool is a real object. */
   const PROP = {
@@ -151,26 +121,273 @@
     Seeker: "lamp",
     "sidekiq-assured-jobs": "lock",
   };
+  /* each thing wears the colour its tool is known by */
+  const TINT = {
+    "Computer science": "#2f5fb3",
+    "Deep learning": "#2f80ed",
+    PyTorch: "#ee4c2c",
+    Autoencoders: "#7a4bd0",
+    Evaluation: "#e8d3a2",
+    Flutter: "#36b6f0",
+    Dart: "#0175c2",
+    "Next.js": "#23232a",
+    "Ruby on Rails": "#d30001",
+    Ruby: "#cc342d",
+    Sidekiq: "#b1003e",
+    NestJS: "#e0234e",
+    TypeScript: "#3178c6",
+    "Socket.IO": "#2b2b33",
+    BullMQ: "#c8372d",
+    NATS: "#27aae1",
+    k6: "#7d64ff",
+    Redis: "#e2352a",
+    "MySQL / Aurora": "#00758f",
+    OpenSearch: "#0b6fc2",
+    MongoDB: "#13aa52",
+    Dragonfly: "#7c4dff",
+    Prometheus: "#e6522c",
+    Grafana: "#f46800",
+    Loki: "#f5a800",
+    OpenTelemetry: "#4a62d8",
+    Tempo: "#f2711c",
+    Kubernetes: "#326ce5",
+    AWS: "#ff9900",
+    Azure: "#0078d4",
+    CloudFront: "#8c4fff",
+    "AWS Lambda": "#ff9900",
+    Helm: "#1b3fa0",
+    Terraform: "#7b42bc",
+    "Argo CD": "#ef7b4d",
+    "GitHub Actions": "#2088ff",
+    KEDA: "#326de6",
+    APISIX: "#e8433e",
+    Karpenter: "#4e7fd8",
+    CircleCI: "#1f9e63",
+    Jenkins: "#d24939",
+    FFmpeg: "#128a1c",
+    "libvips / sharp": "#8fc31f",
+    Go: "#00add8",
+    Chromium: "#4587f3",
+    Asynq: "#2f6fde",
+    Remotion: "#0b84f3",
+    Python: "#3776ab",
+    "ONNX Runtime": "#5b6b86",
+    "RMBG-1.4": "#e0447c",
+    SCRFD: "#f2b01e",
+    Gemini: "#4a86f7",
+    JEV: "#c98a2b",
+    "Sarvam and VEED": "#f26a21",
+    Seeker: "#22a06b",
+    "sidekiq-assured-jobs": "#b1003e",
+  };
   const ITEMS = [];
   PLACES.forEach((p, i) => {
     const r = p.rooms || [];
     r.forEach((o, j) => {
-      const u = i - 0.4 + (0.8 * (j + 0.5)) / r.length;
       ITEMS.push({
         n: o.n,
         k: o.k,
         o: o.o,
         i,
-        u,
-        d: distAt(u),
-        side: ITEMS.length % 2 ? 1 : -1,
+        u: i - 0.4 + (0.8 * (j + 0.5)) / r.length,
         prop: PROP[o.n] || "crate",
+        tint: TINT[o.n],
         id: ITEMS.length,
       });
     });
   });
-  /* logs to jump, each with a coffee above it */
-  const LOGS = [5.02, 6.03, 8.4, 9.5, 10.5, 11.5, 12.45].map((u, id) => ({ u, d: distAt(u), id }));
+
+  /* ---- moments. The trail is a string of them: ride, reach it, stop the clock, take it, ride on.
+   One press or one flick of scroll is one moment, so nothing goes by unseen. How far apart they lie
+   is how fast AI was moving. ---- */
+  const GAP = [0, 2.4, 2.4, 2.5, 2.6, 6.5, 8, 5.4, 12, 15, 17, 19, 21, 12];
+  const BEATS = [{ u: 0, d: 0, kind: "start", ch: 0 }];
+  const beat = (kind, u, gap, ch, more) =>
+    BEATS.push({ kind, u, ch, d: BEATS.at(-1).d + gap, gap, ...more });
+  for (const it of ITEMS) {
+    if (it.i == 4 && !BEATS.some((b) => b.kind == "star")) {
+      beat("star", 3.42, 2.4, 3);
+      beat("meet", 3.62, 0.9, 4);
+    }
+    if (it.i == 7 && !BEATS.some((b) => b.kind == "mount")) beat("mount", 6.56, 5, 7);
+    beat("item", it.u, GAP[it.i], it.i, { it });
+    it.b = BEATS.length - 1;
+  }
+  beat("camp", 12.9, 13, 13);
+  beat("sky", 12.97, 0, 13);
+  beat("poster", 13, 0, 13);
+  const Q = BEATS.length - 1,
+    STAR = BEATS.findIndex((b) => b.kind == "star"),
+    MEETB = STAR + 1,
+    MOUNTB = BEATS.findIndex((b) => b.kind == "mount"),
+    CAMP = Q - 2;
+  /* inside a moment he covers most of the ground in the middle and hardly moves at the ends */
+  const SLOW = 0.1;
+  const glide = (f) => SLOW * f + (1 - SLOW) * f * f * f * (f * (6 * f - 15) + 10);
+  const slopeOf = (f) => SLOW + (1 - SLOW) * 30 * f * f * (1 - f) * (1 - f);
+  const at = (q) => {
+    q = clamp(q, 0, Q);
+    const i = Math.min(Q - 1, Math.floor(q)),
+      f = q - i,
+      a = BEATS[i],
+      b = BEATS[i + 1];
+    return {
+      u: a.u + (b.u - a.u) * f,
+      d: a.d + (b.d - a.d) * glide(f),
+      f,
+      i,
+      rush: slopeOf(f) / 1.8,
+    };
+  };
+  const qOf = (u) => {
+    let i = 0;
+    while (i < Q - 1 && BEATS[i + 1].u < u) i++;
+    return i + clamp((u - BEATS[i].u) / (BEATS[i + 1].u - BEATS[i].u || 1));
+  };
+  const distAt = (u) => at(qOf(u)).d;
+  const END = BEATS[Q].d;
+  const pace = (u) => {
+    const i = Math.floor(clamp(u, 0, LAST)),
+      k = ease((u - i - 0.25) / 0.5);
+    return lerp(PACE[i], PACE[Math.min(LAST, i + 1)], k);
+  };
+  for (const it of ITEMS) it.d = BEATS[it.b].d;
+
+  /* the horse */
+  const born = (q) => ease((q - MEETB + 0.75) / 0.5); // stands up out of the light
+  const grown = (u) => lerp(0.4, 1, ease((u - 4.1) / 2.3)) + 0.06 * ease((u - 8) / 4);
+  const riding = (q) => ease((q - MOUNTB + 0.62) / 0.42) * (1 - ease((q - CAMP + 0.3) / 0.25));
+  const power = (u) => ease((u - 7.5) / 4.5) * (1 - ease((u - 12.85) / 0.1));
+  /* where a thing is in its short life: a = moments since he reached it */
+  const life = (a) => ({
+    throw: clamp((a + 0.36) / 0.13), // the rope flies out, or his hand
+    pull: ease((a + 0.2) / 0.17), // and brings it in
+    show: ease((a + 0.16) / 0.13) * (1 - ease((a - 0.13) / 0.12)), // it is held up to be seen
+    stow: ease((a - 0.14) / 0.17), // and goes into the bag
+  });
+
+  /* the last picture: he and the horse, drawn in the sky by the tools themselves */
+  const STARS = {
+    h: 0.707,
+    line: [
+      [1.0, 0.296],
+      [0.924, 0.202],
+      [0.84, 0.175],
+      [0.827, 0.194],
+      [0.544, 0.232],
+      [0.562, 0.173],
+      [0.675, 0.155],
+      [0.663, 0.128],
+      [0.636, 0.15],
+      [0.577, 0.146],
+      [0.584, 0.052],
+      [0.628, 0.061],
+      [0.581, 0.003],
+      [0.544, 0.0],
+      [0.481, 0.04],
+      [0.517, 0.042],
+      [0.52, 0.071],
+      [0.451, 0.136],
+      [0.458, 0.162],
+      [0.493, 0.178],
+      [0.478, 0.222],
+      [0.357, 0.2],
+      [0.269, 0.224],
+      [0.178, 0.215],
+      [0.069, 0.241],
+      [0.0, 0.285],
+      [0.236, 0.253],
+      [0.212, 0.369],
+      [0.143, 0.419],
+      [0.093, 0.525],
+      [0.045, 0.544],
+      [0.047, 0.581],
+      [0.084, 0.567],
+      [0.178, 0.453],
+      [0.215, 0.443],
+      [0.152, 0.645],
+      [0.163, 0.673],
+      [0.187, 0.685],
+      [0.232, 0.513],
+      [0.328, 0.407],
+      [0.367, 0.392],
+      [0.5, 0.428],
+      [0.606, 0.429],
+      [0.613, 0.641],
+      [0.641, 0.707],
+      [0.682, 0.704],
+      [0.65, 0.633],
+      [0.667, 0.5],
+      [0.785, 0.668],
+      [0.828, 0.652],
+      [0.769, 0.591],
+      [0.695, 0.406],
+      [0.715, 0.365],
+      [0.823, 0.301],
+      [0.936, 0.315],
+      [0.975, 0.343],
+    ],
+    at: [
+      [1.0, 0.296],
+      [0.942, 0.224],
+      [0.856, 0.18],
+      [0.759, 0.203],
+      [0.709, 0.21],
+      [0.655, 0.217],
+      [0.591, 0.226],
+      [0.559, 0.183],
+      [0.62, 0.164],
+      [0.675, 0.155],
+      [0.578, 0.133],
+      [0.619, 0.05],
+      [0.571, 0.002],
+      [0.504, 0.026],
+      [0.51, 0.08],
+      [0.468, 0.12],
+      [0.479, 0.219],
+      [0.421, 0.212],
+      [0.364, 0.202],
+      [0.306, 0.214],
+      [0.249, 0.222],
+      [0.119, 0.229],
+      [0.0, 0.285],
+      [0.067, 0.275],
+      [0.185, 0.259],
+      [0.219, 0.335],
+      [0.185, 0.389],
+      [0.127, 0.454],
+      [0.047, 0.567],
+      [0.125, 0.518],
+      [0.189, 0.45],
+      [0.194, 0.511],
+      [0.161, 0.615],
+      [0.187, 0.685],
+      [0.218, 0.566],
+      [0.255, 0.488],
+      [0.308, 0.43],
+      [0.364, 0.394],
+      [0.427, 0.408],
+      [0.483, 0.423],
+      [0.541, 0.428],
+      [0.607, 0.449],
+      [0.609, 0.52],
+      [0.611, 0.574],
+      [0.618, 0.654],
+      [0.641, 0.707],
+      [0.653, 0.609],
+      [0.68, 0.519],
+      [0.752, 0.621],
+      [0.828, 0.652],
+      [0.748, 0.538],
+      [0.715, 0.456],
+      [0.715, 0.365],
+      [0.788, 0.322],
+      [0.871, 0.307],
+      [0.936, 0.315],
+    ],
+  };
+
+  /* logs to jump, in the fast part between two finds, each with a coffee above it */
   const COFFEE = [
     "The first coding agent.",
     "Unlimited context.",
@@ -180,7 +397,10 @@
     "Latency: three minutes.",
     "Ships on Fridays.",
   ];
-
+  const LOGS = [5.1, 6.0, 8.3, 9.42, 10.3, 11.3, 12.0].map((u, id) => {
+    const i = Math.max(MEETB + 1, Math.floor(qOf(u)));
+    return { d: (BEATS[i].d + BEATS[i + 1].d) / 2 + 0.6, u: at(i + 0.5).u, q: i + 0.5, id };
+  });
   /* tools without a logo of their own get their drawing from the other versions */
   const icon = (o) => {
     const d = document.createElement("div");
@@ -196,55 +416,74 @@
 
   /* ---- the state both versions draw from ---- */
   const S = {
-    u: 0,
+    q: 0,
     goal: 0,
+    u: 0,
     d: 0,
     v: 0,
+    rush: 0,
     t: 0,
+    w: 0,
     dt: 0,
+    wdt: 0,
     n: 0,
     jy: 0,
-    jv: 0,
     jumping: 0,
     jk: 0,
-    grab: 0,
-    last: null,
+    bag: 0,
+    rest: 9,
+    fin: 0,
     ready: false,
   };
   let auto = false,
+    autoQ = 0,
     bagged = -1,
     chapter = -1,
-    toastUntil = 0;
+    shown = null,
+    idle = 0,
+    lastY = -1;
 
   const track = $("track");
-  track.style.height = `calc(${LAST * PXU}px + 100vh)`;
+  track.style.height = `calc(${Q * PXQ}px + 100vh)`;
+  const scrollToQ = (q) => scrollTo({ top: q * PXQ, behavior: "instant" });
 
   const jumpNow = () => {
-    if (S.jumping || S.u > OFF || !S.ready || (S.u > MOUNT - 0.12 && S.u < MOUNT + 0.3)) return;
+    if (S.jumping || S.q > CAMP - 0.6 || !S.ready || Math.abs(S.q - MOUNTB) < 0.7) return;
     S.jumping = 1;
-    S.jv = 4.7;
     S.jk = 0;
   };
-  const go = (i) => {
-    i = clamp(i, 0, LAST);
+  /* to a moment: a neighbour is ridden to, anything further is a cut that lands just before it */
+  const go = (q) => {
+    q = clamp(Math.round(q), 0, Q);
+    S.goal = q;
     auto = false;
     mark();
-    if (still || Math.abs(i - S.u) < 1.7)
-      return scrollTo({ top: i * PXU, behavior: still ? "instant" : "smooth" });
-    /* far away: fade, land a little before it, and arrive moving */
+    scrollToQ(q);
+    lastY = scrollY;
+    idle = 1;
+    if (still || Math.abs(q - S.q) <= 2.2) return;
+    cut(q);
+  };
+  let cutting = false;
+  const cut = (q) => {
+    if (cutting) return;
+    cutting = true;
     $("stage").classList.add("cut");
     setTimeout(() => {
-      S.u = clamp(i + (i > S.u ? -0.35 : 0.35), 0, LAST);
+      S.q = clamp(q + (q > S.q ? -0.62 : 0.3), 0, Q);
       S.v = 0;
-      scrollTo({ top: i * PXU, behavior: "instant" });
-      setTimeout(() => $("stage").classList.remove("cut"), 120);
-    }, 260);
+      setTimeout(() => {
+        $("stage").classList.remove("cut");
+        cutting = false;
+      }, 140);
+    }, 280);
   };
+  const chapterQ = (i) => (i ? BEATS.findIndex((b) => b.ch == i) : 0);
   const mark = () => {
     $("ride").setAttribute("aria-pressed", auto);
     $("ride").firstElementChild.textContent = auto
       ? "Pause"
-      : S.u > LAST - 0.4
+      : S.q > Q - 0.5
         ? "Ride again"
         : "Ride";
   };
@@ -287,98 +526,129 @@
     mark();
   }
 
-  const toast = (name, text, img) => {
-    $("got").replaceChildren();
+  /* the card that says what he has just found */
+  const card = (key, name, text, img, no) => {
+    if (shown == key) return;
+    shown = key;
+    const el = $("got");
+    $("stage").classList.toggle("found", !!name);
+    if (!name) return el.classList.remove("pop");
+    el.replaceChildren();
     if (img) {
       const m = document.createElement("img");
       m.src = img.src;
       m.alt = "";
-      $("got").append(m);
+      el.append(m);
     }
-    const b = document.createElement("b");
+    const box = document.createElement("div"),
+      b = document.createElement("b"),
+      p = document.createElement("span");
     b.textContent = name;
-    const s = document.createElement("span");
-    s.textContent = text;
-    $("got").append(b, s);
-    $("got").classList.remove("pop");
-    void $("got").offsetWidth;
-    $("got").classList.add("pop");
-    toastUntil = S.t + 2.6;
+    p.textContent = text;
+    box.append(b, p);
+    el.append(box);
+    if (no) {
+      const i = document.createElement("i");
+      i.textContent = no;
+      el.append(i);
+    }
+    el.classList.remove("pop");
+    void el.offsetWidth;
+    el.classList.add("pop");
   };
 
   /* moves time on, then hands over to whoever draws */
+  const TEMPO = 0.62; // moments a second between finds
   function tick(dt) {
     dt = Math.min(dt, 0.05);
     S.dt = dt;
     S.t += dt;
-    const max = LAST * PXU;
-    if (auto && !document.querySelector("dialog[open]")) {
-      const y = Math.min(max, scrollY + (dt / SECS) * PXU * 0.9);
-      autoY = Math.max(autoY + (dt / SECS) * PXU * 0.9, scrollY - 40);
-      scrollTo({ top: Math.min(max, autoY), behavior: "instant" });
-      if (y >= max) {
+    const near = S.q - Math.round(S.q);
+    /* from the throw of the rope to the find in his hand, the clock runs at less than half its speed.
+       When it rides by itself, it also waits long enough for the card to be read */
+    const hold =
+      lerp(1, 0.42, 1 - clamp((Math.abs(near + 0.13) - 0.2) / 0.1)) *
+      (auto && Math.abs(near) < 0.07 ? 0.4 : 1) *
+      (S.q > CAMP && S.q < CAMP + 1 ? 0.7 : 1);
+    const open = document.querySelector("dialog[open]");
+    if (auto && !open) {
+      autoQ = Math.min(Q, S.q + dt * TEMPO * hold);
+      S.goal = autoQ;
+      scrollToQ(autoQ);
+      lastY = scrollY;
+      if (autoQ >= Q) {
         auto = false;
         mark();
       }
+    } else {
+      if (Math.abs(scrollY - lastY) > 1) idle = 0;
+      else idle += dt;
+      lastY = scrollY;
+      const raw = clamp(scrollY / PXQ, 0, Q);
+      /* let go, and he settles on the nearest find */
+      S.goal = idle > 0.16 ? Math.round(raw + (raw > S.q ? 0.2 : -0.2)) : raw;
+      S.goal = clamp(S.goal, 0, Q);
     }
-    S.goal = clamp(scrollY / PXU, 0, LAST);
-    const was = S.d,
-      gap = S.goal - S.u,
-      lim = (dt / SECS) * 1.25;
-    if (still) S.u = S.goal;
-    else S.u += clamp(gap * (1 - Math.exp(-dt * 3)), -lim * 1.6, lim);
-    S.d = distAt(S.u);
-    const now = dt ? (S.d - was) / dt : 0;
-    S.v += (now - S.v) * (1 - Math.exp(-dt * 7));
-    if (Math.abs(S.v) < 0.03 && Math.abs(gap) < 0.002) S.v = 0;
+    const was = S.q,
+      gap = S.goal - S.q;
+    if (still) S.q = Math.round(S.goal);
+    else if (Math.abs(gap) > 7 && !cutting && !auto) cut(S.goal);
+    else {
+      const top =
+        TEMPO * hold * (auto ? 1 : 1.12) * (Math.abs(gap) > 2.5 ? 1.5 : 1) * (gap < 0 ? 1.7 : 1);
+      S.q += clamp(gap * (1 - Math.exp(-dt * 7)), -top * dt, top * dt);
+      if (Math.abs(gap) < 0.002) S.q = S.goal;
+    }
+    const p = at(S.q),
+      d0 = S.d;
+    S.u = p.u;
+    S.d = p.d;
+    S.moving = Math.abs(S.q - was) > 1e-5;
+    S.rest = S.moving ? 0 : S.rest + dt;
+    S.v = lerp(S.v, dt ? (S.d - d0) / dt : 0, 1 - Math.exp(-dt * 9));
+    /* how fast the world itself runs: almost stopped at a find */
+    S.rush = lerp(S.rush, S.moving ? clamp(p.rush * 1.15) : 0, 1 - Math.exp(-dt * 8));
+    S.wdt = dt * lerp(0.22, 1, S.rush);
+    S.w += S.wdt;
+    S.near = S.q - Math.round(S.q);
 
-    /* jumps: over a log by itself, or when he is told to */
     for (const l of LOGS)
-      if (!S.jumping && S.v > 2 && l.d > S.d && l.d - S.d < S.v * 0.4 + 0.2) jumpNow();
+      if (!S.jumping && S.moving && S.q > was && S.q < l.q && l.q - S.q < 0.17) jumpNow();
     if (S.jumping) {
-      S.jk += dt / 0.86;
-      S.jy = Math.max(0, 4 * 1.15 * S.jk * (1 - S.jk)) * (S.u > MOUNT ? 1.15 : 0.75);
-      if (S.jk >= 1) {
-        S.jumping = 0;
-        S.jy = 0;
-      }
+      S.jk += dt / 0.95;
+      S.jy = Math.max(0, 4 * 1.15 * S.jk * (1 - S.jk)) * (S.q > MOUNTB ? 1.15 : 0.75);
+      if (S.jk >= 1) S.jumping = S.jy = 0;
     }
 
-    /* the bag */
+    /* the bag, and the card */
     let b = 0;
-    while (b < ITEMS.length && ITEMS[b].d <= S.d + 0.6) b++;
+    while (b < ITEMS.length && ITEMS[b].b <= S.q + 0.02) b++;
     if (b != bagged) {
-      if (b > bagged && bagged >= 0) {
-        const it = ITEMS[b - 1];
-        S.grab = 1;
-        S.last = it;
-        toast(it.n, it.k, LOGOS[it.n]);
-      }
-      bagged = b;
+      bagged = S.bag = b;
       $("count").textContent = b;
-      S.bag = b;
     }
-    for (const l of LOGS) {
-      const over = S.d > l.d;
-      if (over && l.had === false) toast("+1 coffee", COFFEE[l.id]);
-      l.had = over;
+    const it = BEATS[Math.round(S.q)].it;
+    if (it && S.near > -0.17 && S.near < 0.3)
+      card("i" + it.id, it.n, it.k, LOGOS[it.n], `${it.id + 1}/${ITEMS.length}`);
+    else {
+      const l = LOGS.find((l) => S.q > l.q && S.q < l.q + 0.3);
+      if (l && S.moving) card("c" + l.id, "+1 coffee", COFFEE[l.id]);
+      else card(null);
     }
-    S.grab = Math.max(0, S.grab - dt * 2);
-    if (toastUntil && S.t > toastUntil) {
-      toastUntil = 0;
-      $("got").classList.remove("pop");
-    }
-    S.n = Math.round(S.u);
+
+    S.n = BEATS[Math.round(S.q)].ch;
     if (S.n != chapter) chapterIs(S.n);
-    const hz = clamp(S.u / 0.3);
+    $("prev").disabled = S.goal < 0.5;
+    $("next").disabled = S.goal > Q - 0.5;
+    S.fin = clamp(S.q - CAMP, 0, 2);
+    const hz = clamp(S.q / 0.5);
     $("hero").style.opacity = 1 - hz;
     $("hero").style.visibility = hz == 1 ? "hidden" : "";
-    $("era").style.opacity =
-      S.u > 0.45 && S.u < LAST - 0.35 ? clamp((0.5 - Math.abs(S.u - S.n)) * 9) : 0;
-    $("poster").classList.toggle("on", S.u > LAST - 0.12);
-    document.body.style.setProperty("--dash", clamp((S.v - 7) / 11));
+    $("era").style.opacity = S.q > 0.6 && S.q < CAMP ? 1 : 0;
+    $("poster").classList.toggle("on", S.q > Q - 0.25);
+    $("stage").classList.toggle("end", S.q > CAMP + 0.4);
+    document.body.style.setProperty("--dash", clamp((Math.abs(S.v) - 9) / 14));
   }
-  let autoY = 0;
 
   /* ---- controls ---- */
   PLACES.forEach((p, i) => {
@@ -386,31 +656,32 @@
     b.type = "button";
     b.setAttribute("aria-label", p.n);
     b.innerHTML = `<span>${p.n}</span>`;
-    b.onclick = () => go(i);
+    b.onclick = () => go(chapterQ(i));
     $("trail").append(b);
   });
-  $("prev").onclick = () => go(S.n - 1);
-  $("next").onclick = () => go(S.n + 1);
+  const step = (k) => go((auto ? Math.round(S.q) : Math.round(S.goal)) + k);
+  $("prev").onclick = () => step(-1);
+  $("next").onclick = () => step(1);
   $("ride").onclick = () => {
-    if (S.u > LAST - 0.4) {
-      go(0);
-      return;
-    }
+    if (S.q > Q - 0.5) return go(0);
     auto = !auto;
-    autoY = scrollY;
+    autoQ = S.q;
+    idle = 1;
+    if (!auto) go(Math.ceil(S.q - 0.3));
     mark();
   };
   $("jump").onclick = jumpNow;
   $("c").addEventListener("click", jumpNow);
-  addEventListener("wheel", () => auto && ((auto = false), mark()), { passive: true });
-  addEventListener("touchmove", () => auto && ((auto = false), mark()), { passive: true });
+  const stop = () => auto && ((auto = false), mark());
+  addEventListener("wheel", stop, { passive: true });
+  addEventListener("touchmove", stop, { passive: true });
   addEventListener("keydown", (e) => {
     if (document.querySelector("dialog[open]") || e.target.closest?.("button,a,summary")) return;
     if (e.key == " " || e.key == "ArrowUp") {
       e.preventDefault();
       jumpNow();
-    } else if (e.key == "ArrowRight") go(S.n + 1);
-    else if (e.key == "ArrowLeft") go(S.n - 1);
+    } else if (e.key == "ArrowRight") step(1);
+    else if (e.key == "ArrowLeft") step(-1);
   });
 
   /* the bag, opened */
@@ -446,7 +717,8 @@
   /* runs the clock; `draw` paints one frame */
   function start(draw) {
     S.ready = true;
-    S.u = S.goal = clamp(scrollY / PXU, 0, LAST);
+    S.q = S.goal = Math.round(clamp(scrollY / PXQ, 0, Q));
+    lastY = scrollY;
     $("stage").classList.add("ready");
     let last = performance.now();
     const loop = (now) => {
@@ -461,6 +733,7 @@
 
   /* for ride3d.js and ride2d.js */
   Object.assign(window, {
+    STARS,
     $,
     clamp,
     lerp,
@@ -468,23 +741,28 @@
     rnd,
     still,
     LAST,
-    PXU,
-    SECS,
+    PXQ,
     PACE,
     S,
     ITEMS,
     LOGS,
     LOGOS,
-    MOUNT,
-    MEET,
-    OFF,
+    BEATS,
+    Q,
+    STAR,
+    MEETB,
+    MOUNTB,
+    CAMP,
     END,
+    at,
+    qOf,
     distAt,
     pace,
     born,
     grown,
     riding,
     power,
+    life,
     tick,
     start,
   });
