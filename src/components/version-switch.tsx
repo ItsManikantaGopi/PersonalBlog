@@ -30,12 +30,11 @@ export function VersionSwitch({ current }: { current: VersionId }) {
 
   return (
     <details ref={ref} className="group relative shrink-0 font-mono text-xs">
-      <summary className="flex h-8 cursor-pointer list-none items-center gap-2 border border-border px-2.5 text-muted-foreground transition-colors select-none hover:text-foreground [&::-webkit-details-marker]:hidden">
-        {versions.find((v) => v.id === current)?.label}
-        <span
-          aria-hidden
-          className="-mt-0.5 size-1.5 rotate-45 border-r border-b border-current group-open:mt-1 group-open:rotate-[225deg]"
-        />
+      <summary
+        aria-label={`Site version: ${versions.find((v) => v.id === current)?.label}`}
+        className="-ml-3 flex size-8 cursor-pointer list-none items-center justify-center select-none [&::-webkit-details-marker]:hidden"
+      >
+        <span aria-hidden className="size-2 rounded-full bg-foreground" />
       </summary>
       <nav
         aria-label="Site version"

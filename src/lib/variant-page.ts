@@ -14,7 +14,7 @@ function topBar(current: VersionId) {
     )
     .join("");
   return `<div class="topbar">
-<details class="versions"><summary>${label}</summary><nav aria-label="Site version">${links}</nav></details>
+<details class="versions pick"><summary aria-label="Site version: ${label}"></summary><nav aria-label="Site version">${links}</nav></details>
 <details class="versions sections" hidden><summary>Sections</summary><nav aria-label="Sections"></nav></details>
 <button type="button" class="refresh" aria-label="Refresh and start again" title="Refresh and start again"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.7-4M13.6 1.6v3h-3"/></svg><span>Refresh</span></button>
 </div>
@@ -67,6 +67,10 @@ const topBarCss = `<style>
 .versions a:hover,.versions nav button:hover{background:#fff2;color:#fff}
 .versions nav [aria-current]{color:#fff;font-weight:700!important}
 .versions nav button{width:100%;border:0;background:none;text-align:left;cursor:pointer}
+.pick{margin-left:-12px}
+.versions.pick summary,.versions.pick summary:hover{width:32px;padding:0;justify-content:center;background:none}
+.pick summary::after,.pick[open] summary::after{width:8px;height:8px;margin:0;border:0;border-radius:50%;background:#fff;box-shadow:0 0 3px #000;transform:none}
+.pick nav{left:12px}
 .sections nav{max-height:calc(100dvh - 64px);overflow-y:auto;overscroll-behavior:contain}
 .sections nav [aria-current]{box-shadow:inset 2px 0 #f2452e}
 .refresh{display:flex;align-items:center;gap:7px;height:32px;min-width:32px;justify-content:center;padding:0 10px;border:0;border-radius:5px;background:#0b0b0b;color:#fff;font:500 13px/1 ui-sans-serif,system-ui,sans-serif;cursor:pointer}
