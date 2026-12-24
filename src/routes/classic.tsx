@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { MobileNav } from "@/components/mobile-nav";
-import { VersionSwitch } from "@/components/version-switch";
+import { RefreshButton, VersionSwitch } from "@/components/version-switch";
 import {
   Figure,
   MethodDiagram,
@@ -122,9 +122,10 @@ function Home() {
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur">
         <div className={`${shell} flex items-center justify-between gap-4 py-4`}>
-          <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-4">
             <VersionSwitch current="classic" />
-            <a href="#top" className="shrink-0 font-mono text-sm tracking-tight">
+            <RefreshButton />
+            <a href="#top" className="shrink-0 font-mono text-xs tracking-tight sm:text-sm">
               {profile.name}
             </a>
           </div>

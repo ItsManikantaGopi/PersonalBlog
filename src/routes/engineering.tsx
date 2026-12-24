@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { MobileNav } from "@/components/mobile-nav";
-import { VersionSwitch } from "@/components/version-switch";
+import { RefreshButton, VersionSwitch } from "@/components/version-switch";
 import {
   profile,
   stats,
@@ -119,6 +119,7 @@ function EngineeringProfile() {
         <div className={`${shell} flex items-center justify-between gap-4 py-4`}>
           <div className="flex min-w-0 items-center gap-3 sm:gap-4">
             <VersionSwitch current="classic" />
+            <RefreshButton />
             <a
               href="/classic"
               className="shrink-0 font-mono text-sm tracking-tight text-muted-foreground transition-colors hover:text-foreground"
